@@ -313,6 +313,13 @@
                 $jsonFinalOut = $jsonPlantilla;
             }
 
+            // Registrar emisión automáticamente cuando un administrador genera el documento
+            if (isset($_SESSION["rol_id"]) && (int)$_SESSION["rol_id"] === 2 && (int)$temd_id > 0) {
+                require_once("../models/Consulta.php");
+                $consultaEmi = new Consulta();
+                $consultaEmi->registrar_emision((int)$temd_id, 'PDF', (string)($plant_data['plant_tipo'] ?? ''), (int)($_SESSION["usu_id"] ?? 0));
+            }
+
             // 5. LIMPIAR BUFFER Y ENVIAR JSON PURO
             if (ob_get_length()) { ob_clean(); }
             header('Content-Type: application/json; charset=utf-8');
@@ -370,6 +377,9 @@
 
             $envio = Mailer::enviar($correo, $asunto, $cuerpoHtml, $pdfBinary, $nombreArchivo);
             if ($envio["ok"]) {
+                require_once("../models/Consulta.php");
+                $consultaEmi = new Consulta();
+                $consultaEmi->registrar_emision($temd_id, 'CORREO', $tipo_doc, (int)($_SESSION["usu_id"] ?? 0));
                 Reporte::log('CORREO', 'Envío de Documentos', "Envió $tipo_doc a " . $datos['participante'] . " ($correo)", $temd_id);
                 echo json_encode(["ok" => true, "correo" => $correo]);
             } else {

@@ -224,8 +224,8 @@
                 </div>
                 <?php if ((int)$_SESSION["rol_id"] === 2) { ?>
                 <div class="mt-3 mt-md-0 d-flex flex-wrap" style="gap: 8px;">
-                    <button type="button" id="btnMonitorDescargas" class="btn btn-info font-weight-bold rounded-pill shadow-sm px-3" onclick="abrirMonitorDescargas()" disabled>
-                        <i class="fa fa-download mr-1"></i> Monitor de Descargas
+                    <button type="button" id="btnReportePendientes" class="btn btn-info font-weight-bold rounded-pill shadow-sm px-3" onclick="abrirReportePendientes()">
+                        <i class="fa fa-clipboard mr-1"></i> Pendientes de Emisión
                     </button>
                     <button type="button" id="btnSolicitarFirma" class="btn btn-warning font-weight-bold rounded-pill shadow-sm px-3" onclick="abrirModalFirmas()" disabled>
                         <i class="fa fa-pencil-square-o mr-1"></i> Firmas Digitales y Línea de Tiempo

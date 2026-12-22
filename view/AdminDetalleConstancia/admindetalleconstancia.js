@@ -106,7 +106,7 @@ $(document).ready(function(){
         tem_id_global = tem_id;
 
         if (tem_id && tem_id !== "") {
-            $('#add_button, #btn_enviar_todo, #btnSolicitarFirma, #btnMonitorDescargas').prop('disabled', false);
+            $('#add_button, #btn_enviar_todo, #btnSolicitarFirma').prop('disabled', false);
 
             $.post("../../controller/tema.php?op=obtener_detalle_capacitacion", { tem_id: tem_id }, function(data) {
                 try {
@@ -1804,55 +1804,321 @@ function cargarSolicitudesYTimeline() {
     });
 }
 
-function abrirMonitorDescargas() {
-    if (!tem_id_global) {
-        Swal.fire('Atención', 'Primero seleccione una capacitación.', 'warning');
-        return;
-    }
-    $('#tbody_monitor_descargas').html('<tr><td colspan="6" class="text-center text-muted py-4"><i class="fa fa-spinner fa-spin mr-2"></i> Cargando monitor...</td></tr>');
-    $('#modalMonitorDescargas').modal('show');
+// =========================================================================
+// REPORTE DE PENDIENTES DE EMISIÓN (CONSTANCIAS Y CERTIFICADOS)
+// =========================================================================
+let repPendProgramas = [];
+let repPendDetalle = [];
+let repFiltroTemIdDetalle = null;
+let repEventosInicializados = false;
 
-    $.post("../../controller/consulta.php?op=monitor_descargas_tema", { tem_id: tem_id_global }, function(data) {
-        let rows = typeof data === 'string' ? JSON.parse(data) : data;
-        if (!Array.isArray(rows) || rows.length === 0) {
-            $('#mon_total').text('0');
-            $('#mon_descargados').text('0');
-            $('#mon_pendientes').text('0');
-            $('#tbody_monitor_descargas').html('<tr><td colspan="6" class="text-center text-muted py-4">No hay participantes registrados en este programa.</td></tr>');
+function escHtmlPend(str) {
+    return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function abrirReportePendientes() {
+    if (!repEventosInicializados) {
+        $('#rep_filtro_anio, #rep_filtro_tipo, #rep_filtro_estado').on('change', function() {
+            repFiltroTemIdDetalle = null;
+            $('#btn_limpiar_filtro_curso_det').hide();
+            $('#lbl_filtro_curso_det').text('Mostrando todos los participantes con documento pendiente.');
+            cargarReportePendientes();
+        });
+        $('#rep_filtro_buscar').on('input', function() {
+            renderizarTablasPendientes();
+        });
+        $(document).on('click', '.btn-rep-ir', function() {
+            let $b = $(this);
+            irAlProgramaDesdeReporte($b.data('tem-id'), $b.data('tem-nom'), $b.data('anio'), $b.data('unidad'));
+        });
+        $(document).on('click', '.btn-rep-ver-det', function() {
+            let $b = $(this);
+            verDetalleCursoPendiente($b.data('tem-id'), $b.data('tem-nom'));
+        });
+        $(document).on('click', '.btn-rep-marcar-emi', function() {
+            let $b = $(this);
+            marcarEmitidoManual($b.data('temd-id'), $b.data('tipo-doc'));
+        });
+        repEventosInicializados = true;
+    }
+
+    repFiltroTemIdDetalle = null;
+    $('#btn_limpiar_filtro_curso_det').hide();
+    $('#lbl_filtro_curso_det').text('Mostrando todos los participantes con documento pendiente.');
+    $('#rep_filtro_buscar').val('');
+    $('#pendientesTabs a[href="#panel-pend-programas"]').tab('show');
+    $('#modalReportePendientes').modal('show');
+    cargarReportePendientes();
+}
+
+function cargarReportePendientes() {
+    let anio = $('#rep_filtro_anio').val() || 'TODOS';
+    let tipoDoc = $('#rep_filtro_tipo').val() || 'TODOS';
+    let estado = $('#rep_filtro_estado').val() || 'PENDIENTES';
+
+    $('#tbody_pendientes_programas').html('<tr><td colspan="9" class="text-center text-muted py-4"><i class="fa fa-spinner fa-spin mr-2"></i> Mapeando capacitaciones y documentos pendientes...</td></tr>');
+    $('#tbody_pendientes_detalle').html('<tr><td colspan="6" class="text-center text-muted py-4"><i class="fa fa-spinner fa-spin mr-2"></i> Cargando participantes pendientes...</td></tr>');
+
+    $.post("../../controller/consulta.php?op=reporte_pendientes_emision", {
+        anio: anio,
+        tipo_doc: tipoDoc,
+        estado: estado
+    }, function(data) {
+        let res = typeof data === 'string' ? JSON.parse(data) : data;
+        if (res.error) {
+            $('#tbody_pendientes_programas').html(`<tr><td colspan="9" class="text-center text-danger py-4">${escHtmlPend(res.error)}</td></tr>`);
             return;
         }
 
-        let total = rows.length;
-        let desc = rows.filter(r => parseInt(r.total_descargas) > 0).length;
-        let pend = total - desc;
+        // Poblar años disponibles manteniendo la selección
+        if (Array.isArray(res.anios)) {
+            let selAnio = $('#rep_filtro_anio');
+            let valPrev = selAnio.val() || 'TODOS';
+            let opts = '<option value="TODOS">Todos</option>';
+            res.anios.forEach(a => {
+                opts += `<option value="${escHtmlPend(a)}">${escHtmlPend(a)}</option>`;
+            });
+            selAnio.html(opts);
+            selAnio.val(selAnio.find(`option[value="${valPrev}"]`).length ? valPrev : 'TODOS');
+        }
 
-        $('#mon_total').text(total);
-        $('#mon_descargados').text(desc);
-        $('#mon_pendientes').text(pend);
+        let k = res.resumen || {};
+        $('#rep_pend_programas').text((k.programas_pendientes || 0).toLocaleString('en-US'));
+        $('#rep_pend_constancias').text((k.constancias_pendientes || 0).toLocaleString('en-US'));
+        $('#rep_pend_certificados').text((k.certificados_pendientes || 0).toLocaleString('en-US'));
+        $('#rep_pend_sin_int').text((k.sin_integrantes || 0).toLocaleString('en-US'));
 
-        let html = '';
-        rows.forEach(r => {
-            let cant = parseInt(r.total_descargas) || 0;
-            let badge = cant > 0
-                ? '<span class="badge badge-success"><i class="fa fa-check-circle mr-1"></i> Descargado</span>'
-                : '<span class="badge badge-warning"><i class="fa fa-clock-o mr-1"></i> Pendiente</span>';
-            let infoUlt = cant > 0
-                ? `<small class="text-dark font-weight-bold d-block">${r.ultima_descarga || ''}</small><small class="text-muted">${r.ultimo_origen || ''} (${r.ultima_ip || '-'})</small>`
-                : '<span class="text-muted small">Sin acceso aún</span>';
+        repPendProgramas = Array.isArray(res.programas) ? res.programas : [];
+        repPendDetalle = Array.isArray(res.participantes_pendientes) ? res.participantes_pendientes : [];
+        renderizarTablasPendientes();
+    }).fail(function() {
+        $('#tbody_pendientes_programas').html('<tr><td colspan="9" class="text-center text-danger py-4">Error al consultar el reporte de pendientes.</td></tr>');
+    });
+}
 
-            html += `
+function renderizarTablasPendientes() {
+    let q = ($('#rep_filtro_buscar').val() || '').trim().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    // 1. Filtrar y renderizar Pestaña 1 (Por Capacitación)
+    let progsFiltrados = repPendProgramas.filter(r => {
+        if (!q) return true;
+        let txt = `${r.tem_nom || ''} ${r.unidad_organica || ''} ${r.tipo_documento || ''} ${r.anio || ''}`
+            .toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        return txt.includes(q);
+    });
+
+    $('#badge_cnt_prog_pend').text(progsFiltrados.length);
+
+    if (progsFiltrados.length === 0) {
+        $('#tbody_pendientes_programas').html('<tr><td colspan="9" class="text-center text-muted py-4"><i class="fa fa-check-circle text-success mr-2"></i> No se encontraron capacitaciones con los filtros seleccionados.</td></tr>');
+    } else {
+        let htmlProg = '';
+        progsFiltrados.forEach(r => {
+            let docBadge = r.tipo_documento === 'Certificado'
+                ? '<span class="badge badge-info px-2 py-1">Certificado</span>'
+                : '<span class="badge badge-primary px-2 py-1">Constancia</span>';
+
+            let diasTxt = '';
+            if (r.dias_desde_fin !== null && r.dias_desde_fin !== undefined && r.dias_desde_fin !== '') {
+                let d = parseInt(r.dias_desde_fin, 10);
+                if (!isNaN(d)) {
+                    diasTxt = d > 0 ? `<small class="d-block text-muted">Hace ${d} día(s)</small>` : '<small class="d-block text-muted">Reciente</small>';
+                }
+            }
+
+            let firmaBadge = '<span class="badge badge-secondary">Sin solicitar</span>';
+            if (r.firma_estado === 'FIRMADO') firmaBadge = '<span class="badge badge-success">Firmado</span>';
+            else if (r.firma_estado === 'PENDIENTE') firmaBadge = '<span class="badge badge-warning">Pendiente</span>';
+            else if (r.firma_estado === 'OBSERVADO') firmaBadge = '<span class="badge badge-danger">Observado</span>';
+
+            let estBadge = '<span class="badge badge-success">Completo</span>';
+            if (r.estado_emision === 'SIN_INTEGRANTES') estBadge = '<span class="badge badge-danger">Sin Integrantes</span>';
+            else if (r.estado_emision === 'PENDIENTE') estBadge = '<span class="badge badge-warning">Pendiente Emisión</span>';
+            else if (r.estado_emision === 'PARCIAL') estBadge = '<span class="badge badge-info">Emisión Parcial</span>';
+
+            let btnDetalle = r.total_pendientes > 0
+                ? `<button type="button" class="btn btn-outline-info btn-sm btn-rep-ver-det" title="Ver participantes pendientes" data-tem-id="${parseInt(r.tem_id, 10)}" data-tem-nom="${escHtmlPend(r.tem_nom)}"><i class="fa fa-users"></i></button>`
+                : '';
+
+            htmlProg += `
                 <tr>
-                    <td class="font-weight-bold text-dark">${r.pers_nom || ''}</td>
-                    <td>${r.pers_dni || ''}</td>
-                    <td class="small text-muted">${r.pers_correo || '<span class="text-danger">Sin correo</span>'}</td>
-                    <td class="text-center">${badge}</td>
-                    <td class="text-center font-weight-bold">${cant}</td>
-                    <td>${infoUlt}</td>
+                    <td class="text-center font-weight-bold">${escHtmlPend(r.anio)}</td>
+                    <td style="white-space: normal; min-width: 240px;">
+                        <div class="font-weight-bold text-dark" style="line-height: 1.25;">${escHtmlPend(r.tem_nom)}</div>
+                        <small class="text-muted"><i class="fa fa-building-o mr-1"></i>${escHtmlPend(r.unidad_organica)}</small>
+                    </td>
+                    <td class="text-center">${docBadge}</td>
+                    <td class="text-center">
+                        <span class="small font-weight-bold text-dark">${escHtmlPend(r.fecha_fin_fmt)}</span>
+                        ${diasTxt}
+                    </td>
+                    <td class="text-center font-weight-bold">${r.total_integrantes}</td>
+                    <td class="text-center">
+                        <span class="text-success font-weight-bold">${r.total_emitidos}</span> /
+                        <span class="${r.total_pendientes > 0 ? 'text-danger' : 'text-muted'} font-weight-bold">${r.total_pendientes}</span>
+                    </td>
+                    <td class="text-center">${firmaBadge}</td>
+                    <td class="text-center">${estBadge}</td>
+                    <td class="text-center">
+                        <div class="d-inline-flex" style="gap: 4px;">
+                            <button type="button" class="btn btn-outline-primary btn-sm font-weight-bold btn-rep-ir" title="Cargar esta capacitación para emitir" data-tem-id="${parseInt(r.tem_id, 10)}" data-tem-nom="${escHtmlPend(r.tem_nom)}" data-anio="${escHtmlPend(r.anio)}" data-unidad="${escHtmlPend(r.unidad_organica)}">
+                                <i class="fa fa-arrow-right mr-1"></i> Ir
+                            </button>
+                            ${btnDetalle}
+                        </div>
+                    </td>
                 </tr>
             `;
         });
-        $('#tbody_monitor_descargas').html(html);
+        $('#tbody_pendientes_programas').html(htmlProg);
+    }
+
+    // 2. Filtrar y renderizar Pestaña 2 (Detalle por Participante Pendiente)
+    let detFiltrados = repPendDetalle.filter(r => {
+        if (repFiltroTemIdDetalle && parseInt(r.tem_id, 10) !== parseInt(repFiltroTemIdDetalle, 10)) {
+            return false;
+        }
+        if (!q) return true;
+        let txt = `${r.pers_nom || ''} ${r.pers_dni || ''} ${r.tem_nom || ''} ${r.unidad_organica || ''} ${r.tipo_documento || ''}`
+            .toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        return txt.includes(q);
     });
+
+    $('#badge_cnt_pers_pend').text(detFiltrados.length);
+
+    if (detFiltrados.length === 0) {
+        $('#tbody_pendientes_detalle').html('<tr><td colspan="6" class="text-center text-muted py-4"><i class="fa fa-check-circle text-success mr-2"></i> No hay participantes pendientes de emisión para este filtro.</td></tr>');
+    } else {
+        let htmlDet = '';
+        detFiltrados.forEach(r => {
+            let docBadge = r.tipo_documento === 'Certificado'
+                ? '<span class="badge badge-info px-2 py-1">Certificado</span>'
+                : '<span class="badge badge-primary px-2 py-1">Constancia</span>';
+
+            htmlDet += `
+                <tr>
+                    <td class="font-weight-bold text-dark">${escHtmlPend(r.pers_nom)}</td>
+                    <td>${escHtmlPend(r.pers_dni)}</td>
+                    <td><span class="badge badge-light border">${escHtmlPend(r.tip_part)}</span></td>
+                    <td style="white-space: normal; min-width: 220px;">
+                        <div class="font-weight-bold text-dark small" style="line-height: 1.25;">${escHtmlPend(r.tem_nom)}</div>
+                        <small class="text-muted">${escHtmlPend(r.anio)} · ${escHtmlPend(r.unidad_organica)}</small>
+                    </td>
+                    <td class="text-center">${docBadge}</td>
+                    <td class="text-center">
+                        <div class="d-inline-flex" style="gap: 4px;">
+                            <button type="button" class="btn btn-outline-success btn-sm btn-rep-marcar-emi" title="Marcar como ya emitido" data-temd-id="${parseInt(r.temd_id, 10)}" data-tipo-doc="${escHtmlPend(r.tipo_documento)}">
+                                <i class="fa fa-check mr-1"></i> Emitido
+                            </button>
+                            <button type="button" class="btn btn-outline-primary btn-sm btn-rep-ir" title="Ir al curso para emitir PDF" data-tem-id="${parseInt(r.tem_id, 10)}" data-tem-nom="${escHtmlPend(r.tem_nom)}" data-anio="${escHtmlPend(r.anio)}" data-unidad="${escHtmlPend(r.unidad_organica)}">
+                                <i class="fa fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+        $('#tbody_pendientes_detalle').html(htmlDet);
+    }
+}
+
+function verDetalleCursoPendiente(tem_id, tem_nom) {
+    repFiltroTemIdDetalle = tem_id;
+    $('#lbl_filtro_curso_det').html(`Mostrando participantes pendientes de: <strong class="text-dark">${escHtmlPend(tem_nom)}</strong>`);
+    $('#btn_limpiar_filtro_curso_det').show();
+    renderizarTablasPendientes();
+    $('#pendientesTabs a[href="#panel-pend-detalle"]').tab('show');
+}
+
+function limpiarFiltroCursoDetalle() {
+    repFiltroTemIdDetalle = null;
+    $('#btn_limpiar_filtro_curso_det').hide();
+    $('#lbl_filtro_curso_det').text('Mostrando todos los participantes con documento pendiente.');
+    renderizarTablasPendientes();
+}
+
+function irAlProgramaDesdeReporte(tem_id, tem_nom, anio, unidad) {
+    $('#modalReportePendientes').modal('hide');
+    isUpdatingFromProgram = true;
+    if (anio) {
+        if ($('#year_id option[value="' + anio + '"]').length === 0) {
+            $('#year_id').append(`<option value="${escHtmlPend(anio)}">${escHtmlPend(anio)}</option>`);
+        }
+        $('#year_id').val(anio).trigger('change.select2');
+    }
+    if (unidad) {
+        if ($('#dep_id option[value="' + unidad.replace(/"/g, '\\"') + '"]').length === 0) {
+            $('#dep_id').append(`<option value="${escHtmlPend(unidad)}">${escHtmlPend(unidad)}</option>`);
+        }
+        $('#dep_id').val(unidad).trigger('change.select2');
+    }
+    if ($('#tem_id option[value="' + tem_id + '"]').length === 0) {
+        $('#tem_id').append(`<option value="${tem_id}">${escHtmlPend(tem_nom)}</option>`);
+    }
+    isUpdatingFromProgram = false;
+    $('#tem_id').val(String(tem_id)).trigger('change');
+}
+
+function marcarEmitidoManual(temd_id, tipo_doc) {
+    Swal.fire({
+        title: '¿Marcar documento como emitido?',
+        text: 'Se registrará como emitido manualmente y saldrá de la lista de pendientes.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#005c97',
+        confirmButtonText: 'Sí, marcar emitido',
+        cancelButtonText: 'Cancelar'
+    }).then(result => {
+        if (!result.isConfirmed) return;
+        $.post("../../controller/consulta.php?op=registrar_emision", {
+            temd_id: temd_id,
+            medio: 'MANUAL',
+            tipo_doc: tipo_doc
+        }, function(data) {
+            let res = typeof data === 'string' ? JSON.parse(data) : data;
+            if (res.ok) {
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Marcado como emitido', showConfirmButton: false, timer: 2000 });
+                cargarReportePendientes();
+            } else {
+                Swal.fire('Error', res.error || 'No se pudo actualizar el estado.', 'error');
+            }
+        });
+    });
+}
+
+function exportarReportePendientesCSV() {
+    let enDetalle = $('#panel-pend-detalle').hasClass('active') || $('#panel-pend-detalle').hasClass('show');
+    let csv = "data:text/csv;charset=utf-8,\uFEFF";
+
+    if (enDetalle) {
+        if (!repPendDetalle || repPendDetalle.length === 0) {
+            Swal.fire('Sin datos', 'No hay participantes pendientes para exportar.', 'info');
+            return;
+        }
+        csv += ["Año", "Capacitación", "Unidad Orgánica", "Documento", "Participante", "DNI", "Rol", "Correo"].join(";") + "\r\n";
+        repPendDetalle.forEach(r => {
+            if (repFiltroTemIdDetalle && parseInt(r.tem_id, 10) !== parseInt(repFiltroTemIdDetalle, 10)) return;
+            csv += [r.anio, r.tem_nom, r.unidad_organica, r.tipo_documento, r.pers_nom, r.pers_dni, r.tip_part, r.pers_correo]
+                .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(";") + "\r\n";
+        });
+        triggerDownloadLink(encodeURI(csv), "Pendientes_Emision_Participantes.csv");
+    } else {
+        if (!repPendProgramas || repPendProgramas.length === 0) {
+            Swal.fire('Sin datos', 'No hay capacitaciones en el reporte para exportar.', 'info');
+            return;
+        }
+        csv += ["Año", "Capacitación", "Unidad Orgánica", "Documento", "Fecha Fin", "Integrantes", "Emitidos", "Pendientes", "Firma", "Estado"].join(";") + "\r\n";
+        repPendProgramas.forEach(r => {
+            csv += [r.anio, r.tem_nom, r.unidad_organica, r.tipo_documento, r.fecha_fin_fmt, r.total_integrantes, r.total_emitidos, r.total_pendientes, r.firma_estado, r.estado_emision]
+                .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(";") + "\r\n";
+        });
+        triggerDownloadLink(encodeURI(csv), "Reporte_Pendientes_Emision.csv");
+    }
 }
 
 // =========================================================================

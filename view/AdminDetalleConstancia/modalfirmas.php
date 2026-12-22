@@ -160,58 +160,159 @@
     </div>
 </div>
 
-<!-- MODAL MONITOR DE DESCARGAS (SOLO ADMINISTRADOR) -->
-<div id="modalMonitorDescargas" class="modal fade" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-hidden="true">
+<!-- MODAL REPORTE DE PENDIENTES DE EMISIÓN (SOLO ADMINISTRADOR) -->
+<div id="modalReportePendientes" class="modal fade" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-xl-custom" role="document">
         <div class="modal-content border-0 shadow-lg modal-custom-radius">
-            <div class="modal-header bg-white border-bottom pd-y-15 pd-x-25">
-                <div>
-                    <h5 class="modal-title tx-uppercase tx-bold text-info mb-0">
-                        <i class="fa fa-download mr-2"></i> Monitor de Descargas del Personal
-                    </h5>
-                    <small class="text-muted">Verifique qué participantes ya accedieron y descargaron su constancia o certificado.</small>
+            <div class="modal-header bg-white border-bottom-0 pd-y-15 pd-x-25 pb-0 d-block">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <h5 class="modal-title tx-uppercase tx-bold text-primary mb-0">
+                            <i class="fa fa-clipboard mr-2"></i> Reporte de Pendientes de Emisión
+                        </h5>
+                        <small class="text-muted">Mapeo de constancias y certificados pendientes en capacitaciones concluidas.</small>
+                    </div>
+                    <button type="button" class="close text-muted" data-dismiss="modal"><span>&times;</span></button>
                 </div>
-                <button type="button" class="close text-muted" data-dismiss="modal"><span>&times;</span></button>
+
+                <ul class="nav nav-tabs custom-tabs-modal" id="pendientesTabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="tab-pend-programas" data-toggle="tab" href="#panel-pend-programas" role="tab">
+                            <i class="fa fa-list-alt mr-1"></i> 1. Por Capacitación (<span id="badge_cnt_prog_pend">0</span>)
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="tab-pend-detalle" data-toggle="tab" href="#panel-pend-detalle" role="tab">
+                            <i class="fa fa-users mr-1"></i> 2. Detalle por Participante (<span id="badge_cnt_pers_pend">0</span>)
+                        </a>
+                    </li>
+                </ul>
             </div>
+
             <div class="modal-body pd-x-25 pd-y-20">
+                <!-- KPIs RESUMEN -->
                 <div class="row mb-3 text-center">
-                    <div class="col-4">
+                    <div class="col-6 col-md-3 mb-2 mb-md-0">
                         <div class="p-2 rounded bg-light border">
-                            <small class="text-muted font-weight-bold d-block text-uppercase">Total</small>
-                            <strong class="h4 text-dark mb-0" id="mon_total">0</strong>
+                            <small class="text-muted font-weight-bold d-block text-uppercase">Cursos con Pendientes</small>
+                            <strong class="h4 text-dark mb-0" id="rep_pend_programas">0</strong>
                         </div>
                     </div>
-                    <div class="col-4">
+                    <div class="col-6 col-md-3 mb-2 mb-md-0">
                         <div class="p-2 rounded bg-light border">
-                            <small class="text-success font-weight-bold d-block text-uppercase">Ya Descargaron</small>
-                            <strong class="h4 text-success mb-0" id="mon_descargados">0</strong>
+                            <small class="text-primary font-weight-bold d-block text-uppercase">Constancias Pendientes</small>
+                            <strong class="h4 text-primary mb-0" id="rep_pend_constancias">0</strong>
                         </div>
                     </div>
-                    <div class="col-4">
+                    <div class="col-6 col-md-3">
                         <div class="p-2 rounded bg-light border">
-                            <small class="text-warning font-weight-bold d-block text-uppercase">Pendientes</small>
-                            <strong class="h4 text-warning mb-0" id="mon_pendientes">0</strong>
+                            <small class="text-info font-weight-bold d-block text-uppercase">Certificados Pendientes</small>
+                            <strong class="h4 text-info mb-0" id="rep_pend_certificados">0</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-2 rounded bg-light border">
+                            <small class="text-danger font-weight-bold d-block text-uppercase">Cursos Sin Integrantes</small>
+                            <strong class="h4 text-danger mb-0" id="rep_pend_sin_int">0</strong>
                         </div>
                     </div>
                 </div>
-                <div class="table-wrapper-scroll" style="max-height: 380px;">
-                    <table class="table table-hover table-sm mb-0 w-100" style="min-width: 760px;">
-                        <thead>
-                            <tr>
-                                <th>Participante</th>
-                                <th>DNI</th>
-                                <th>Correo</th>
-                                <th class="text-center">Estado</th>
-                                <th class="text-center">Descargas</th>
-                                <th>Última Descarga / IP</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbody_monitor_descargas">
-                            <tr><td colspan="6" class="text-center text-muted py-4">Cargando datos...</td></tr>
-                        </tbody>
-                    </table>
+
+                <!-- FILTROS Y EXPORTACIÓN -->
+                <div class="row align-items-end mb-3">
+                    <div class="col-6 col-md-2 mb-2 mb-md-0">
+                        <label class="small font-weight-bold text-uppercase text-muted mb-1">Año</label>
+                        <select id="rep_filtro_anio" class="form-control form-control-sm">
+                            <option value="TODOS">Todos</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2 mb-2 mb-md-0">
+                        <label class="small font-weight-bold text-uppercase text-muted mb-1">Documento</label>
+                        <select id="rep_filtro_tipo" class="form-control form-control-sm">
+                            <option value="TODOS">Todos</option>
+                            <option value="Constancia">Constancia</option>
+                            <option value="Certificado">Certificado</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-3 mb-2 mb-md-0">
+                        <label class="small font-weight-bold text-uppercase text-muted mb-1">Estado</label>
+                        <select id="rep_filtro_estado" class="form-control form-control-sm">
+                            <option value="PENDIENTES" selected>Solo Pendientes (Todo)</option>
+                            <option value="SIN_INTEGRANTES">Sin Integrantes Cargados</option>
+                            <option value="PENDIENTE_EMISION">Con Integrantes por Emitir</option>
+                            <option value="COMPLETO">Emitidos Completos</option>
+                            <option value="TODOS">Ver Todos</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-3 mb-2 mb-md-0">
+                        <label class="small font-weight-bold text-uppercase text-muted mb-1">Buscar</label>
+                        <input type="text" id="rep_filtro_buscar" class="form-control form-control-sm" placeholder="Curso, unidad, nombre o DNI...">
+                    </div>
+                    <div class="col-12 col-md-2 d-flex" style="gap: 6px;">
+                        <button type="button" class="btn btn-success btn-sm font-weight-bold flex-fill" onclick="exportarReportePendientesCSV()" title="Exportar reporte actual a CSV/Excel">
+                            <i class="fa fa-file-excel-o mr-1"></i> CSV
+                        </button>
+                        <button type="button" class="btn btn-outline-primary btn-sm font-weight-bold" onclick="cargarReportePendientes()" title="Actualizar reporte">
+                            <i class="fa fa-refresh"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CONTENIDO DE PESTAÑAS -->
+                <div class="tab-content">
+                    <!-- TAB 1: POR CAPACITACIÓN -->
+                    <div class="tab-pane fade show active" id="panel-pend-programas" role="tabpanel">
+                        <div class="table-wrapper-scroll" style="max-height: 360px;">
+                            <table class="table table-hover table-sm mb-0 w-100" style="min-width: 860px;">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center" style="width: 60px;">Año</th>
+                                        <th>Capacitación / Unidad Orgánica</th>
+                                        <th class="text-center">Documento</th>
+                                        <th class="text-center">Concluyó</th>
+                                        <th class="text-center">Integrantes</th>
+                                        <th class="text-center">Emitidos / Pend.</th>
+                                        <th class="text-center">Firma</th>
+                                        <th class="text-center">Estado</th>
+                                        <th class="text-center">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody_pendientes_programas">
+                                    <tr><td colspan="9" class="text-center text-muted py-4">Cargando reporte...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: DETALLE POR PARTICIPANTE -->
+                    <div class="tab-pane fade" id="panel-pend-detalle" role="tabpanel">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <small class="text-muted" id="lbl_filtro_curso_det">Mostrando todos los participantes con documento pendiente.</small>
+                            <button type="button" id="btn_limpiar_filtro_curso_det" class="btn btn-link btn-sm p-0" style="display: none;" onclick="limpiarFiltroCursoDetalle()">
+                                <i class="fa fa-times mr-1"></i> Ver todos los cursos
+                            </button>
+                        </div>
+                        <div class="table-wrapper-scroll" style="max-height: 340px;">
+                            <table class="table table-hover table-sm mb-0 w-100" style="min-width: 820px;">
+                                <thead>
+                                    <tr>
+                                        <th>Participante</th>
+                                        <th>DNI</th>
+                                        <th>Rol</th>
+                                        <th>Capacitación / Unidad</th>
+                                        <th class="text-center">Documento</th>
+                                        <th class="text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody_pendientes_detalle">
+                                    <tr><td colspan="6" class="text-center text-muted py-4">Sin pendientes.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
+
             <div class="modal-footer bg-light border-top-0">
                 <button type="button" class="btn btn-outline-secondary font-weight-bold px-4 rounded-pill" data-dismiss="modal">Cerrar</button>
             </div>

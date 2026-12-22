@@ -162,18 +162,36 @@
             echo json_encode(["ok" => (bool)$info]);
             exit();
 
-        case "monitor_descargas_tema":
+        case "reporte_pendientes_emision":
             if (!isset($_SESSION["rol_id"]) || (int)$_SESSION["rol_id"] !== 2) {
                 ob_clean();
                 header('Content-Type: application/json; charset=utf-8');
                 echo json_encode(["error" => "Acceso restringido al Administrador."]);
                 exit();
             }
-            $tem_id = (int)($_POST["tem_id"] ?? 0);
-            $rows = $consulta->get_monitor_descargas_tema($tem_id);
+            $anio = trim($_POST["anio"] ?? "TODOS");
+            $tipoDoc = trim($_POST["tipo_doc"] ?? "TODOS");
+            $estado = trim($_POST["estado"] ?? "PENDIENTES");
+            $data = $consulta->get_reporte_pendientes_emision($anio, $tipoDoc, $estado);
             ob_clean();
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode($rows);
+            echo json_encode($data);
+            exit();
+
+        case "registrar_emision":
+            if (!isset($_SESSION["rol_id"]) || (int)$_SESSION["rol_id"] !== 2) {
+                ob_clean();
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(["ok" => false, "error" => "Acceso restringido al Administrador."]);
+                exit();
+            }
+            $temd_id = (int)($_POST["temd_id"] ?? 0);
+            $medio = trim($_POST["medio"] ?? "MANUAL");
+            $tipo_doc = trim($_POST["tipo_doc"] ?? "");
+            $ok = $temd_id > 0 ? $consulta->registrar_emision($temd_id, $medio, $tipo_doc, (int)($_SESSION["usu_id"] ?? 0)) : false;
+            ob_clean();
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(["ok" => $ok]);
             exit();
 
         case "obtener_smtp":
