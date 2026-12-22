@@ -787,7 +787,7 @@ UNLOCK TABLES;
 /*!50003 SET character_set_results = utf8mb4 */ ;
 /*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_delete_personal`(IN `p_pers_id` INT)
+CREATE PROCEDURE `sp_delete_personal`(IN `p_pers_id` INT)
 BEGIN
     UPDATE tm_personal
     SET est = 0
@@ -808,7 +808,7 @@ DELIMITER ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
 /*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_delete_usuario`(IN `p_usu_id` INT)
+CREATE PROCEDURE `sp_delete_usuario`(IN `p_usu_id` INT)
 BEGIN
     UPDATE tm_usuario
     SET est = 0
@@ -829,7 +829,7 @@ DELIMITER ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
 /*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_get_participantes`()
+CREATE PROCEDURE `sp_get_participantes`()
 BEGIN
     SELECT COUNT(*) as TOTAL FROM tm_personal;
 END ;;
@@ -848,7 +848,7 @@ DELIMITER ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
 /*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_get_personal`()
+CREATE PROCEDURE `sp_get_personal`()
 BEGIN
     SELECT 
         p.pers_id,
@@ -885,7 +885,7 @@ DELIMITER ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
 /*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_get_personal_cargo`()
+CREATE PROCEDURE `sp_get_personal_cargo`()
 BEGIN
     SELECT 
         tm_personal.pers_id,
@@ -930,7 +930,7 @@ DELIMITER ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
 /*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_get_personal_id`(IN `p_pers_id` INT)
+CREATE PROCEDURE `sp_get_personal_id`(IN `p_pers_id` INT)
 BEGIN
     SELECT * FROM tm_personal WHERE est = 1 AND pers_id = p_pers_id;
 END ;;
@@ -949,7 +949,7 @@ DELIMITER ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
 /*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_get_usuario`()
+CREATE PROCEDURE `sp_get_usuario`()
 BEGIN
     SELECT * FROM tm_usuario WHERE est = 1;
 END ;;
@@ -968,7 +968,7 @@ DELIMITER ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
 /*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_get_usuario_x_id`(IN `p_usu_id` INT)
+CREATE PROCEDURE `sp_get_usuario_x_id`(IN `p_usu_id` INT)
 BEGIN
     SELECT * FROM tm_usuario WHERE est = 1 AND usu_id = p_usu_id;
 END ;;
@@ -987,7 +987,7 @@ DELIMITER ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
 /*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_personal`(IN `p_pers_dni` VARCHAR(20), IN `p_pers_nom` VARCHAR(50), IN `p_uni_id` INT, IN `p_uf_id` INT, IN `p_serv_id` INT, IN `p_mod_id` INT, IN `p_carg_id` INT, IN `p_pers_sex` CHAR(1), IN `p_pers_nac` DATE, IN `p_pers_cel` VARCHAR(15), IN `p_pers_tel` VARCHAR(15), IN `p_pers_correo` VARCHAR(100))
+CREATE PROCEDURE `sp_insert_personal`(IN `p_pers_dni` VARCHAR(20), IN `p_pers_nom` VARCHAR(50), IN `p_uni_id` INT, IN `p_uf_id` INT, IN `p_serv_id` INT, IN `p_mod_id` INT, IN `p_carg_id` INT, IN `p_pers_sex` CHAR(1), IN `p_pers_nac` DATE, IN `p_pers_cel` VARCHAR(15), IN `p_pers_tel` VARCHAR(15), IN `p_pers_correo` VARCHAR(100))
 BEGIN
     INSERT INTO tm_personal(pers_id, pers_dni, pers_nom, uni_id, uf_id, serv_id, mod_id, carg_id, pers_sex, pers_nac, pers_cel, pers_tel, pers_correo, fech_crea, est) 
     VALUES (
@@ -1009,7 +1009,7 @@ DELIMITER ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
 /*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_usuario`(IN `p_usu_nom` VARCHAR(255), IN `p_rol_id` INT, IN `p_usu_correo` VARCHAR(255), IN `p_usu_pass` VARCHAR(255))
+CREATE PROCEDURE `sp_insert_usuario`(IN `p_usu_nom` VARCHAR(255), IN `p_rol_id` INT, IN `p_usu_correo` VARCHAR(255), IN `p_usu_pass` VARCHAR(255))
 BEGIN
     INSERT INTO tm_usuario (usu_nom, rol_id, usu_correo, usu_pass, fech_crea, est)
     VALUES (p_usu_nom, p_rol_id, p_usu_correo, p_usu_pass, NOW(), '1');
@@ -1029,7 +1029,7 @@ DELIMITER ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
 /*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_usuario`(IN `p_usu_id` INT, IN `p_usu_nom` VARCHAR(255), IN `p_rol_id` INT, IN `p_usu_correo` VARCHAR(255), IN `p_usu_pass` VARCHAR(255))
+CREATE PROCEDURE `sp_update_usuario`(IN `p_usu_id` INT, IN `p_usu_nom` VARCHAR(255), IN `p_rol_id` INT, IN `p_usu_correo` VARCHAR(255), IN `p_usu_pass` VARCHAR(255))
 BEGIN
     UPDATE tm_usuario
     SET
@@ -1054,7 +1054,7 @@ DELIMITER ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
 /*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_usuario_perfil`(IN `p_usu_id` INT, IN `p_usu_nom` VARCHAR(255), IN `p_usu_correo` VARCHAR(255), IN `p_usu_pass` VARCHAR(255))
+CREATE PROCEDURE `sp_update_usuario_perfil`(IN `p_usu_id` INT, IN `p_usu_nom` VARCHAR(255), IN `p_usu_correo` VARCHAR(255), IN `p_usu_pass` VARCHAR(255))
 BEGIN
     UPDATE tm_usuario
     SET
@@ -1079,7 +1079,7 @@ DELIMITER ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
 /*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `update_personal`(IN `p_pers_id` INT, IN `p_pers_dni` VARCHAR(255), IN `p_pers_nom` VARCHAR(255), IN `p_uni_id` INT, IN `p_uf_id` INT, IN `p_serv_id` INT, IN `p_mod_id` INT, IN `p_carg_id` INT, IN `p_pers_sex` CHAR(1), IN `p_pers_nac` DATE, IN `p_pers_cel` VARCHAR(20), IN `p_pers_tel` VARCHAR(20), IN `p_pers_correo` VARCHAR(255))
+CREATE PROCEDURE `update_personal`(IN `p_pers_id` INT, IN `p_pers_dni` VARCHAR(255), IN `p_pers_nom` VARCHAR(255), IN `p_uni_id` INT, IN `p_uf_id` INT, IN `p_serv_id` INT, IN `p_mod_id` INT, IN `p_carg_id` INT, IN `p_pers_sex` CHAR(1), IN `p_pers_nac` DATE, IN `p_pers_cel` VARCHAR(20), IN `p_pers_tel` VARCHAR(20), IN `p_pers_correo` VARCHAR(255))
 BEGIN
     UPDATE tm_personal
     SET
