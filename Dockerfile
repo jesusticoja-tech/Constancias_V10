@@ -1,0 +1,26 @@
+FROM php:8.2-apache
+
+# Instalar extensiones necesarias para MySQL, QR (GD) y cadenas UTF-8
+RUN apt-get update && apt-get install -y \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    libonig-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j$(nproc) pdo pdo_mysql mysqli gd mbstring \
+    && a2enmod rewrite headers \
+    && rm -rf /var/lib/apt/lists/*
+
+# Permitir .htaccess y configurar DocumentRoot
+RUN sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf
+
+WORKDIR /var/www/html
+COPY . /var/www/html/
+
+# Asegurar permisos de escritura para generación/configuración
+RUN chown -R www-data:www-data /var/www/html/config /var/www/html/public
+
+EXPOSE 80
+
+# Adaptar Apache dinámicamente al puerto asignado por Render/Railway ($PORT)
+CMD sh -c 'PORT_NUM=${PORT:-80}; sed -i "s/80/${PORT_NUM}/g" /etc/apache2/sites-available/000-default.conf /etc/apache2/ports.conf && apache2-foreground'

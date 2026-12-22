@@ -1,0 +1,204 @@
+/* =========================================================================
+   ESTILOS GLOBALES RESPONSIVOS - CONSTANCIAS HSJL
+   Aplica a todas las vistas, modales, tablas, botones y formularios
+   ========================================================================= */
+
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.br-mainpanel {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+/* Select2 siempre fluido */
+.select2-container {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+.select2-container--default .select2-selection--single {
+    min-height: 38px;
+}
+
+/* Contenedores de tablas con scroll táctil fluido */
+.table-responsive,
+.table-custom-wrapper,
+.table-wrapper-scroll {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Pestañas horizontales desplazables en móvil */
+.nav-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+}
+.nav-tabs .nav-link {
+    white-space: nowrap;
+}
+
+/* Modales personalizados y estándar responsivos */
+.modal-content {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.modal-xl-custom {
+    width: 100%;
+    max-width: calc(100vw - 1.5rem) !important;
+    margin: 0.75rem auto;
+}
+
+@media (min-width: 992px) {
+    .modal-xl-custom {
+        width: 1140px !important;
+        max-width: 95vw !important;
+        margin: 1.75rem auto;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .modal-lg,
+    .modal-xl {
+        max-width: calc(100vw - 1.5rem) !important;
+        margin: 0.75rem auto;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .br-mainpanel {
+        padding-top: 12px !important;
+        padding-bottom: 30px !important;
+    }
+
+    .br-pagebody {
+        padding: 12px 10px !important;
+    }
+
+    .dash-card-header,
+    .card-header {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0.85rem 1rem !important;
+    }
+
+    .dash-card-body,
+    .card-body {
+        padding: 1rem !important;
+    }
+
+    /* DataTables controles en móvil */
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter,
+    .dataTables_wrapper .dt-buttons,
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_paginate {
+        float: none !important;
+        text-align: center !important;
+        width: 100% !important;
+        margin-bottom: 0.65rem !important;
+    }
+
+    .dataTables_wrapper .dataTables_filter input {
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-top: 0.35rem;
+    }
+
+    .dataTables_wrapper .dt-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.35rem;
+    }
+
+    /* Header principal compacto */
+    .br-header {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+    .br-header-right .dropdown .logged-name {
+        display: none;
+    }
+
+    /* Modales cómodos en tablet/móvil */
+    .modal-body {
+        max-height: calc(100vh - 175px);
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 1rem !important;
+    }
+}
+
+@media (max-width: 575.98px) {
+    /* Modales ocupan ancho completo útil en teléfonos */
+    .modal-dialog,
+    .modal-lg,
+    .modal-xl,
+    .modal-xl-custom {
+        margin: 0.5rem !important;
+        max-width: calc(100vw - 1rem) !important;
+        width: calc(100vw - 1rem) !important;
+    }
+
+    .modal-header {
+        padding: 0.85rem 1rem !important;
+    }
+    .modal-header .modal-title {
+        font-size: 0.95rem !important;
+    }
+
+    .modal-footer {
+        padding: 0.75rem 1rem !important;
+        flex-wrap: wrap !important;
+        gap: 0.5rem;
+    }
+    .modal-footer > .btn,
+    .modal-footer > a.btn {
+        flex: 1 1 100%;
+        width: 100%;
+        margin: 0 !important;
+        text-align: center;
+    }
+
+    /* Controles de filtro y búsqueda a ancho completo en móvil */
+    .table-top-controls > div {
+        width: 100%;
+    }
+    .table-top-controls .search-input-group,
+    .table-top-controls select.form-control-custom:not(#custom_limit):not(#aud_limit),
+    .table-top-controls input[type="date"].form-control-custom,
+    .table-top-controls .btn {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-right: 0 !important;
+    }
+
+    /* Paginación centrada en móvil */
+    .custom-pagination-container {
+        flex-direction: column;
+        gap: 0.65rem;
+        text-align: center;
+    }
+    .pagination-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    .pagination-actions button {
+        margin-left: 0 !important;
+    }
+
+    /* Botones de cabecera en móvil */
+    .btn {
+        max-width: 100%;
+    }
+}

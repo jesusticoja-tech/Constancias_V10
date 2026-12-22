@@ -1,0 +1,385 @@
+<?php
+    // Activamos reporte de errores solo para capturar fallos fatales si los hay
+    error_reporting(E_ALL & ~E_NOTICE & ~E_WARNING);
+
+    require_once("../config/conexion.php");
+    $op = isset($_GET["op"]) ? $_GET["op"] : "";
+    if (in_array($op, ["mostrar_maestra_por_tipo", "generar_json_impresion"], true)) {
+        Conectar::requerirSesionOConsulta();
+    } else {
+        Conectar::requerirSesion();
+    }
+    require_once("../models/Plantilla.php");
+    require_once("../models/Reporte.php");
+    
+    $plantilla = new Plantilla();
+    $usu_id = isset($_SESSION["usu_id"]) ? $_SESSION["usu_id"] : 0;
+
+    switch($op){
+
+        case "guardaryeditar":
+            $bg_anverso = isset($_POST["bg_anverso"]) ? $_POST["bg_anverso"] : "";
+            $bg_reverso = isset($_POST["bg_reverso"]) ? $_POST["bg_reverso"] : "";
+
+            if(empty($_POST["plant_id"])){
+                $nuevo_id = $plantilla->insert_plantilla(
+                    $_POST["tem_id"], 
+                    $_POST["plant_nom"], 
+                    $_POST["plant_tipo"], 
+                    $bg_anverso,
+                    $bg_reverso,
+                    $_POST["plant_json"], 
+                    $usu_id
+                );
+                echo $nuevo_id;
+                Reporte::log('CREAR', 'Plantillas', 'Creó plantilla: ' . ($_POST["plant_nom"] ?? ''), $nuevo_id, ['tipo' => $_POST["plant_tipo"] ?? '']);
+            } else {
+                $plant_id_actualizado = $plantilla->update_plantilla(
+                    $_POST["plant_id"], 
+                    $_POST["tem_id"], 
+                    $_POST["plant_nom"], 
+                    $_POST["plant_tipo"], 
+                    $bg_anverso,
+                    $bg_reverso,
+                    $_POST["plant_json"], 
+                    $usu_id
+                );
+                echo $plant_id_actualizado;
+                Reporte::log('EDITAR', 'Plantillas', 'Actualizó plantilla #' . $_POST["plant_id"] . ': ' . ($_POST["plant_nom"] ?? ''), $_POST["plant_id"], ['tipo' => $_POST["plant_tipo"] ?? '']);
+            }
+            break;
+
+        case "mostrar_por_tema":
+            $datos = $plantilla->get_plantilla_x_tem_id($_POST["tem_id"]);
+            if(is_array($datos) == true and count($datos) > 0){
+                foreach($datos as $row){
+                    $output["plant_id"] = $row["plant_id"];
+                    $output["plant_nom"] = $row["plant_nom"];
+                    $output["plant_tipo"] = $row["plant_tipo"];
+                    $output["bg_anverso"] = $row["bg_anverso"];
+                    $output["bg_reverso"] = $row["bg_reverso"];
+                    $output["plant_json"] = $row["plant_json"];
+                }
+                echo json_encode($output);
+            } else {
+                echo "";
+            }
+            break;
+
+        case "mostrar_maestra_por_tipo":
+            $tipo_doc = isset($_POST["tipo_doc"]) ? $_POST["tipo_doc"] : '';
+            $datos = $plantilla->get_plantilla_maestra($tipo_doc);
+            
+            if(is_array($datos) == true and count($datos) > 0){
+                $output = array();
+                foreach($datos as $row){
+                    $output["plant_id"] = $row["plant_id"];
+                    $output["plant_nom"] = $row["plant_nom"];
+                    $output["plant_tipo"] = $row["plant_tipo"];
+                    $output["bg_anverso"] = $row["bg_anverso"];
+                    $output["bg_reverso"] = $row["bg_reverso"];
+                    $output["plant_json"] = $row["plant_json"];
+                }
+                echo json_encode($output);
+            } else {
+                echo "null";
+            }
+            break;
+            
+        case "listar":
+            $datos=$plantilla->get_plantillas();
+            $data= Array();
+            foreach($datos as $row){
+                $sub_array = array();
+                $sub_array[] = $row["plant_nom"];
+                $sub_array[] = $row["tem_nom"];
+                $sub_array[] = $row["plant_tipo"];
+                $sub_array[] = date("d/m/Y", strtotime($row["fech_crea"]));
+                
+                $sub_array[] = '<a href="../AdminMntPlantilla/index.php?plant_id='.$row["plant_id"].'" class="btn btn-outline-primary btn-icon"><i class="fa fa-edit"></i></a>';
+                $sub_array[] = '<button type="button" onClick="eliminar('.$row["plant_id"].')" id="'.$row["plant_id"].'" class="btn btn-outline-danger btn-icon"><i class="fa fa-trash"></i></button>';
+                
+                $data[] = $sub_array;
+            }
+
+            $results = array(
+                "sEcho"=>1,
+                "iTotalRecords"=>count($data),
+                "iTotalDisplayRecords"=>count($data),
+                "aaData"=>$data);
+            echo json_encode($results);
+            break;
+
+        case "mostrar":
+            $datos=$plantilla->get_plantilla_id($_POST["plant_id"]);
+            if(is_array($datos)==true and count($datos)>0){
+                echo json_encode($datos);
+            }
+            break;
+
+        case "eliminar":
+            $plantilla->delete_plantilla($_POST["plant_id"]);
+            Reporte::log('ELIMINAR', 'Plantillas', 'Eliminó plantilla #' . ($_POST["plant_id"] ?? ''), $_POST["plant_id"] ?? null, null, 'warning');
+            break;
+
+        /* =========================================================================================
+           GENERAR JSON DE IMPRESIÓN (MÁXIMA COMPATIBILIDAD CON PHP ANTIGUOS)
+        ========================================================================================= */
+        case "generar_json_impresion":
+            $temd_id = isset($_POST["temd_id"]) ? $_POST["temd_id"] : 0;
+            $plant_id = isset($_POST["plant_id"]) ? $_POST["plant_id"] : 0;
+
+            $datos = $plantilla->get_datos_emision_documento($temd_id);
+            $plant_data = $plantilla->get_plantilla_id($plant_id);
+
+            // Validar si existen los datos
+            if (!$datos || !$plant_data || empty($plant_data['plant_json'])) {
+                if (ob_get_length()) ob_clean(); 
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(["error" => "No se encontraron los datos necesarios."]);
+                exit();
+            }
+
+            $jsonPlantilla = $plant_data['plant_json'];
+
+            // 1. SANITIZAR VARIABLES 
+            $participante = isset($datos['participante']) ? (string)$datos['participante'] : '';
+            $rol = isset($datos['rol']) ? (string)$datos['rol'] : 'Asistente';
+            $curso = isset($datos['curso']) ? (string)$datos['curso'] : '';
+            $depto = isset($datos['depto_organi']) ? (string)$datos['depto_organi'] : 'Unidad de Recursos Humanos';
+            $modalidadRaw = isset($datos['modalidad']) ? (string)$datos['modalidad'] : 'Presencial';
+            $fechas_brutas = isset($datos['fechas_brutas']) ? (string)$datos['fechas_brutas'] : '';
+            $duracionVal = isset($datos['duracion']) ? (string)$datos['duracion'] : 'No definido';
+
+            // A. Formato del Departamento
+            $prefijo = (strpos(strtoupper($depto), 'UNIDAD') !== false || strpos(strtoupper($depto), 'DIRECCION') !== false) ? 'la ' : 'el ';
+            $deptoFormateado = $prefijo . mb_convert_case($depto, MB_CASE_TITLE, "UTF-8");
+
+            // B. Formato de la Modalidad
+            $modalidadFormateada = mb_convert_case($modalidadRaw, MB_CASE_TITLE, "UTF-8");
+
+            // C. Formato Inteligente de Fechas
+            $fechasArr = array_filter(array_map('trim', explode(',', $fechas_brutas)));
+            $meses = ["01"=>"enero", "02"=>"febrero", "03"=>"marzo", "04"=>"abril", "05"=>"mayo", "06"=>"junio", "07"=>"julio", "08"=>"agosto", "09"=>"setiembre", "10"=>"octubre", "11"=>"noviembre", "12"=>"diciembre"];
+            
+            $fechasTextos = [];
+            $anioF = date('Y');
+            
+            foreach($fechasArr as $f) {
+                $partes = explode('/', $f);
+                if(count($partes) == 3) {
+                    $dia_limpio = ltrim($partes[0], '0'); 
+                    $mes_idx = str_pad($partes[1], 2, '0', STR_PAD_LEFT);
+                    $nombre_mes = isset($meses[$mes_idx]) ? $meses[$mes_idx] : "enero";
+                    $fechasTextos[] = $dia_limpio . " de " . $nombre_mes;
+                    $anioF = $partes[2];
+                }
+            }
+
+            $pron_dias = count($fechasTextos) > 1 ? "los días" : "el día";
+            
+            if (count($fechasTextos) > 1) {
+                $ultimo = array_pop($fechasTextos);
+                $f_ejecucion = implode(', ', $fechasTextos) . " y " . $ultimo . " de " . $anioF;
+            } else if (count($fechasTextos) == 1) {
+                $f_ejecucion = $fechasTextos[0] . " de " . $anioF;
+            } else {
+                $f_ejecucion = $fechas_brutas;
+                $pron_dias = ""; 
+            }
+
+            // D. Formato de la Fecha de Emisión (Hoy)
+            $fechaEmision = date('d') . ' de ' . $meses[date('m')] . ' de ' . date('Y');
+
+            // E. Formato Elegante de Horas (COMPATIBLE CON CUALQUIER VERSIÓN PHP)
+            $duracionNum = (int)$duracionVal;
+            
+            if (!function_exists('convertirNumeroTexto')) {
+                function convertirNumeroTexto($num) {
+                    $unidades = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte', 'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve'];
+                    $decenas = ['', 'diez', 'veinte', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
+                    $centenas = ['', 'ciento', 'doscientos', 'trescientos', 'cuatrocientos', 'quinientos', 'seiscientos', 'setecientos', 'ochocientos', 'novecientos'];
+
+                    $num = (int)$num;
+                    if ($num == 0) return 'cero';
+                    if ($num == 100) return 'cien';
+                    if ($num < 30) return $unidades[$num];
+                    
+                    $c = floor($num / 100);
+                    $resto = $num % 100;
+                    $d = floor($resto / 10);
+                    $u = $resto % 10;
+                    
+                    $res = '';
+                    if ($c > 0) $res .= $centenas[$c] . ' ';
+                    
+                    if ($resto > 0 && $resto < 30) {
+                        $res .= $unidades[$resto];
+                    } else {
+                        if ($d > 0) $res .= $decenas[$d];
+                        if ($u > 0 && $d > 0) $res .= ' y ' . $unidades[$u];
+                        else if ($u > 0) $res .= $unidades[$u];
+                    }
+                    return trim($res);
+                }
+            }
+
+            if ($duracionNum > 0) {
+                $duracionFormateada = $duracionNum . " (" . convertirNumeroTexto($duracionNum) . ")";
+            } else {
+                $duracionFormateada = $duracionVal; 
+            }
+
+            // 2. ARRAY MAESTRO DE REEMPLAZOS
+            $anioCorto = substr((string)($datos['tem_year'] ?? date('Y')), -2);
+            $codigoRegistro = "EGCAR\n" . $anioCorto . "-" . str_pad((string)$temd_id, 4, "0", STR_PAD_LEFT);
+            $codigoRegistroLinea = "EGCAR-" . $anioCorto . "-" . str_pad((string)$temd_id, 4, "0", STR_PAD_LEFT);
+            $auspicio = !empty($datos['auspicio']) ? (string)$datos['auspicio'] : 'Hospital San Juan de Lurigancho';
+            $creditos = ($duracionNum >= 16) ? (string)round($duracionNum / 16, 1) : 'No aplica';
+
+            $reemplazos = [
+                '{{PARTICIPANTE}}'     => mb_strtoupper($participante, 'UTF-8'), 
+                '{{ROL}}'              => ucwords(mb_strtolower($rol, "UTF-8")), 
+                '{{CURSO}}'            => mb_strtoupper($curso, 'UTF-8'), 
+                '{{DEPTO_ORGANI}}'     => $deptoFormateado,
+                '{{ORGANIZADOR}}'      => $deptoFormateado,
+                '{{MODALIDAD}}'        => $modalidadFormateada, 
+                '{{PRON_DIAS}}'        => $pron_dias, 
+                '{{F_EJECUCION}}'      => $f_ejecucion,
+                '{{FECHAS_EJECUCION}}' => trim($pron_dias . ' ' . $f_ejecucion),
+                '{{DURACION}}'         => $duracionFormateada, 
+                '{{FECHA_EMISION}}'    => $fechaEmision,
+                '{{REGISTRO}}'         => $codigoRegistro,
+                '{{CODIGO_REGISTRO}}'  => $codigoRegistro,
+                '{{COD_REGISTRO}}'     => $codigoRegistroLinea,
+                '{{AUSPICIO}}'         => $auspicio,
+                '{{CREDITOS}}'         => $creditos
+            ];
+
+            // 3. REEMPLAZO SEGURO Y PROTEGIDO PARA JSON (Uso de json_encode estándar)
+            foreach ($reemplazos as $etiqueta => $valorFinal) {
+                $valorEscapado = json_encode((string)$valorFinal);
+                // Quitamos las comillas " externas 
+                $valorEscapado = substr($valorEscapado, 1, -1);
+                $jsonPlantilla = str_replace($etiqueta, $valorEscapado, $jsonPlantilla);
+            }
+
+            // 4. GENERAR QR DE VALIDEZ LEGAL Y ADJUNTAR METADATA AL JSON
+            $qrDataUrl = null;
+            $verifUrl = "";
+            $qrLib = __DIR__ . "/phpqrcode/qrlib.php";
+            $dniClean = trim((string)($datos['pers_dni'] ?? ''));
+            $verifHash = substr(hash('sha256', 'HSJL_VERIF|' . $temd_id . '|' . $dniClean), 0, 16);
+            $verifUrl = Conectar::ruta() . "view/Verificar/index.php?id=" . urlencode((string)$temd_id) . "&h=" . urlencode($verifHash);
+
+            if (file_exists($qrLib)) {
+                require_once($qrLib);
+                if (function_exists('imagecreate')) {
+                    ob_start();
+                    QRcode::png($verifUrl, null, QR_ECLEVEL_M, 4, 2);
+                    $qrPng = ob_get_clean();
+                    if ($qrPng) {
+                        $qrDataUrl = 'data:image/png;base64,' . base64_encode($qrPng);
+                    }
+                } else {
+                    $matrix = QRcode::text($verifUrl, false, QR_ECLEVEL_M);
+                    if (is_array($matrix) && count($matrix) > 0) {
+                        $size = count($matrix);
+                        $margin = 2;
+                        $total = $size + ($margin * 2);
+                        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $total . ' ' . $total . '" shape-rendering="crispEdges">';
+                        $svg .= '<rect width="100%" height="100%" fill="#ffffff"/>';
+                        for ($y = 0; $y < $size; $y++) {
+                            $line = $matrix[$y];
+                            for ($x = 0; $x < strlen($line); $x++) {
+                                if ($line[$x] === '1') {
+                                    $svg .= '<rect x="' . ($x + $margin) . '" y="' . ($y + $margin) . '" width="1" height="1" fill="#000000"/>';
+                                }
+                            }
+                        }
+                        $svg .= '</svg>';
+                        $qrDataUrl = 'data:image/svg+xml;base64,' . base64_encode($svg);
+                    }
+                }
+            }
+
+            $decodedResp = json_decode($jsonPlantilla, true);
+            if (is_array($decodedResp)) {
+                $decodedResp['qr_data_url'] = $qrDataUrl;
+                $decodedResp['qr_verif_url'] = $verifUrl;
+                $decodedResp['codigo_registro'] = $codigoRegistroLinea;
+                $jsonFinalOut = json_encode($decodedResp);
+            } else {
+                $jsonFinalOut = $jsonPlantilla;
+            }
+
+            // 5. LIMPIAR BUFFER Y ENVIAR JSON PURO
+            if (ob_get_length()) { ob_clean(); }
+            header('Content-Type: application/json; charset=utf-8');
+            echo $jsonFinalOut;
+            exit();
+
+        case "enviar_documento_correo":
+            require_once("../models/Mailer.php");
+            $temd_id = (int)($_POST["temd_id"] ?? 0);
+            $tipo_doc = trim($_POST["tipo_doc"] ?? "Constancia");
+            $pdfBase64 = $_POST["pdf_base64"] ?? "";
+
+            ob_clean();
+            header('Content-Type: application/json; charset=utf-8');
+
+            if ($temd_id <= 0 || $pdfBase64 === "") {
+                echo json_encode(["ok" => false, "mensaje" => "Datos incompletos para enviar el documento."]);
+                exit();
+            }
+
+            $datos = $plantilla->get_datos_emision_documento($temd_id);
+            if (!$datos) {
+                echo json_encode(["ok" => false, "mensaje" => "No se encontró el registro del participante."]);
+                exit();
+            }
+
+            $correo = trim((string)($datos['pers_correo'] ?? ''));
+            if ($correo === "") {
+                echo json_encode([
+                    "ok" => false,
+                    "sin_correo" => true,
+                    "pers_nom" => $datos['participante'] ?? '',
+                    "mensaje" => "El trabajador " . ($datos['participante'] ?? '') . " no cuenta con correo electrónico registrado."
+                ]);
+                exit();
+            }
+
+            if (strpos($pdfBase64, 'base64,') !== false) {
+                $pdfBase64 = explode('base64,', $pdfBase64)[1];
+            }
+            $pdfBinary = base64_decode($pdfBase64);
+            if (!$pdfBinary) {
+                echo json_encode(["ok" => false, "mensaje" => "No se pudo decodificar el archivo PDF."]);
+                exit();
+            }
+
+            $asunto = $tipo_doc . " Digital - " . ($datos['curso'] ?? 'Capacitación HSJL');
+            $cuerpoHtml = "<div style='font-family: Arial, sans-serif; color: #1e293b;'>"
+                        . "<h3 style='color:#005c97;'>Hospital San Juan de Lurigancho</h3>"
+                        . "<p>Estimado(a) <strong>" . htmlspecialchars($datos['participante'], ENT_QUOTES, 'UTF-8') . "</strong>,</p>"
+                        . "<p>Adjuntamos su <strong>" . htmlspecialchars($tipo_doc, ENT_QUOTES, 'UTF-8') . "</strong> correspondiente al programa: <strong>" . htmlspecialchars($datos['curso'], ENT_QUOTES, 'UTF-8') . "</strong>.</p>"
+                        . "<p style='font-size:13px; color:#64748b;'>También puede verificar su autenticidad escaneando el código QR impreso en el documento.</p>"
+                        . "</div>";
+            $nombreArchivo = preg_replace('/[^A-Za-z0-9_-]/', '_', $tipo_doc . "_" . $temd_id) . ".pdf";
+
+            $envio = Mailer::enviar($correo, $asunto, $cuerpoHtml, $pdfBinary, $nombreArchivo);
+            if ($envio["ok"]) {
+                Reporte::log('CORREO', 'Envío de Documentos', "Envió $tipo_doc a " . $datos['participante'] . " ($correo)", $temd_id);
+                echo json_encode(["ok" => true, "correo" => $correo]);
+            } else {
+                echo json_encode([
+                    "ok" => false,
+                    "smtp_no_configurado" => !empty($envio["smtp_no_configurado"]),
+                    "mensaje" => $envio["error"] ?? "No se pudo enviar el correo."
+                ]);
+            }
+            exit();
+            break;
+    }
+?>

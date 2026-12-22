@@ -1,0 +1,23 @@
+# Variables de entorno y credenciales sensibles
+.env
+.env.*
+!.env.example
+config/mail_config.json
+
+# Dependencias externas (si se instalaran)
+vendor/
+node_modules/
+
+# Archivos temporales, logs y caché
+*.log
+*.tmp
+*.bak
+public/temp/
+controller/phpqrcode/cache/*
+
+# IDE y Sistema Operativo
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+desktop.ini

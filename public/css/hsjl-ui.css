@@ -1,0 +1,30 @@
+/* ==========================================================================
+   ESTILOS COMPARTIDOS HSJL - EQUIPO DE CAPACITACIÓN
+   ========================================================================== */
+.hsjl-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.hsjl-card:hover {
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.07);
+}
+.hsjl-kpi-val {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+}
+.hsjl-icon-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.select2-container--default .select2-selection--single {
+    border-color: #cbd5e1;
+    border-radius: 6px;
+}
