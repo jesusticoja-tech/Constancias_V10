@@ -214,7 +214,7 @@ function mostrarPasoVideo() {
     $rep.empty();
 
     if (aulaCursoActual.video_tipo === 'ARCHIVO' || /\.(mp4|webm|ogg)(\?|$)/i.test(aulaCursoActual.video_ruta)) {
-        $rep.html(`<video id="aula_video_tag" controls controlsList="nodownload" style="width:100%; max-height:460px; border-radius:8px;"><source src="${aulaCursoActual.video_ruta}"></video>`);
+        $rep.html(`<video id="aula_video_tag" controls playsinline webkit-playsinline preload="metadata" controlsList="nodownload" style="width:100%; max-height:70dvh; border-radius:8px; background:#000;"><source src="${aulaCursoActual.video_ruta}"></video>`);
         let vid = document.getElementById('aula_video_tag');
         let maxTime = 0;
 
@@ -242,7 +242,7 @@ function mostrarPasoVideo() {
         });
     } else {
         let embed = convertirEmbedUrl(aulaCursoActual.video_ruta);
-        $rep.html(`<iframe src="${embed}" style="width:100%; height:440px; border:0; border-radius:8px;" allowfullscreen></iframe>`);
+        $rep.html(`<div class="video-embed-responsive"><iframe src="${embed}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`);
         let dur = Math.max(15, parseInt(aulaCursoActual.duracion_seg || 60, 10));
         let elapsed = Math.round((pctIni / 100) * dur);
         videoTimerInterval = setInterval(function() {

@@ -6,13 +6,17 @@ $tem_id = (int)($_GET["t"] ?? 0);
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#10b981">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <title>Encuesta de Satisfacción | Hospital SJL</title>
     <link href="../../public/lib/font-awesome/css/font-awesome.css" rel="stylesheet">
     <link href="../../public/css/bracket.css" rel="stylesheet">
+    <link href="../../public/css/responsive-global.css?v=<?php echo filemtime(__DIR__ . '/../../public/css/responsive-global.css'); ?>" rel="stylesheet">
     <style>
-        body { background: #f1f5f9; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
-        .enc-card { background: #fff; border-radius: 14px; max-width: 520px; width: 100%; padding: 28px; box-shadow: 0 10px 30px rgba(15,23,42,0.08); border-top: 4px solid #10b981; }
+        body { background: #f1f5f9; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: calc(16px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); }
+        .enc-card { background: #fff; border-radius: 14px; max-width: 540px; width: 100%; padding: clamp(18px, 5vw, 28px); box-shadow: 0 10px 30px rgba(15,23,42,0.08); border-top: 4px solid #10b981; }
     </style>
 </head>
 <body>
@@ -27,22 +31,22 @@ $tem_id = (int)($_GET["t"] ?? 0);
             <input type="hidden" id="enc_tem_id" value="<?php echo $tem_id; ?>">
             <div class="form-group">
                 <label class="small font-weight-bold">DNI (Opcional)</label>
-                <input type="text" id="enc_dni" class="form-control" maxlength="12" placeholder="Su DNI">
+                <input type="text" id="enc_dni" inputmode="numeric" autocomplete="off" class="form-control" maxlength="12" placeholder="Su DNI">
             </div>
             <div class="row">
-                <div class="col-4">
+                <div class="col-12 col-sm-4 mb-2 mb-sm-0">
                     <label class="small font-weight-bold">Calificación (1-5)</label>
                     <select id="enc_calif" class="form-control">
                         <option value="5">5 - Excelente</option><option value="4">4 - Bueno</option><option value="3">3 - Regular</option><option value="2">2 - Bajo</option><option value="1">1 - Deficiente</option>
                     </select>
                 </div>
-                <div class="col-4">
+                <div class="col-12 col-sm-4 mb-2 mb-sm-0">
                     <label class="small font-weight-bold">Utilidad (1-5)</label>
                     <select id="enc_util" class="form-control">
                         <option value="5">5 - Muy útil</option><option value="4">4 - Útil</option><option value="3">3 - Regular</option><option value="2">2 - Poco útil</option><option value="1">1 - Nada útil</option>
                     </select>
                 </div>
-                <div class="col-4">
+                <div class="col-12 col-sm-4">
                     <label class="small font-weight-bold">Ponente (1-5)</label>
                     <select id="enc_pon" class="form-control">
                         <option value="5">5 - Excelente</option><option value="4">4 - Bueno</option><option value="3">3 - Regular</option><option value="2">2 - Bajo</option><option value="1">1 - Deficiente</option>

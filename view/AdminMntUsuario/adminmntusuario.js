@@ -281,6 +281,14 @@ function guardaryeditar(e){
         contentType: false,
         processData: false,
         success: function(data){
+            let res = data;
+            if (typeof data === 'string') {
+                try { res = JSON.parse(data); } catch (err) { res = { ok: true }; }
+            }
+            if (res && res.ok === false) {
+                Swal.fire('Error', res.error || 'No se pudo guardar el usuario.', 'error');
+                return;
+            }
             cargarTablaUsuarios(); 
             $('#modalmantenimiento').modal('hide');
             Swal.fire({
@@ -289,6 +297,14 @@ function guardaryeditar(e){
                 icon: 'success',
                 confirmButtonText: 'Aceptar'
             });
+        },
+        error: function(xhr){
+            let msg = 'Error al guardar el usuario en el servidor.';
+            try {
+                let res = JSON.parse(xhr.responseText);
+                if (res && res.error) msg = res.error;
+            } catch (err) {}
+            Swal.fire('Error', msg, 'error');
         }
     });
 }
@@ -315,7 +331,7 @@ function editar(usu_id){
         $('#usu_nom').val(data.usu_nom);
         $('#rol_id').val(data.rol_id).trigger('change');
         $('#usu_correo').val(data.usu_correo);
-        $('#usu_pass').val(data.usu_pass);
+        $('#usu_pass').val('').prop('required', false).attr('placeholder', 'Dejar vacío para mantener la contraseña actual');
         if (data.org_id) {
             $('#org_id').val(data.org_id).trigger('change');
         }
@@ -350,6 +366,7 @@ function eliminar(usu_id){
 function nuevo(){
     $('#usu_id').val('');
     $('#usuario_form')[0].reset();
+    $('#usu_pass').prop('required', true).attr('placeholder', 'Asigne una contraseña segura');
     $('#rol_id').val('').trigger('change');
     $('#org_id').val('').trigger('change');
     $('#lbltitulo').html('Registrar Nuevo Usuario');

@@ -56,10 +56,30 @@ if (!$pdo) {
     exit(0);
 }
 
+$asegurarMigraciones = function (PDO $pdo, string $db) {
+    try {
+        $stmt = $pdo->prepare(
+            "SELECT CHARACTER_MAXIMUM_LENGTH
+             FROM information_schema.columns
+             WHERE table_schema = ? AND table_name = 'tm_usuario' AND column_name = 'usu_pass'
+             LIMIT 1"
+        );
+        $stmt->execute([$db]);
+        $maxLen = (int)$stmt->fetchColumn();
+        if ($maxLen > 0 && $maxLen < 255) {
+            $pdo->exec("ALTER TABLE tm_usuario MODIFY COLUMN usu_pass VARCHAR(255) NOT NULL");
+            fwrite(STDOUT, "[DB-INIT] Migración aplicada: tm_usuario.usu_pass ampliada de VARCHAR({$maxLen}) a VARCHAR(255).\n");
+        }
+    } catch (Throwable $e) {
+        fwrite(STDERR, "[DB-INIT] Advertencia en migración de tm_usuario.usu_pass: {$e->getMessage()}\n");
+    }
+};
+
 try {
     $exists = $pdo->query("SHOW TABLES LIKE 'tm_usuario'")->fetchColumn();
     if ($exists) {
         fwrite(STDOUT, "[DB-INIT] La base de datos '{$db}' ya está inicializada (tabla tm_usuario existe).\n");
+        $asegurarMigraciones($pdo, $db);
         exit(0);
     }
 } catch (Throwable $e) {
@@ -71,7 +91,7 @@ fwrite(STDOUT, "[DB-INIT] Base de datos '{$db}' vacía. Importando docs/bd_capa.
 
 $runImport = function (array $extraFlags) use ($host, $port, $user, $pass, $db, $sqlFile) {
     $cmd = array_merge(
-        ['mysql', '--default-character-set=utf8mb4', '-h', $host, '-P', $port, '-u', $user],
+        ['mysql', '--default-character-set=utf8mb4', '--max_allowed_packet=64M', '-h', $host, '-P', $port, '-u', $user],
         $extraFlags,
         [$db]
     );
@@ -104,6 +124,7 @@ if ($code !== 0) {
 }
 
 if ($code === 0) {
+    $asegurarMigraciones($pdo, $db);
     $count = $pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()")->fetchColumn();
     fwrite(STDOUT, "[DB-INIT] Importación completada con éxito. Tablas creadas en '{$db}': {$count}.\n");
 } else {

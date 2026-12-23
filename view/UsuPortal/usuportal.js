@@ -176,13 +176,16 @@ function renderCalendario(eventos) {
         calendarObj.destroy();
     }
 
+    let esMovil = window.innerWidth < 768;
     calendarObj = new FullCalendar.Calendar(calendarEl, {
-        initialView: 'dayGridMonth',
+        initialView: esMovil ? 'listMonth' : 'dayGridMonth',
         locale: 'es',
+        height: 'auto',
+        contentHeight: 'auto',
         headerToolbar: {
             left: 'prev,next today',
             center: 'title',
-            right: 'dayGridMonth,listMonth'
+            right: esMovil ? 'listMonth,dayGridMonth' : 'dayGridMonth,listMonth'
         },
         events: eventos,
         eventClick: function(info) {

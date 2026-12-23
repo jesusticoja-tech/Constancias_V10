@@ -13,7 +13,12 @@ if (isset($_SESSION["rol_id"])) {
 }
 ?>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#005c97">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
 <meta name="csrf-token" content="<?php echo htmlspecialchars(Conectar::csrfToken(), ENT_QUOTES, 'UTF-8'); ?>">
 <meta name="twitter:site" content="@themepixels">
 <meta name="twitter:creator" content="@themepixels">

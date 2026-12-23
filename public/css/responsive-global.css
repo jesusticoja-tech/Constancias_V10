@@ -1,16 +1,103 @@
 /* =========================================================================
-   ESTILOS GLOBALES RESPONSIVOS - CONSTANCIAS HSJL
-   Aplica a todas las vistas, modales, tablas, botones y formularios
+   SISTEMA RESPONSIVO GLOBAL - CONSTANCIAS HSJL
+   Optimizado para Android, iOS (Notch / Dynamic Island / Safari / Chrome),
+   Plegables (280px+), Teléfonos, Tablets (iPad / Galaxy Tab) y Monitores 4K
    ========================================================================= */
 
-html, body {
+:root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --header-height: 60px;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-behavior: smooth;
+}
+
+body {
+    max-width: 100%;
+    overflow-x: clip;
+    min-height: 100vh;
+    min-height: 100dvh;
+    -webkit-tap-highlight-color: rgba(0, 92, 151, 0.12);
+    overscroll-behavior-x: none;
+}
+
+/* Eliminar retraso de 300ms al tocar en iOS/Android */
+a,
+button,
+input,
+select,
+textarea,
+label,
+.btn,
+.nav-link {
+    touch-action: manipulation;
+}
+
+/* Medios fluidos que nunca desbordan */
+img,
+svg,
+video {
+    max-width: 100%;
+    height: auto;
+}
+
+iframe {
+    max-width: 100%;
+}
+
+/* Reproductor 16:9 adaptable (YouTube / Aula Virtual) */
+.video-embed-responsive {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000000;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.video-embed-responsive iframe,
+.video-embed-responsive video {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0;
 }
 
 .br-mainpanel {
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
+}
+
+/* Footer con área segura inferior (iPhone Home Indicator / barra de gestos Android) */
+footer {
+    padding-bottom: calc(0.85rem + var(--safe-bottom)) !important;
+    padding-left: calc(1rem + var(--safe-left));
+    padding-right: calc(1rem + var(--safe-right));
+}
+
+/* Contenedor principal legible en monitores grandes y ultrawide (2K / 4K / 21:9) */
+@media (min-width: 1600px) {
+    .br-mainpanel > .container-fluid {
+        max-width: 1680px;
+        margin-left: auto;
+        margin-right: auto;
+    }
 }
 
 /* Select2 siempre fluido */
@@ -21,29 +108,130 @@ html, body {
 .select2-container--default .select2-selection--single {
     min-height: 38px;
 }
+.select2-dropdown {
+    max-width: calc(100vw - 20px) !important;
+}
 
-/* Contenedores de tablas con scroll táctil fluido */
+/* Gráficos ApexCharts y Chart.js siempre contenidos */
+.apex-chart-container,
+.apexcharts-canvas,
+.apexcharts-svg {
+    max-width: 100% !important;
+}
+
+/* Contenedores de tablas con scroll táctil nativo suave */
 .table-responsive,
 .table-custom-wrapper,
 .table-wrapper-scroll {
     max-width: 100% !important;
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
 }
 
-/* Pestañas horizontales desplazables en móvil */
-.nav-tabs {
-    flex-wrap: nowrap;
+/* Pestañas horizontales desplazables en móvil/tablet */
+.nav-tabs,
+.nav-tabs-premium,
+.nav-tabs-secondary,
+.nav-tabs-audit,
+.custom-tabs-modal {
+    display: flex;
+    flex-wrap: nowrap !important;
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
+    scrollbar-width: none;
 }
-.nav-tabs .nav-link {
+.nav-tabs::-webkit-scrollbar,
+.nav-tabs-premium::-webkit-scrollbar,
+.nav-tabs-secondary::-webkit-scrollbar,
+.nav-tabs-audit::-webkit-scrollbar,
+.custom-tabs-modal::-webkit-scrollbar {
+    display: none;
+}
+.nav-tabs .nav-item,
+.nav-tabs-premium .nav-item,
+.nav-tabs-secondary .nav-item,
+.nav-tabs-audit .nav-item,
+.custom-tabs-modal .nav-item {
+    flex: 0 0 auto;
+}
+.nav-tabs .nav-link,
+.nav-tabs-premium .nav-link,
+.nav-tabs-secondary .nav-link,
+.nav-tabs-audit .nav-link,
+.custom-tabs-modal .nav-link {
     white-space: nowrap;
 }
 
-/* Modales personalizados y estándar responsivos */
+/* Backdrop para el menú lateral móvil */
+.mobile-menu-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.52);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 2040 !important;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+}
+
+/* Eliminar el pseudo-elemento ::before (z-index: 2000) de bracket.css que bloqueaba los toques en el menú móvil */
+body.show-left::before {
+    display: none !important;
+    content: none !important;
+    pointer-events: none !important;
+}
+
+/* Logo del sidebar nítido (hsjl.png es cuadrado con márgenes transparentes arriba/abajo) */
+.br-logo {
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background-color: #ffffff !important;
+}
+.br-logo > a {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+.br-logo img {
+    width: 150px !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    display: block;
+    flex-shrink: 0;
+}
+
+.btn-close-sidebar-mobile {
+    display: none;
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 1.1rem;
+    line-height: 1;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 5;
+}
+
+/* =========================================================================
+   MODALES RESPONSIVOS EN TODOS LOS TAMAÑOS
+   ========================================================================= */
 .modal-content {
     max-width: 100%;
     overflow-x: hidden;
@@ -63,22 +251,187 @@ html, body {
     }
 }
 
+/* SweetAlert2 adaptable en teléfonos pequeños */
+.swal2-popup {
+    max-width: calc(100vw - 24px) !important;
+    box-sizing: border-box !important;
+}
+
+/* =========================================================================
+   FULLCALENDAR RESPONSIVO (PORTAL USUARIO Y CALENDARIO ADMIN)
+   ========================================================================= */
+.fc {
+    max-width: 100%;
+    font-size: 0.9rem;
+}
+.fc .fc-toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.fc .fc-toolbar-title {
+    font-size: clamp(1rem, 2.5vw, 1.35rem) !important;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+.fc .fc-button {
+    padding: 0.35rem 0.65rem !important;
+    font-size: 0.82rem !important;
+}
+
+/* =========================================================================
+   TABLETS Y PANTALLAS MEDIANAS (<= 991.98px: iPad Portrait, Tablets Android)
+   ========================================================================= */
 @media (max-width: 991.98px) {
+    /* Menú lateral como drawer superpuesto (evita empujar contenido y romper ancho en iOS/Android) */
+    .br-sideleft {
+        position: fixed !important;
+        top: calc(var(--header-height) + var(--safe-top)) !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: min(270px, 84vw) !important;
+        padding-top: 8px !important;
+        padding-bottom: calc(24px + var(--safe-bottom)) !important;
+        padding-left: calc(10px + var(--safe-left)) !important;
+        transform: translateX(-105%);
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        z-index: 2050 !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        box-shadow: 4px 0 24px rgba(15, 23, 42, 0.28);
+        pointer-events: auto !important;
+    }
+
+    .br-logo {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: min(270px, 84vw) !important;
+        height: calc(var(--header-height) + var(--safe-top)) !important;
+        padding: var(--safe-top) 44px 0 14px !important;
+        transform: translateX(-105%);
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        z-index: 2055 !important;
+        pointer-events: auto !important;
+    }
+
+    .btn-close-sidebar-mobile {
+        display: inline-flex;
+        top: calc(50% + (var(--safe-top) / 2));
+    }
+
+    body.show-left {
+        overflow: hidden !important;
+    }
+
+    body.show-left .br-sideleft,
+    body.show-left .br-logo {
+        transform: translateX(0) !important;
+        left: 0 !important;
+        z-index: 2050 !important;
+    }
+    body.show-left .br-logo {
+        z-index: 2055 !important;
+    }
+
+    body.show-left .br-mainpanel,
+    body.show-left .br-header {
+        transform: none !important;
+        left: 0 !important;
+        right: 0 !important;
+    }
+
+    body.show-left .mobile-menu-backdrop {
+        display: block;
+        opacity: 1;
+    }
+
+    /* Header con safe area superior para iOS notch / Dynamic Island */
+    .br-header {
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: calc(var(--header-height) + var(--safe-top));
+        padding-top: var(--safe-top);
+        padding-left: var(--safe-left);
+        padding-right: var(--safe-right);
+        z-index: 1040 !important;
+    }
+
+    .br-mainpanel {
+        margin-left: 0 !important;
+        margin-top: calc(var(--header-height) + var(--safe-top)) !important;
+    }
+
+    /* En móvil/tablet desactivar sticky en última columna para no tapar datos */
+    .table-custom th:last-child,
+    .table-custom td:last-child,
+    #participantes_data th:last-child,
+    #participantes_data td:last-child {
+        position: static !important;
+        border-left: none !important;
+        box-shadow: none !important;
+    }
+
     .modal-lg,
     .modal-xl {
         max-width: calc(100vw - 1.5rem) !important;
         margin: 0.75rem auto;
     }
+
+    /* Organigrama apilado cómodo */
+    .organigrama-panel {
+        height: auto !important;
+        min-height: 280px;
+        max-height: 55dvh !important;
+    }
+
+    /* Diseñador de plantillas apilado cómodo */
+    .sidebar-content {
+        max-height: 58dvh !important;
+    }
 }
 
+/* =========================================================================
+   TELÉFONOS EN HORIZONTAL Y TABLETS PEQUEÑAS (<= 767.98px)
+   ========================================================================= */
 @media (max-width: 767.98px) {
+    /* CRÍTICO iOS SAFARI: 16px evita zoom automático forzado al enfocar inputs/selects */
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="search"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="time"],
+    input[type="url"],
+    select.form-control,
+    textarea.form-control,
+    .form-control,
+    .select2-search__field {
+        font-size: 16px !important;
+    }
+
     .br-mainpanel {
         padding-top: 12px !important;
-        padding-bottom: 30px !important;
+        padding-bottom: 24px !important;
+    }
+
+    .br-mainpanel > .container-fluid {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
     }
 
     .br-pagebody {
         padding: 12px 10px !important;
+    }
+
+    h3, .h3 {
+        font-size: 1.3rem !important;
+    }
+    h4, .h4 {
+        font-size: 1.15rem !important;
     }
 
     .dash-card-header,
@@ -90,7 +443,16 @@ html, body {
 
     .dash-card-body,
     .card-body {
-        padding: 1rem !important;
+        padding: 0.9rem 1rem !important;
+    }
+
+    /* KPI valores adaptables para que nunca desborden */
+    .kpi-value,
+    .kpi-val,
+    .widget-value,
+    .hsjl-kpi-val {
+        font-size: clamp(1.15rem, 4.8vw, 1.55rem) !important;
+        word-break: break-word;
     }
 
     /* DataTables controles en móvil */
@@ -120,29 +482,80 @@ html, body {
 
     /* Header principal compacto */
     .br-header {
-        padding-left: 8px;
-        padding-right: 8px;
+        padding-left: calc(4px + var(--safe-left));
+        padding-right: calc(6px + var(--safe-right));
     }
     .br-header-right .dropdown .logged-name {
         display: none;
     }
 
-    /* Modales cómodos en tablet/móvil */
+    /* Modales cómodos con teclado virtual abierto (100dvh) */
     .modal-body {
-        max-height: calc(100vh - 175px);
+        max-height: calc(100dvh - 170px);
         overflow-y: auto;
         overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
         padding: 1rem !important;
+    }
+
+    /* FullCalendar barra compacta en móvil */
+    .fc .fc-header-toolbar {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 8px;
+    }
+    .fc .fc-toolbar-chunk {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+    #calendar_admin,
+    #calendar_programacion {
+        min-height: 400px !important;
+    }
+
+    /* Gantt adaptable */
+    .gantt-container-custom {
+        height: 60dvh !important;
+        min-height: 360px !important;
+    }
+    .gantt-fullscreen-mode {
+        height: 100dvh !important;
+        padding-top: var(--safe-top);
+        padding-bottom: var(--safe-bottom);
+    }
+
+    /* Tablas: padding compacto en pantallas medianas/pequeñas */
+    .table-custom thead th,
+    .table-wrapper-scroll th {
+        padding: 10px 11px !important;
+        font-size: 0.72rem !important;
+    }
+    .table-custom tbody td,
+    .table-wrapper-scroll td {
+        padding: 9px 11px !important;
+        font-size: 0.82rem !important;
     }
 }
 
+/* =========================================================================
+   TELÉFONOS ESTÁNDAR Y GRANDES (<= 575.98px: iPhone SE / 14 / 15 / 16, Android)
+   ========================================================================= */
 @media (max-width: 575.98px) {
+    /* Anular desplazamiento horizontal forzado de bracket.css en dropdowns del header (< 480px) */
+    .br-header-right .dropdown:first-child .dropdown-menu,
+    .br-header-right .dropdown:nth-child(2) .dropdown-menu,
+    .br-header-right .dropdown:last-child .dropdown-menu {
+        transform: none !important;
+    }
+
     /* Modales ocupan ancho completo útil en teléfonos */
     .modal-dialog,
     .modal-lg,
     .modal-xl,
     .modal-xl-custom {
-        margin: 0.5rem !important;
+        margin: 0.5rem auto !important;
         max-width: calc(100vw - 1rem) !important;
         width: calc(100vw - 1rem) !important;
     }
@@ -151,25 +564,37 @@ html, body {
         padding: 0.85rem 1rem !important;
     }
     .modal-header .modal-title {
-        font-size: 0.95rem !important;
+        font-size: 0.92rem !important;
+        line-height: 1.3;
     }
 
     .modal-footer {
-        padding: 0.75rem 1rem !important;
+        padding: 0.75rem 1rem calc(0.75rem + var(--safe-bottom)) !important;
         flex-wrap: wrap !important;
         gap: 0.5rem;
     }
     .modal-footer > .btn,
-    .modal-footer > a.btn {
+    .modal-footer > a.btn,
+    .modal-footer > div {
         flex: 1 1 100%;
         width: 100%;
         margin: 0 !important;
         text-align: center;
     }
+    .modal-footer > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .modal-footer > div > .btn {
+        flex: 1 1 auto;
+        margin: 0 !important;
+    }
 
     /* Controles de filtro y búsqueda a ancho completo en móvil */
     .table-top-controls > div {
         width: 100%;
+        gap: 6px;
     }
     .table-top-controls .search-input-group,
     .table-top-controls select.form-control-custom:not(#custom_limit):not(#aud_limit),
@@ -180,7 +605,19 @@ html, body {
         margin-right: 0 !important;
     }
 
-    /* Paginación centrada en móvil */
+    /* Buscadores inline y grupos de acciones en tarjetas */
+    .dash-card-header > .input-group,
+    .dash-card-header > div > .btn {
+        max-width: 100% !important;
+    }
+    .dash-card-header > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        width: 100%;
+    }
+
+    /* Paginación centrada y táctil en móvil */
     .custom-pagination-container {
         flex-direction: column;
         gap: 0.65rem;
@@ -192,13 +629,148 @@ html, body {
         justify-content: center;
         align-items: center;
         gap: 0.35rem;
+        width: 100%;
     }
     .pagination-actions button {
         margin-left: 0 !important;
+        min-height: 38px;
     }
 
-    /* Botones de cabecera en móvil */
+    /* Botones nunca se desbordan */
     .btn {
         max-width: 100%;
+        white-space: normal;
+        word-break: break-word;
+    }
+
+    /* Afiche QR en teléfonos */
+    .afiche-header {
+        padding: 14px 12px !important;
+        gap: 10px !important;
+    }
+    .afiche-logo-circle {
+        width: 72px !important;
+        height: 72px !important;
+    }
+    .afiche-minsa-box {
+        height: 54px !important;
+    }
+    .afiche-minsa-box img {
+        max-height: 44px !important;
+    }
+    .afiche-sesion-lbl {
+        font-size: 1rem !important;
+    }
+    .afiche-escaneame {
+        font-size: 1.2rem !important;
+    }
+    .afiche-info-card {
+        padding: 16px !important;
+        width: 100%;
+    }
+    .afiche-info-org {
+        font-size: 1rem !important;
+    }
+    #qr_afiche_canvas {
+        max-width: 100% !important;
+        height: auto !important;
+    }
+}
+
+/* =========================================================================
+   PANTALLAS ULTRA-COMPACTAS Y PLEGABLES (<= 359.98px: Galaxy Z Fold cover, iPhone SE 1st)
+   ========================================================================= */
+@media (max-width: 359.98px) {
+    .br-mainpanel > .container-fluid {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+    }
+
+    .header-title-premium {
+        font-size: 0.88rem !important;
+    }
+
+    .notification-trigger,
+    .profile-avatar-small {
+        width: 34px !important;
+        height: 34px !important;
+    }
+
+    .kpi-card,
+    .widget-card,
+    .hsjl-card {
+        padding: 0.75rem !important;
+    }
+
+    .kpi-icon {
+        width: 34px !important;
+        height: 34px !important;
+        font-size: 0.95rem !important;
+    }
+
+    .btn-sm {
+        padding: 0.35rem 0.6rem !important;
+        font-size: 0.78rem !important;
+    }
+}
+
+/* =========================================================================
+   ERGONOMÍA TÁCTIL (SOLO DISPOSITIVOS CON PANTALLA TÁCTIL: ANDROID / iOS / iPadOS)
+   ========================================================================= */
+@media (pointer: coarse) {
+    .br-sideleft-menu .br-menu-item,
+    .br-menu-sub .nav-link,
+    .dropdown-menu-premium li a,
+    .list-group-custom .list-group-item {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+    }
+
+    .navicon-left a {
+        min-width: 44px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .custom-control-label {
+        padding-top: 2px;
+        padding-bottom: 2px;
+    }
+
+    /* En táctil evitar hover pegajoso que levanta tarjetas */
+    .dash-card:hover,
+    .hsjl-card:hover,
+    .kpi-card:hover,
+    .widget-new:hover {
+        transform: none;
+    }
+}
+
+/* =========================================================================
+   MÓVIL EN HORIZONTAL CON POCA ALTURA (LANDSCAPE PHONES)
+   ========================================================================= */
+@media (max-height: 500px) and (orientation: landscape) {
+    .modal-body {
+        max-height: calc(100dvh - 125px) !important;
+    }
+    .organigrama-panel {
+        max-height: 75dvh !important;
+    }
+}
+
+/* =========================================================================
+   MODO IMPRESIÓN LIMPIO (NO INTERFERIR CON REPORTES / AFICHE QR / LEGAJO)
+   ========================================================================= */
+@media print {
+    .mobile-menu-backdrop {
+        display: none !important;
+    }
+    .br-mainpanel {
+        margin-top: 0 !important;
+        margin-left: 0 !important;
+        padding: 0 !important;
     }
 }

@@ -727,7 +727,7 @@ CREATE TABLE `tm_usuario` (
   `usu_correo` varchar(100) NOT NULL,
   `org_id` int(11) DEFAULT NULL COMMENT 'ID del Departamento (Ref: tm_organigrama)',
   `usu_firma` varchar(255) DEFAULT NULL COMMENT 'Ruta de la firma en formato PNG',
-  `usu_pass` varchar(25) NOT NULL,
+  `usu_pass` varchar(255) NOT NULL,
   `fech_crea` datetime DEFAULT NULL,
   `est` int(11) NOT NULL,
   PRIMARY KEY (`usu_id`)

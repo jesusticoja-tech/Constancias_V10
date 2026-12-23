@@ -1,6 +1,35 @@
 <?php
     class Usuario extends Conectar{
 
+        private static $columnaPassVerificada = false;
+
+        /**
+         * Garantiza que tm_usuario.usu_pass tenga longitud suficiente (>= 255) para almacenar hashes bcrypt/argon2
+         * sin truncarse en local ni lanzar error 1406 (Data too long) en MySQL estricto de producción.
+         */
+        public static function asegurarColumnaPassword(PDO $conectar) {
+            if (self::$columnaPassVerificada) {
+                return;
+            }
+            try {
+                $stmt = $conectar->query(
+                    "SELECT CHARACTER_MAXIMUM_LENGTH
+                     FROM information_schema.columns
+                     WHERE table_schema = DATABASE()
+                       AND table_name = 'tm_usuario'
+                       AND column_name = 'usu_pass'
+                     LIMIT 1"
+                );
+                $maxLen = (int)$stmt->fetchColumn();
+                if ($maxLen > 0 && $maxLen < 255) {
+                    $conectar->exec("ALTER TABLE tm_usuario MODIFY COLUMN usu_pass VARCHAR(255) NOT NULL");
+                }
+                self::$columnaPassVerificada = true;
+            } catch (Throwable $e) {
+                error_log("Advertencia al verificar columna tm_usuario.usu_pass: " . $e->getMessage());
+            }
+        }
+
         /*TODO: Funcion para login de acceso del usuario */
         public function login(){
             $conectar=parent::conexion();
@@ -10,11 +39,11 @@
                 $pass = trim($_POST["usu_pass"]);
                 
                 if(empty($correo) || empty($pass)){
-                    header("Location:".conectar::ruta()."index.php?m=2");
+                    header("Location:".Conectar::ruta()."index.php?m=2");
                     exit();
                 }else{
                     if (!Conectar::verificarRateLimit('login_' . strtolower($correo), 12, 300)) {
-                        header("Location:".conectar::ruta()."index.php?m=3");
+                        header("Location:".Conectar::ruta()."index.php?m=3");
                         exit();
                     }
                     $sql = "SELECT * FROM tm_usuario WHERE LOWER(TRIM(usu_correo)) = LOWER(?) AND est = 1";
@@ -33,18 +62,28 @@
                             $loginValido = true;
                             $resultado = $fila;
                             if (password_needs_rehash($hashGuardado, PASSWORD_DEFAULT)) {
-                                $nuevoHash = password_hash($pass, PASSWORD_DEFAULT);
-                                $upd = $conectar->prepare("UPDATE tm_usuario SET usu_pass = ? WHERE usu_id = ?");
-                                $upd->execute([$nuevoHash, (int)$fila["usu_id"]]);
+                                try {
+                                    self::asegurarColumnaPassword($conectar);
+                                    $nuevoHash = password_hash($pass, PASSWORD_DEFAULT);
+                                    $upd = $conectar->prepare("UPDATE tm_usuario SET usu_pass = ? WHERE usu_id = ?");
+                                    $upd->execute([$nuevoHash, (int)$fila["usu_id"]]);
+                                } catch (Throwable $e) {
+                                    error_log("Error al rehashear contraseña en login: " . $e->getMessage());
+                                }
                             }
                             break;
                         } elseif (hash_equals($hashGuardado, $pass) || (strlen($hashGuardado) === 32 && hash_equals(strtolower($hashGuardado), md5($pass)))) {
                             // Migración transparente de contraseña heredada (texto plano o MD5) a hash seguro
                             $loginValido = true;
                             $resultado = $fila;
-                            $nuevoHash = password_hash($pass, PASSWORD_DEFAULT);
-                            $upd = $conectar->prepare("UPDATE tm_usuario SET usu_pass = ? WHERE usu_id = ?");
-                            $upd->execute([$nuevoHash, (int)$fila["usu_id"]]);
+                            try {
+                                self::asegurarColumnaPassword($conectar);
+                                $nuevoHash = password_hash($pass, PASSWORD_DEFAULT);
+                                $upd = $conectar->prepare("UPDATE tm_usuario SET usu_pass = ? WHERE usu_id = ?");
+                                $upd->execute([$nuevoHash, (int)$fila["usu_id"]]);
+                            } catch (Throwable $e) {
+                                error_log("Error al migrar contraseña heredada en login: " . $e->getMessage());
+                            }
                             break;
                         }
                     }
@@ -71,7 +110,7 @@
                         }
                         exit();
                     }else{
-                        header("Location:".conectar::ruta()."index.php?m=1");
+                        header("Location:".Conectar::ruta()."index.php?m=1");
                         exit();
                     }
                 }
@@ -84,6 +123,7 @@
             parent::set_names();
             $passTrim = trim((string)$usu_pass);
             if ($passTrim !== '') {
+                self::asegurarColumnaPassword($conectar);
                 $hash = password_hash($passTrim, PASSWORD_DEFAULT);
                 $sql = "UPDATE tm_usuario SET usu_nom = ?, usu_correo = ?, usu_pass = ? WHERE usu_id = ?";
                 $stmt = $conectar->prepare($sql);
@@ -116,6 +156,7 @@
         public function insert_usuario($usu_nom, $rol_id, $org_id, $usu_correo, $usu_pass) {
             $conectar = parent::conexion();
             parent::set_names();
+            self::asegurarColumnaPassword($conectar);
             $org_id = ($org_id == "") ? null : (int)$org_id;
             $hash = password_hash(trim((string)$usu_pass), PASSWORD_DEFAULT);
 
@@ -137,6 +178,7 @@
             $passTrim = trim((string)$usu_pass);
 
             if ($passTrim !== '' && $passTrim !== '********') {
+                self::asegurarColumnaPassword($conectar);
                 $hash = password_hash($passTrim, PASSWORD_DEFAULT);
                 $sql = "UPDATE tm_usuario SET usu_nom = ?, rol_id = ?, org_id = ?, usu_correo = ?, usu_pass = ? WHERE usu_id = ?";
                 $stmt = $conectar->prepare($sql);

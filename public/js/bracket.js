@@ -107,13 +107,37 @@
 
 
 
-  // This will trigger only when viewed in small devices
-  // #btnLeftMenuMobile element is hidden in desktop but
-  // visible in mobile. When clicked the left sidebar menu
-  // will appear pushing the main content.
-  $('#btnLeftMenuMobile').on('click', function(){
-    $('body').addClass('show-left');
+  // Mobile left sidebar drawer toggle (Android / iOS / Tablet)
+  $('#btnLeftMenuMobile').on('click', function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    $('body').toggleClass('show-left');
     return false;
+  });
+
+  // Cerrar sidebar móvil al tocar el backdrop, el botón X o un enlace final del menú
+  $(document).on('click', '#mobileMenuBackdrop, #btnCloseSidebarMobile', function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    $('body').removeClass('show-left');
+  });
+
+  $(document).on('click', '.br-sideleft a.br-menu-link', function(){
+    if (!$(this).next().hasClass('br-menu-sub') && window.innerWidth < 992) {
+      $('body').removeClass('show-left');
+    }
+  });
+
+  $(document).on('keydown', function(e){
+    if (e.key === 'Escape' && $('body').hasClass('show-left')) {
+      $('body').removeClass('show-left');
+    }
+  });
+
+  $(window).on('resize orientationchange', function(){
+    if (window.innerWidth >= 992 && $('body').hasClass('show-left')) {
+      $('body').removeClass('show-left');
+    }
   });
 
 
@@ -133,7 +157,7 @@
 
     // closing left sidebar
     if($('body').hasClass('show-left')) {
-      var targ = $(e.target).closest('.br-sideleft').length;
+      var targ = $(e.target).closest('.br-sideleft, .br-logo, #btnLeftMenuMobile').length;
       if(!targ) {
         $('body').removeClass('show-left');
       }
@@ -169,8 +193,11 @@
 
 
 
-  // custom scrollbar style
-  $('.overflow-y-auto').perfectScrollbar();
+  // custom scrollbar style (solo escritorio no táctil para preservar scroll nativo fluido en iOS/Android)
+  var isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  if (!isTouchDevice && window.innerWidth >= 992 && $().perfectScrollbar) {
+    $('.overflow-y-auto').perfectScrollbar();
+  }
 
   // jquery ui datepicker
   $('.datepicker').datepicker();

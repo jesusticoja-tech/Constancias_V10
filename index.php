@@ -14,7 +14,11 @@
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1e293b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="description" content="Sistema de Gestión de Capacitaciones - Hospital SJL">
     <meta name="author" content="Hospital San Juan de Lurigancho">
     <title>Acceso al Sistema | Hospital SJL</title>
@@ -24,6 +28,7 @@
     <link href="public/lib/Ionicons/css/ionicons.css" rel="stylesheet">
     <link rel="stylesheet" href="public/css/bracket.css">
     <link rel="stylesheet" href="public/lib/spinkit/spinkit.css">
+    <link rel="stylesheet" href="public/css/responsive-global.css?v=<?php echo filemtime(__DIR__ . '/public/css/responsive-global.css'); ?>">
 
     <!-- Estilos Formales e Institucionales -->
     <style>
@@ -31,11 +36,12 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             background-color: #1e293b; /* Fondo Slate sobrio */
             min-height: 100vh;
+            min-height: 100dvh;
             margin: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
         }
 
         /* Tarjeta Sobria Institucional */
@@ -46,7 +52,7 @@
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25);
             width: 100%;
             max-width: 400px;
-            padding: 2.25rem 2rem;
+            padding: clamp(1.4rem, 5vw, 2.25rem) clamp(1.15rem, 5vw, 2rem);
             position: relative;
         }
 
@@ -297,7 +303,7 @@
                         <div id="rec_msg_box" class="alert alert-info small py-2"></div>
                         <div class="form-group">
                             <label class="small font-weight-bold">Código de 6 dígitos</label>
-                            <input type="text" id="rec_codigo" class="form-control text-center font-weight-bold" maxlength="6" placeholder="000000">
+                            <input type="text" id="rec_codigo" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" class="form-control text-center font-weight-bold" maxlength="6" placeholder="000000">
                         </div>
                         <div class="form-group">
                             <label class="small font-weight-bold">Nueva Contraseña (mín. 6 caracteres)</label>

@@ -31,14 +31,16 @@ function renderCalendarioAdmin() {
     if (!el || typeof FullCalendar === 'undefined') return;
     if (calAdminObj) calAdminObj.destroy();
 
+    let esMovil = window.innerWidth < 768;
     calAdminObj = new FullCalendar.Calendar(el, {
-        initialView: 'dayGridMonth',
+        initialView: esMovil ? 'listMonth' : 'dayGridMonth',
         locale: 'es',
-        headerToolbar: {
-            left: 'prev,next today',
-            center: 'title',
-            right: 'dayGridMonth,timeGridWeek,listMonth'
-        },
+        height: 'auto',
+        contentHeight: 'auto',
+        expandRows: true,
+        headerToolbar: esMovil
+            ? { left: 'prev,next today', center: 'title', right: 'listMonth,dayGridMonth' }
+            : { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,listMonth' },
         events: filtrados,
         eventClick: function(info) {
             let p = info.event.extendedProps || {};

@@ -262,7 +262,7 @@
                     <p class="small text-muted mb-2">Curso: <strong id="firma_curso_nombre" class="text-dark"></strong></p>
                     <label class="font-weight-bold small text-uppercase text-dark">Dibuje su firma digital aquí:</label>
                     <div class="border rounded bg-white text-center p-1 mb-2" style="border: 2px dashed #cbd5e1 !important;">
-                        <canvas id="sigPadCanvas" width="440" height="170" style="touch-action: none; max-width: 100%; cursor: crosshair;"></canvas>
+                        <canvas id="sigPadCanvas" width="440" height="170" style="touch-action: none; width: 100%; max-width: 440px; height: auto; display: block; margin: 0 auto; cursor: crosshair;"></canvas>
                     </div>
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <small class="text-muted">Use el mouse o el dedo en pantallas táctiles.</small>

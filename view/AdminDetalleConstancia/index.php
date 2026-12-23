@@ -497,16 +497,16 @@
                                             <span class="ml-2 text-muted small font-weight-bold">registros</span>
                                         </div>
                                     </div>
-                                    <div class="col-12 col-md d-flex flex-column flex-sm-row justify-content-md-end align-items-center gap-2">
-                                        <div class="input-group search-input-group w-100 mb-2 mb-sm-0 mr-sm-3" style="max-width: 300px;">
+                                    <div class="col-12 col-md d-flex flex-wrap justify-content-md-end align-items-center" style="gap: 8px;">
+                                        <div class="input-group search-input-group w-100" style="max-width: 300px;">
                                             <div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-search"></i></span></div>
                                             <input type="text" id="custom_search_pon" class="form-control" placeholder="Buscar ponente...">
                                         </div>
-                                        <button class="btn btn-danger font-weight-bold shadow-sm rounded px-3 mr-2" id="btnExportarPDFMasivo_Pon" style="height: 38px;">
-                                            <i class="fa fa-file-pdf-o mr-2"></i> Consolidado PDF
+                                        <button class="btn btn-danger btn-sm font-weight-bold shadow-sm rounded px-3" id="btnExportarPDFMasivo_Pon" style="height: 38px;">
+                                            <i class="fa fa-file-pdf-o mr-1"></i> Consolidado PDF
                                         </button>
-                                        <button class="btn btn-warning font-weight-bold text-white shadow-sm px-3" id="btnExportarExcelPon" style="height: 38px;">
-                                            <i class="fa fa-file-excel-o mr-2"></i> Exportar
+                                        <button class="btn btn-warning btn-sm font-weight-bold text-white shadow-sm px-3" id="btnExportarExcelPon" style="height: 38px;">
+                                            <i class="fa fa-file-excel-o mr-1"></i> Exportar
                                         </button>
                                     </div>
                                 </div>
@@ -567,16 +567,16 @@
                                             <span class="ml-2 text-muted small font-weight-bold">registros</span>
                                         </div>
                                     </div>
-                                    <div class="col-12 col-md d-flex flex-column flex-sm-row justify-content-md-end align-items-center gap-2">
-                                        <div class="input-group search-input-group w-100 mb-2 mb-sm-0 mr-sm-3" style="max-width: 300px;">
+                                    <div class="col-12 col-md d-flex flex-wrap justify-content-md-end align-items-center" style="gap: 8px;">
+                                        <div class="input-group search-input-group w-100" style="max-width: 300px;">
                                             <div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-search"></i></span></div>
                                             <input type="text" id="custom_search_com" class="form-control" placeholder="Buscar comité...">
                                         </div>
-                                        <button class="btn btn-danger font-weight-bold shadow-sm rounded px-3 mr-2" id="btnExportarPDFMasivo_Com" style="height: 38px;">
-                                            <i class="fa fa-file-pdf-o mr-2"></i> Consolidado PDF
+                                        <button class="btn btn-danger btn-sm font-weight-bold shadow-sm rounded px-3" id="btnExportarPDFMasivo_Com" style="height: 38px;">
+                                            <i class="fa fa-file-pdf-o mr-1"></i> Consolidado PDF
                                         </button>
-                                        <button class="btn btn-success font-weight-bold text-white shadow-sm px-3" id="btnExportarExcelCom" style="height: 38px; background-color: #10b981; border-color: #10b981;">
-                                            <i class="fa fa-file-excel-o mr-2"></i> Exportar
+                                        <button class="btn btn-success btn-sm font-weight-bold text-white shadow-sm px-3" id="btnExportarExcelCom" style="height: 38px; background-color: #10b981; border-color: #10b981;">
+                                            <i class="fa fa-file-excel-o mr-1"></i> Exportar
                                         </button>
                                     </div>
                                 </div>

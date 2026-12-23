@@ -9,12 +9,15 @@
         body {
             background-color: #f4f7f9;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-            height: 100vh;
+            min-height: 100vh;
+            min-height: 100dvh;
             margin: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            overflow: hidden;
+            overflow-x: hidden;
+            overflow-y: auto;
+            padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
             position: relative;
         }
 
@@ -48,9 +51,9 @@
             background: #ffffff;
             border-radius: 24px;
             box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08);
-            padding: 4rem 3rem;
+            padding: clamp(1.75rem, 6vw, 4rem) clamp(1.25rem, 5vw, 3rem);
             max-width: 550px;
-            width: 90%;
+            width: 100%;
             text-align: center;
             position: relative;
             z-index: 10;
@@ -59,14 +62,14 @@
 
         /* Texto 404 con degradado */
         .error-code {
-            font-size: 8rem;
+            font-size: clamp(4.2rem, 18vw, 8rem);
             font-weight: 900;
             line-height: 1;
             margin-bottom: 0.5rem;
             background: linear-gradient(135deg, #005c97 0%, #363795 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            letter-spacing: -5px;
+            letter-spacing: -3px;
         }
 
         .error-title {

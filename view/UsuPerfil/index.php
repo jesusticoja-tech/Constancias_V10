@@ -193,7 +193,7 @@
                                         <div class="input-group-prepend">
                                             <span class="input-group-text"><i class="fa fa-lock"></i></span>
                                         </div>
-                                        <input class="form-control" type="password" name="usu_pass" id="usu_pass" placeholder="Actualizar contraseña">
+                                        <input class="form-control" type="password" name="usu_pass" id="usu_pass" placeholder="Dejar vacío para mantener la actual">
                                     </div>
                                 </div>
                             </div>

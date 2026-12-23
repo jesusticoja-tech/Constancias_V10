@@ -89,7 +89,8 @@
 
     /* Panel de Notificaciones (Dropdown) */
     .dropdown-menu-notifications {
-        width: 320px;
+        width: min(320px, calc(100vw - 24px));
+        max-width: calc(100vw - 24px);
         padding: 0 !important;
         overflow: hidden;
     }
@@ -289,13 +290,13 @@
         
         /* FIX ABSOLUTO: Notificaciones en cualquier tamaño de celular */
         .dropdown-menu-notifications {
-            width: 300px !important; 
-            max-width: 90vw !important; /* Nunca excederá el ancho de la pantalla */
-            right: 0 !important; /* <--- EVITA QUE SOBRESALGA DE LA PANTALLA */
+            width: min(310px, calc(100vw - 20px)) !important; 
+            max-width: calc(100vw - 20px) !important; /* Nunca excederá el ancho de la pantalla */
+            right: -44px !important; /* Alinea respecto al borde derecho del viewport */
             left: auto !important;
         }
         .dropdown-menu-notifications::before {
-            right: 12px !important; /* Alinea el triangulito justo encima de la campana */
+            right: 54px !important; /* Alinea el triangulito justo encima de la campana */
         }
         .notification-trigger {
             margin-right: 10px;
@@ -320,10 +321,10 @@
 <div class="br-header">
     <div class="br-header-left">
         <div class="navicon-left hidden-md-down">
-            <a id="btnLeftMenu" href=""><i class="icon ion-navicon-round" style="color: #475569;"></i></a>
+            <a id="btnLeftMenu" href="#" aria-label="Alternar menú lateral"><i class="icon ion-navicon-round" style="color: #475569;"></i></a>
         </div>
         <div class="navicon-left hidden-lg-up">
-            <a id="btnLeftMenuMobile" href=""><i class="icon ion-navicon-round" style="color: #475569;"></i></a>
+            <a id="btnLeftMenuMobile" href="#" aria-label="Abrir menú de navegación"><i class="icon ion-navicon-round" style="color: #475569;"></i></a>
         </div>
     </div>
 

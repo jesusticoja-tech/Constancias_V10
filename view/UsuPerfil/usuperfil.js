@@ -45,11 +45,11 @@ function actualizarPerfil() {
     var correo = $('#usu_correo').val().trim();
     var pass = $('#usu_pass').val().trim();
 
-    // 1. Validación de seguridad (Campos no vacíos)
-    if (nom === '' || correo === '' || pass === '') {
+    // 1. Validación de seguridad (Nombre y correo obligatorios; contraseña opcional para conservar la actual)
+    if (nom === '' || correo === '') {
         Swal.fire({
             title: 'Atención',
-            text: 'Por favor, complete todos los campos obligatorios antes de guardar.',
+            text: 'Por favor, complete su nombre y correo electrónico antes de guardar.',
             icon: 'warning',
             confirmButtonText: 'Entendido'
         });

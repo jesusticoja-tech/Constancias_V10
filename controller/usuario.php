@@ -34,31 +34,53 @@
             
         /*TODO: Actualizar datos de perfil */
         case "update_perfil":
+            header('Content-Type: application/json; charset=utf-8');
             $reqUsuId = (int)($_POST["usu_id"] ?? 0);
             if ((int)($_SESSION["rol_id"] ?? 0) !== 2 && $reqUsuId !== (int)$_SESSION["usu_id"]) {
                 Conectar::requerirSesion([2]);
             }
-            $usuario->update_usuario_perfil(
-                $reqUsuId,
-                $_POST["usu_nom"],
-                $_POST["usu_correo"],
-                $_POST["usu_pass"] ?? ""
-            );
-            Reporte::log('EDITAR', 'Usuarios', 'Actualizó su perfil de usuario: ' . ($_POST["usu_nom"] ?? ''), $reqUsuId);
+            try {
+                $usuario->update_usuario_perfil(
+                    $reqUsuId,
+                    $_POST["usu_nom"],
+                    $_POST["usu_correo"],
+                    $_POST["usu_pass"] ?? ""
+                );
+                Reporte::log('EDITAR', 'Usuarios', 'Actualizó su perfil de usuario: ' . ($_POST["usu_nom"] ?? ''), $reqUsuId);
+                echo json_encode(["ok" => true]);
+            } catch (Throwable $e) {
+                error_log("Error en update_perfil: " . $e->getMessage());
+                http_response_code(500);
+                echo json_encode(["ok" => false, "error" => "No se pudo actualizar el perfil."]);
+            }
             break;
 
         /*TODO: Guardar y editar cuando se tenga el ID */
         case "guardaryeditar":
             Conectar::requerirSesion([2], true);
+            header('Content-Type: application/json; charset=utf-8');
             // Comprobamos si nos mandan el org_id, si no, es nulo.
             $org_id = isset($_POST["org_id"]) ? $_POST["org_id"] : null;
+            $passInput = trim((string)($_POST["usu_pass"] ?? ""));
 
-            if(empty($_POST["usu_id"])){
-                $usuario->insert_usuario($_POST["usu_nom"], $_POST["rol_id"], $org_id, $_POST["usu_correo"], $_POST["usu_pass"]);
-                Reporte::log('CREAR', 'Usuarios', 'Creó nuevo usuario: ' . ($_POST["usu_nom"] ?? ''), null, ['rol_id' => $_POST["rol_id"] ?? ''], 'info');
-            }else{
-                $usuario->update_usuario($_POST["usu_id"], $_POST["usu_nom"], $_POST["rol_id"], $org_id, $_POST["usu_correo"], $_POST["usu_pass"]);
-                Reporte::log('EDITAR', 'Usuarios', 'Editó usuario #' . $_POST["usu_id"] . ': ' . ($_POST["usu_nom"] ?? ''), $_POST["usu_id"], ['rol_id' => $_POST["rol_id"] ?? '']);
+            try {
+                if(empty($_POST["usu_id"])){
+                    if ($passInput === '') {
+                        http_response_code(400);
+                        echo json_encode(["ok" => false, "error" => "Debe ingresar una contraseña para el nuevo usuario."]);
+                        break;
+                    }
+                    $usuario->insert_usuario($_POST["usu_nom"], $_POST["rol_id"], $org_id, $_POST["usu_correo"], $passInput);
+                    Reporte::log('CREAR', 'Usuarios', 'Creó nuevo usuario: ' . ($_POST["usu_nom"] ?? ''), null, ['rol_id' => $_POST["rol_id"] ?? ''], 'info');
+                }else{
+                    $usuario->update_usuario($_POST["usu_id"], $_POST["usu_nom"], $_POST["rol_id"], $org_id, $_POST["usu_correo"], $passInput);
+                    Reporte::log('EDITAR', 'Usuarios', 'Editó usuario #' . $_POST["usu_id"] . ': ' . ($_POST["usu_nom"] ?? ''), $_POST["usu_id"], ['rol_id' => $_POST["rol_id"] ?? '']);
+                }
+                echo json_encode(["ok" => true]);
+            } catch (Throwable $e) {
+                error_log("Error en guardaryeditar usuario: " . $e->getMessage());
+                http_response_code(500);
+                echo json_encode(["ok" => false, "error" => "No se pudo guardar el usuario en la base de datos."]);
             }
             break;
 

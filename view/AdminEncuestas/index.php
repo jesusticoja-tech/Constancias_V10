@@ -14,7 +14,7 @@
 
     <div class="br-mainpanel flex-grow-1 pt-3 pb-5">
         <div class="container-fluid px-3 px-xl-5">
-            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 pb-2 border-bottom" style="gap: 8px;">
                 <div>
                     <h4 class="text-dark font-weight-bold mb-0"><i class="fa fa-star text-warning mr-2"></i> Evaluación de Satisfacción (Nivel Reacción PDP)</h4>
                     <small class="text-muted">Métricas de satisfacción de participantes por capacitación.</small>

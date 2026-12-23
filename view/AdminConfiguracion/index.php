@@ -14,7 +14,7 @@
 
     <div class="br-mainpanel flex-grow-1 pt-3 pb-5">
         <div class="container-fluid px-3 px-xl-5">
-            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 pb-2 border-bottom" style="gap: 8px;">
                 <div>
                     <h4 class="text-dark font-weight-bold mb-0"><i class="fa fa-cogs text-primary mr-2"></i> Configuración Institucional y Correo</h4>
                     <small class="text-muted">Parámetros generales persistidos en base de datos.</small>

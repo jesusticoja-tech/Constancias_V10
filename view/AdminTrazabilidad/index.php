@@ -147,7 +147,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="d-flex justify-content-between align-items-center p-3 border-top bg-light">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center p-3 border-top bg-light" style="gap: 8px;">
                     <small class="text-muted font-weight-bold" id="traza_info">Mostrando 0 registros</small>
                     <div class="btn-group btn-group-sm">
                         <button type="button" class="btn btn-outline-primary" id="btnTrazaPrev" disabled>Anterior</button>

@@ -6,13 +6,17 @@ $tem_id = (int)($_GET["t"] ?? 0);
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <title>Registro de Asistencia en Vivo | Hospital SJL</title>
     <link href="../../public/lib/font-awesome/css/font-awesome.css" rel="stylesheet">
     <link href="../../public/css/bracket.css" rel="stylesheet">
+    <link href="../../public/css/responsive-global.css?v=<?php echo filemtime(__DIR__ . '/../../public/css/responsive-global.css'); ?>" rel="stylesheet">
     <style>
-        body { background: linear-gradient(135deg, #0f172a 0%, #005c97 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
-        .qr-card { background: #fff; border-radius: 14px; max-width: 460px; width: 100%; padding: 28px; box-shadow: 0 20px 45px rgba(0,0,0,0.28); }
+        body { background: linear-gradient(135deg, #0f172a 0%, #005c97 100%); min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: calc(16px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); }
+        .qr-card { background: #fff; border-radius: 14px; max-width: 460px; width: 100%; padding: clamp(18px, 5vw, 28px); box-shadow: 0 20px 45px rgba(0,0,0,0.28); }
     </style>
 </head>
 <body>
@@ -27,7 +31,7 @@ $tem_id = (int)($_GET["t"] ?? 0);
             <input type="hidden" id="tem_id" value="<?php echo $tem_id; ?>">
             <div class="form-group">
                 <label class="small font-weight-bold text-uppercase text-muted">Número de DNI</label>
-                <input type="text" id="dni_asist" class="form-control form-control-lg text-center font-weight-bold" maxlength="12" placeholder="Ingrese su DNI" required>
+                <input type="text" id="dni_asist" inputmode="numeric" autocomplete="off" class="form-control form-control-lg text-center font-weight-bold" maxlength="12" placeholder="Ingrese su DNI" required>
             </div>
             <button type="submit" class="btn btn-primary btn-block btn-lg font-weight-bold">
                 <i class="fa fa-check-circle mr-1"></i> Marcar Asistencia Hoy (<?php echo date('d/m/Y'); ?>)

@@ -1,6 +1,7 @@
 <?php
 require_once("../config/conexion.php");
 require_once("../models/Mailer.php");
+require_once("../models/Usuario.php");
 
 $op = $_GET["op"] ?? "";
 ob_start();
@@ -102,6 +103,7 @@ try {
             exit();
         }
 
+        Usuario::asegurarColumnaPassword($con);
         $nuevoHash = password_hash($nuevaPass, PASSWORD_DEFAULT);
         $con->prepare("UPDATE tm_usuario SET usu_pass = ? WHERE usu_id = ?")->execute([$nuevoHash, (int)$rec["usu_id"]]);
         $con->prepare("UPDATE tm_usuario_recuperacion SET usado = 1 WHERE rec_id = ?")->execute([(int)$rec["rec_id"]]);

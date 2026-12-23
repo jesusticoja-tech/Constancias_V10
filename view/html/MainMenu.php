@@ -49,8 +49,11 @@
 
 <div class="br-logo">
     <a href="#">
-        <img src="../../public/img/hsjl.png" width="140px" height="140px" alt="Logo HSJL"/>
+        <img src="../../public/img/hsjl.png" width="150" alt="Logo HSJL"/>
     </a>
+    <button type="button" id="btnCloseSidebarMobile" class="btn-close-sidebar-mobile" aria-label="Cerrar menú">
+        <i class="fa fa-times"></i>
+    </button>
 </div>
 
 <div class="br-sideleft overflow-y-auto">
@@ -306,6 +309,7 @@
 
     </div>
 </div>
+<div id="mobileMenuBackdrop" class="mobile-menu-backdrop" aria-hidden="true"></div>
 
 <!-- ======================================================================= -->
 <!-- SCRIPT DE SEGURIDAD: CIERRE DE SESIÓN POR INACTIVIDAD                   -->
@@ -343,13 +347,13 @@ document.addEventListener("DOMContentLoaded", function() {
         temporizadorInactividad = setTimeout(cerrarSesionPorInactividad, MAX_TIEMPO_INACTIVIDAD);
     }
 
-    // Detectar cualquier actividad del usuario para reiniciar el reloj
-    window.onload = resetearTemporizador;
-    document.onmousemove = resetearTemporizador;
-    document.onkeypress = resetearTemporizador;
-    document.onmousedown = resetearTemporizador; // Mouse click
-    document.ontouchstart = resetearTemporizador; // Pantallas táctiles
-    document.onclick = resetearTemporizador; 
-    document.onscroll = resetearTemporizador; 
+    // Detectar cualquier actividad del usuario para reiniciar el reloj (passive en táctil/scroll para fluidez 60fps)
+    window.addEventListener('load', resetearTemporizador);
+    document.addEventListener('mousemove', resetearTemporizador, { passive: true });
+    document.addEventListener('keypress', resetearTemporizador, { passive: true });
+    document.addEventListener('mousedown', resetearTemporizador, { passive: true });
+    document.addEventListener('touchstart', resetearTemporizador, { passive: true });
+    document.addEventListener('click', resetearTemporizador, { passive: true });
+    document.addEventListener('scroll', resetearTemporizador, { passive: true });
 });
 </script>

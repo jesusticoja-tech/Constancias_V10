@@ -2,7 +2,11 @@
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#005c97">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="description" content="Consulta de Constancias - Hospital SJL">
     <meta name="author" content="Hospital San Juan de Lurigancho">
     <title>Consulta de Constancias | Hospital SJL</title>
@@ -23,11 +27,11 @@
         
         .hero-section {
             background: linear-gradient(135deg, #005c97 0%, #363795 100%);
-            padding: 3rem 1rem 4rem 1rem;
+            padding: calc(2.25rem + env(safe-area-inset-top, 0px)) 1rem 3.5rem 1rem;
         }
         
         @media (min-width: 768px) {
-            .hero-section { padding: 4rem 0 6rem 0; }
+            .hero-section { padding: calc(3.5rem + env(safe-area-inset-top, 0px)) 0 5.5rem 0; }
         }
         
         .search-card {
@@ -155,7 +159,7 @@
 
     <section class="container">
         <div class="row justify-content-center">
-            <div class="col-11 col-md-10 col-lg-8">
+            <div class="col-12 col-md-10 col-lg-8">
                 <div class="search-card">
                     <h5 class="text-center text-dark font-weight-bold mb-3 mb-md-4">Ingrese su DNI para consultar</h5>
                     <!-- Contexto oculto -->
@@ -164,7 +168,7 @@
                         <div class="input-group-prepend">
                             <span class="input-group-text bg-light border-right-0 border-0"><i class="fa fa-id-card-o text-muted"></i></span>
                         </div>
-                        <input type="text" id="pers_dni" name="pers_dni" class="form-control border-left-0 border-0 bg-light" placeholder="Digite su número de documento" maxlength="12">
+                        <input type="text" id="pers_dni" name="pers_dni" inputmode="numeric" autocomplete="off" class="form-control border-left-0 border-0 bg-light" placeholder="Digite su número de documento" maxlength="12">
                         <div class="input-group-append">
                             <button class="btn btn-primary px-3 px-md-4 font-weight-bold border-0" id="btnconsultar">
                                 <i class="fa fa-search mr-1 mr-md-2"></i> <span class="d-none d-sm-inline">Consultar</span>

@@ -57,14 +57,25 @@ if ($temd_id > 0 && $hash !== "") {
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#005c97">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <title>Verificación de Validez Legal | Hospital SJL</title>
     <link href="../../public/lib/font-awesome/css/font-awesome.css" rel="stylesheet">
     <link rel="stylesheet" href="../../public/css/bracket.css">
+    <link rel="stylesheet" href="../../public/css/responsive-global.css?v=<?php echo filemtime(__DIR__ . '/../../public/css/responsive-global.css'); ?>">
     <style>
         body { background: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
-        .verif-hero { background: linear-gradient(135deg, #005c97 0%, #363795 100%); color: #fff; padding: 2rem 1rem 3.5rem; }
+        .verif-hero { background: linear-gradient(135deg, #005c97 0%, #363795 100%); color: #fff; padding: calc(1.75rem + env(safe-area-inset-top, 0px)) 1rem 3.5rem; }
         .verif-card { margin-top: -2.5rem; border-radius: 16px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        @media (max-width: 575.98px) {
+            .verif-card { padding: 1.25rem !important; }
+            .verif-card .table th,
+            .verif-card .table td { display: block; width: 100% !important; text-align: left !important; }
+            .verif-card .table th { border-bottom: none; padding-bottom: 0.2rem; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.4px; }
+            .verif-card .table td { border-top: none; padding-top: 0.25rem; padding-bottom: 0.65rem; }
+        }
     </style>
 </head>
 <body class="d-flex flex-column min-vh-100">

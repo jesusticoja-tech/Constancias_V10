@@ -309,6 +309,7 @@ function inicializarSignaturePad() {
     };
 
     const start = (e) => {
+        if (e.touches) e.preventDefault();
         sigPadDrawing = true;
         sigPadHasInk = true;
         let p = getPos(e);

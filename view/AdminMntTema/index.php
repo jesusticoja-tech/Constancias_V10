@@ -601,16 +601,16 @@
                                 <div class="d-flex flex-column flex-md-row align-items-md-center">
                                     
                                     <!-- Leyenda Minimalista -->
-                                    <div class="d-flex align-items-center bg-light px-3 py-2 rounded border mb-2 mb-md-0 mr-md-3" style="font-size: 0.75rem;">
-                                        <span class="font-weight-bold text-muted text-uppercase mr-2">Leyenda:</span>
-                                        <span class="font-weight-bold mr-2" style="color: #f59e0b;"><i class="fa fa-circle mr-1"></i> Planificado</span>
-                                        <span class="font-weight-bold mr-2" style="color: #10b981;"><i class="fa fa-circle mr-1"></i> Concluido</span>
+                                    <div class="d-flex flex-wrap align-items-center bg-light px-3 py-2 rounded border mb-2 mb-md-0 mr-md-3" style="font-size: 0.75rem; gap: 6px;">
+                                        <span class="font-weight-bold text-muted text-uppercase mr-1">Leyenda:</span>
+                                        <span class="font-weight-bold mr-1" style="color: #f59e0b;"><i class="fa fa-circle mr-1"></i> Planificado</span>
+                                        <span class="font-weight-bold mr-1" style="color: #10b981;"><i class="fa fa-circle mr-1"></i> Concluido</span>
                                         <span class="font-weight-bold" style="color: #ef4444;"><i class="fa fa-circle mr-1"></i> Cancelado</span>
                                     </div>
                                     
                                     <!-- Botones de Zoom y Fullscreen -->
-                                    <div class="d-flex align-items-center">
-                                        <div class="btn-group shadow-sm mr-2" role="group">
+                                    <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+                                        <div class="btn-group shadow-sm" role="group">
                                             <button type="button" class="btn btn-gantt-zoom font-weight-bold px-3" data-mode="Day">Día</button>
                                             <button type="button" class="btn btn-gantt-zoom font-weight-bold px-3" data-mode="Week">Semana</button>
                                             <button type="button" class="btn btn-gantt-zoom font-weight-bold px-3 active" data-mode="Month">Mes</button>
