@@ -1,6 +1,7 @@
 <?php
-    // Activamos reporte de errores solo para capturar fallos fatales si los hay
-    error_reporting(E_ALL & ~E_NOTICE & ~E_WARNING);
+    // Evitar que avisos/deprecations de librerías heredadas (PHP 8.2+) ensucien las respuestas JSON
+    error_reporting(E_ALL & ~E_NOTICE & ~E_WARNING & ~E_DEPRECATED);
+    ini_set('display_errors', '0');
 
     require_once("../config/conexion.php");
     $op = isset($_GET["op"]) ? $_GET["op"] : "";
@@ -126,6 +127,7 @@
            GENERAR JSON DE IMPRESIÓN (MÁXIMA COMPATIBILIDAD CON PHP ANTIGUOS)
         ========================================================================================= */
         case "generar_json_impresion":
+            ob_start();
             $temd_id = isset($_POST["temd_id"]) ? $_POST["temd_id"] : 0;
             $plant_id = isset($_POST["plant_id"]) ? $_POST["plant_id"] : 0;
 
