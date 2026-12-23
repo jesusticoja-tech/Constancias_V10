@@ -275,6 +275,13 @@
                 </a>
             </div>
         </form>
+
+        <div class="mt-4 pt-3 border-top text-center">
+            <p class="small text-muted mb-2">¿Buscas descargar tus constancias o certificados?</p>
+            <a href="view/Consulta/" class="btn btn-outline-primary btn-block font-weight-bold" style="border-radius: 6px; font-size: 0.84rem; padding: 10px 12px;">
+                <i class="fa fa-certificate mr-1"></i> Consulta de Constancias por DNI
+            </a>
+        </div>
         
         <div class="login-footer">
             <strong>Hospital San Juan de Lurigancho</strong><br>

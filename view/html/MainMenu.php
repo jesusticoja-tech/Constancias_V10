@@ -171,6 +171,11 @@
                         <div class="nav-link"><span class="menu-item-label">Cursos Grabados y Pre-Test</span></div>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a href="../Consulta/" target="_blank" rel="noopener noreferrer" class="br-menu-link">
+                        <div class="nav-link"><span class="menu-item-label">Portal de Consulta Pública <i class="fa fa-external-link ml-1"></i></span></div>
+                    </a>
+                </li>
             </ul>
 
             <!-- Bloque 4: Administración -->

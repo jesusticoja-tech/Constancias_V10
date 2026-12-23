@@ -356,7 +356,8 @@ function descargarConstanciaCursoVirtual() {
     doc.text(`Organizado por ${aulaCursoActual.unidad_organica || 'Unidad de Recursos Humanos'}, con una duración de ${aulaCursoActual.horas} horas académicas.`, 148.5, yDesc, { align: 'center' });
 
     let cod = aulaProgreso.codigo_constancia || ('CURV-' + aulaCursoActual.curv_id);
-    let qr = new QRious({ value: window.location.origin + '/Constancias_V10/view/Verificar/?c=' + encodeURIComponent(cod), size: 180 });
+    let verifUrl = new URL('../Verificar/?c=' + encodeURIComponent(cod), window.location.href).href;
+    let qr = new QRious({ value: verifUrl, size: 180 });
     doc.addImage(qr.toDataURL('image/png'), 'PNG', 240, 145, 32, 32);
     doc.setFontSize(8);
     doc.text(cod, 256, 181, { align: 'center' });

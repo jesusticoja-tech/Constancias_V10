@@ -308,7 +308,9 @@
 
     <footer class="bg-white border-top py-3 mt-auto w-100">
         <div class="container text-center">
-            <small class="text-muted font-weight-bold">&copy; 2026 Hospital San Juan de Lurigancho - Unidad de Recursos Humanos.</small>
+            <small class="text-muted font-weight-bold">&copy; <?php echo date("Y"); ?> Hospital San Juan de Lurigancho - Unidad de Recursos Humanos.</small>
+            <span class="mx-2 text-muted">|</span>
+            <a href="../../index.php" class="small font-weight-bold text-primary">Acceso al Sistema</a>
         </div>
     </footer>
 

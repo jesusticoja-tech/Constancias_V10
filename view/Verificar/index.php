@@ -1,54 +1,98 @@
 <?php
 require_once("../../config/conexion.php");
-require_once("../../models/Plantilla.php");
 
 $temd_id = isset($_GET["id"]) ? (int)$_GET["id"] : 0;
 $hash = isset($_GET["h"]) ? trim((string)$_GET["h"]) : "";
+$codigoParam = isset($_GET["c"]) ? trim((string)$_GET["c"]) : "";
 
 $valido = false;
 $doc = null;
 $codigoRegistro = "";
 
-if ($temd_id > 0 && $hash !== "") {
+if (($temd_id > 0 && $hash !== "") || $codigoParam !== "") {
     try {
-        $conObj = new Conectar();
-        $con = $conObj->conexion();
+        $con = Conectar::getPdo();
         $con->query("SET NAMES 'utf8mb4'");
 
-        $sql = "SELECT
-                    tp.temd_id,
-                    tp.tip_part AS rol,
-                    tp.pon_ds AS fechas_brutas,
-                    p.pers_nom,
-                    p.pers_dni,
-                    p.pers_unidad_organica,
-                    t.tem_id,
-                    IFNULL(t.tem_nom, pdp.nombre_formacion) AS curso,
-                    IFNULL(t.tem_year, YEAR(t.fech_crea)) AS anio,
-                    IFNULL(t.modalidad, IFNULL(pdp.modalidad, 'Presencial')) AS modalidad,
-                    IFNULL(t.duracion_horas, 0) AS duracion_horas,
-                    IFNULL(t.unidad_organica, IFNULL(pdp.organo_unidad, 'Unidad de Recursos Humanos')) AS organizador,
-                    t.fase_estado
-                FROM td_tema_personal tp
-                INNER JOIN tm_personal p ON tp.pers_id = p.pers_id
-                INNER JOIN tm_tema t ON tp.tem_id = t.tem_id
-                LEFT JOIN tm_pdp pdp ON t.pdp_id = pdp.pdp_id
-                WHERE tp.temd_id = ? AND tp.est = 1 AND t.est = 1
-                LIMIT 1";
-        $stmt = $con->prepare($sql);
-        $stmt->bindValue(1, $temd_id, PDO::PARAM_INT);
-        $stmt->execute();
-        $doc = $stmt->fetch(PDO::FETCH_ASSOC);
+        $sqlTema = "SELECT
+                        tp.temd_id,
+                        tp.tip_part AS rol,
+                        tp.pon_ds AS fechas_brutas,
+                        p.pers_nom,
+                        p.pers_dni,
+                        p.pers_unidad_organica,
+                        t.tem_id,
+                        IFNULL(t.tem_nom, pdp.nombre_formacion) AS curso,
+                        IFNULL(t.tem_year, YEAR(t.fech_crea)) AS anio,
+                        IFNULL(t.modalidad, IFNULL(pdp.modalidad, 'Presencial')) AS modalidad,
+                        IFNULL(t.duracion_horas, 0) AS duracion_horas,
+                        IFNULL(t.unidad_organica, IFNULL(pdp.organo_unidad, 'Unidad de Recursos Humanos')) AS organizador,
+                        t.fase_estado
+                    FROM td_tema_personal tp
+                    INNER JOIN tm_personal p ON tp.pers_id = p.pers_id
+                    INNER JOIN tm_tema t ON tp.tem_id = t.tem_id
+                    LEFT JOIN tm_pdp pdp ON t.pdp_id = pdp.pdp_id
+                    WHERE tp.temd_id = ? AND tp.est = 1 AND t.est = 1
+                    LIMIT 1";
 
-        if ($doc) {
-            $expected = substr(hash('sha256', 'HSJL_VERIF|' . $doc['temd_id'] . '|' . trim((string)$doc['pers_dni'])), 0, 16);
-            if (hash_equals($expected, $hash)) {
-                $valido = true;
-                $anioCorto = substr((string)$doc['anio'], -2);
-                $codigoRegistro = "EGCAR-" . $anioCorto . "-" . str_pad((string)$doc['temd_id'], 4, "0", STR_PAD_LEFT);
+        if ($temd_id > 0 && $hash !== "") {
+            $stmt = $con->prepare($sqlTema);
+            $stmt->bindValue(1, $temd_id, PDO::PARAM_INT);
+            $stmt->execute();
+            $doc = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($doc) {
+                $expected = substr(hash('sha256', 'HSJL_VERIF|' . $doc['temd_id'] . '|' . trim((string)$doc['pers_dni'])), 0, 16);
+                if (hash_equals($expected, $hash)) {
+                    $valido = true;
+                    $anioCorto = substr((string)$doc['anio'], -2);
+                    $codigoRegistro = "EGCAR-" . $anioCorto . "-" . str_pad((string)$doc['temd_id'], 4, "0", STR_PAD_LEFT);
+                }
+            }
+        } elseif ($codigoParam !== "") {
+            if (preg_match('/^EGCAR-(\d{2})-(\d+)$/i', $codigoParam, $m)) {
+                $anioParam = $m[1];
+                $idFromCode = (int)$m[2];
+                $stmt = $con->prepare($sqlTema);
+                $stmt->bindValue(1, $idFromCode, PDO::PARAM_INT);
+                $stmt->execute();
+                $doc = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                if ($doc && substr((string)$doc['anio'], -2) === $anioParam) {
+                    $valido = true;
+                    $codigoRegistro = "EGCAR-" . $anioParam . "-" . str_pad((string)$doc['temd_id'], 4, "0", STR_PAD_LEFT);
+                }
+            } else {
+                // Verificación de constancias emitidas por Aula Virtual (Cursos Grabados)
+                $sqlCurv = "SELECT
+                                p.codigo_constancia,
+                                CONCAT(TRIM(IFNULL(u.usu_nom, '')), ' ', TRIM(IFNULL(u.usu_ape, ''))) AS pers_nom,
+                                IFNULL(per.pers_dni, '') AS pers_dni,
+                                'Participante' AS rol,
+                                c.titulo AS curso,
+                                IFNULL(c.unidad_organica, 'Unidad de Recursos Humanos') AS organizador,
+                                'Virtual (Aula Virtual)' AS modalidad,
+                                IFNULL(c.horas, 0) AS duracion_horas,
+                                'APROBADO' AS fase_estado
+                            FROM td_curso_virtual_progreso p
+                            INNER JOIN tm_curso_virtual c ON p.curv_id = c.curv_id
+                            INNER JOIN tm_usuario u ON p.usu_id = u.usu_id
+                            LEFT JOIN tm_personal per ON LOWER(TRIM(per.pers_correo)) = LOWER(TRIM(u.usu_correo)) AND per.est = 1
+                            WHERE p.codigo_constancia = ? AND p.aprobado = 1 AND c.est = 1
+                            LIMIT 1";
+                $stmt = $con->prepare($sqlCurv);
+                $stmt->bindValue(1, $codigoParam, PDO::PARAM_STR);
+                $stmt->execute();
+                $doc = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                if ($doc) {
+                    $valido = true;
+                    $codigoRegistro = (string)$doc['codigo_constancia'];
+                }
             }
         }
-    } catch (Exception $e) {
+    } catch (Throwable $e) {
+        error_log("Error en view/Verificar/index.php: " . $e->getMessage());
         $valido = false;
     }
 }
@@ -93,8 +137,10 @@ if ($temd_id > 0 && $hash !== "") {
             <div class="col-12 col-lg-8">
                 <div class="card verif-card bg-white p-4 p-md-5">
                     <?php if ($valido && $doc) {
-                        $dni = trim((string)$doc['pers_dni']);
-                        $dniMask = strlen($dni) > 4 ? str_repeat('*', strlen($dni) - 4) . substr($dni, -4) : $dni;
+                        $dni = trim((string)($doc['pers_dni'] ?? ''));
+                        $dniMask = $dni === ''
+                            ? 'Registrado en sistema'
+                            : (strlen($dni) > 4 ? str_repeat('*', strlen($dni) - 4) . substr($dni, -4) : $dni);
                     ?>
                         <div class="text-center mb-4">
                             <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success text-white mb-3" style="width: 68px; height: 68px; font-size: 2rem;">
@@ -150,6 +196,11 @@ if ($temd_id > 0 && $hash !== "") {
                             <p class="text-muted mb-0">El código QR escaneado no corresponde a un registro oficial vigente en el sistema del Hospital San Juan de Lurigancho.</p>
                         </div>
                     <?php } ?>
+                    <div class="text-center mt-4 pt-3 border-top">
+                        <a href="../Consulta/" class="btn btn-outline-primary btn-sm rounded-pill px-4 font-weight-bold">
+                            <i class="fa fa-search mr-1"></i> Ir a Consulta de Constancias
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
