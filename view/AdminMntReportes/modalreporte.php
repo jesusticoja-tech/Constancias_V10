@@ -55,8 +55,10 @@
     <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
         <div class="modal-content border-0 shadow-lg modal-custom-radius">
             
-            <div class="modal-header bg-white border-bottom-0 pd-y-15 pd-x-25" style="border-radius: 16px 16px 0 0;">
-                <h5 id="lbltitulo" class="modal-title tx-uppercase tx-bold text-primary mb-0" style="font-size: 1.1rem; letter-spacing: 0.5px;">Detalle del Evento</h5>
+            <div class="modal-header bg-white border-bottom-0">
+                <h5 class="modal-title tx-uppercase tx-bold text-primary mb-0">
+                    <i class="fa fa-info-circle mr-2"></i> <span id="lbltitulo">Detalle del Evento</span>
+                </h5>
                 <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -126,12 +128,12 @@
 
             </div>
 
-            <div class="modal-footer bg-light border-top-0 pd-y-15 pd-x-25 d-flex justify-content-between" style="border-radius: 0 0 16px 16px;">
-                <button type="button" class="btn btn-outline-secondary font-weight-bold px-4 rounded-pill shadow-sm" data-dismiss="modal">
+            <div class="modal-footer bg-light border-top-0 d-flex justify-content-between">
+                <button type="button" class="btn btn-outline-danger font-weight-bold shadow-sm" data-dismiss="modal">
                     <i class="fa fa-times mr-2"></i> Cerrar Ventana
                 </button>
                 
-                <a id="btn_resolver_incidencia" href="#" class="btn btn-primary font-weight-bold px-4 rounded-pill shadow-sm" style="display: none;">
+                <a id="btn_resolver_incidencia" href="#" class="btn btn-primary font-weight-bold shadow-sm" style="display: none;">
                     Ir a Resolver Problema <i class="fa fa-arrow-right ml-2"></i>
                 </a>
             </div>

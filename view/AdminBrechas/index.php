@@ -89,32 +89,39 @@
             </div>
 
             <!-- TABLA -->
-            <div class="hsjl-card">
-                <div class="table-responsive" style="max-height: 58vh;">
-                    <table class="table table-sm table-hover mb-0">
-                        <thead class="thead-light">
-                            <tr>
-                                <th>DNI</th>
-                                <th>Trabajador</th>
-                                <th>Unidad Orgánica</th>
-                                <th>Condición</th>
-                                <th>Cargo</th>
-                                <th class="text-center">Cursos</th>
-                                <th class="text-center">Horas</th>
-                                <th class="text-center">Estado</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbody_brechas">
-                            <tr><td colspan="8" class="text-center text-muted py-4">Cargando análisis...</td></tr>
-                        </tbody>
-                    </table>
+            <div class="dash-card">
+                <div class="dash-card-header bg-white">
+                    <h6 class="dash-card-title text-dark">
+                        <i class="fa fa-list-alt mr-2 text-primary"></i> Listado de Análisis de Brechas de Capacitación
+                    </h6>
                 </div>
-                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center p-3 border-top bg-light" style="gap: 8px;">
-                    <small class="text-muted font-weight-bold" id="br_info">Mostrando 0 registros</small>
-                    <div class="btn-group btn-group-sm">
-                        <button type="button" class="btn btn-outline-primary" id="btnBrPrev" disabled>Anterior</button>
-                        <button type="button" class="btn btn-light font-weight-bold" id="br_page_lbl" disabled>1 / 1</button>
-                        <button type="button" class="btn btn-outline-primary" id="btnBrNext" disabled>Siguiente</button>
+                <div class="card-body p-4 bg-white">
+                    <div class="table-wrapper-scroll" style="max-height: 58vh;">
+                        <table class="table table-custom w-100">
+                            <thead>
+                                <tr>
+                                    <th>DNI</th>
+                                    <th>Trabajador</th>
+                                    <th>Unidad Orgánica</th>
+                                    <th>Condición</th>
+                                    <th>Cargo</th>
+                                    <th class="text-center">Cursos</th>
+                                    <th class="text-center">Horas</th>
+                                    <th class="text-center">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody_brechas">
+                                <tr><td colspan="8" class="text-center text-muted py-4">Cargando análisis...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="custom-pagination-container">
+                        <div class="pagination-info" id="br_info">Mostrando 0 registros</div>
+                        <div class="pagination-actions">
+                            <button type="button" id="btnBrPrev" disabled><i class="fa fa-chevron-left mr-1"></i> Anterior</button>
+                            <span class="page-number-display" id="br_page_lbl">1 / 1</span>
+                            <button type="button" id="btnBrNext" disabled>Siguiente <i class="fa fa-chevron-right ml-1"></i></button>
+                        </div>
                     </div>
                 </div>
             </div>

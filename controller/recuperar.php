@@ -53,25 +53,32 @@ try {
         $con->prepare("INSERT INTO tm_usuario_recuperacion (usu_id, usu_correo, codigo_hash, expira_en) VALUES (?, ?, ?, ?)")
             ->execute([(int)$usu["usu_id"], $usu["usu_correo"], $hash, $expira]);
 
-        $asunto = "Recuperación de contraseña - CertiWeb HSJL";
-        $html = "<div style='font-family:Arial,sans-serif;color:#1e293b;'>"
-              . "<h3 style='color:#005c97;'>Hospital San Juan de Lurigancho</h3>"
-              . "<p>Hola <strong>" . htmlspecialchars($usu["usu_nom"], ENT_QUOTES, 'UTF-8') . "</strong>,</p>"
-              . "<p>Tu código para restablecer tu contraseña es:</p>"
-              . "<div style='font-size:24px;font-weight:bold;letter-spacing:4px;color:#005c97;padding:10px 18px;background:#f0f7ff;border:1px solid #bae6fd;display:inline-block;border-radius:8px;'>$codigo</div>"
-              . "<p style='margin-top:12px;font-size:13px;color:#64748b;'>Válido por 15 minutos.</p></div>";
+        $asunto = "Recuperación de Contraseña - Sistema de Capacitaciones | Hospital San Juan de Lurigancho";
+        $contenidoRec = '<div style="border-left:3px solid #c8102e;padding-left:14px;margin-bottom:18px;">'
+                      . '<p style="margin:0 0 3px 0;font-size:12.5px;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Estimado(a) usuario(a):</p>'
+                      . '<p style="margin:0;font-size:17px;font-weight:800;color:#00447c;">' . htmlspecialchars(mb_strtoupper($usu["usu_nom"], 'UTF-8'), ENT_QUOTES, 'UTF-8') . '</p>'
+                      . '</div>'
+                      . '<p style="margin:0 0 16px 0;text-align:justify;">Recibimos una solicitud para restablecer la contrase&ntilde;a de su cuenta en el <strong>Sistema de Gesti&oacute;n de Capacitaciones</strong> del Hospital San Juan de Lurigancho. Ingrese el siguiente c&oacute;digo de verificaci&oacute;n:</p>'
+                      . '<div style="text-align:center;margin:22px 0;">'
+                      . '<div style="font-size:30px;font-weight:800;letter-spacing:8px;color:#00447c;padding:15px 32px;background:#f5f9fd;border:1.5px solid #005ea8;border-top:4px solid #c8102e;display:inline-block;border-radius:8px;">' . htmlspecialchars($codigo, ENT_QUOTES, 'UTF-8') . '</div>'
+                      . '</div>'
+                      . '<p style="margin:0;font-size:13px;color:#64748b;text-align:center;">Este c&oacute;digo es v&aacute;lido por <strong>15 minutos</strong>.</p>';
+        $html = Mailer::plantillaInstitucional('Recuperación de Acceso al Sistema', $contenidoRec, 'Si usted no realizó esta solicitud, ignore este correo y mantendrá su contraseña actual.');
 
         $envio = Mailer::enviar($usu["usu_correo"], $asunto, $html);
-        $enviado = $envio["ok"] ?? false;
-        $esLocal = in_array($_SERVER['SERVER_NAME'] ?? '', ['localhost', '127.0.0.1']);
+        $enviado = !empty($envio["ok"]);
 
         ob_clean();
+        if (!$enviado) {
+            echo json_encode([
+                "ok" => false,
+                "mensaje" => $envio["error"] ?? "No se pudo enviar el código de recuperación. Verifique la configuración SMTP."
+            ]);
+            exit();
+        }
         echo json_encode([
             "ok" => true,
-            "codigo_local" => (!$enviado && $esLocal) ? $codigo : null,
-            "mensaje" => $enviado
-                ? "Se envió el código de recuperación a su correo."
-                : ($esLocal ? "Modo local (SMTP no configurado): use este código temporal." : "Si el correo está registrado, recibirá un código de recuperación.")
+            "mensaje" => "Se envió el código de recuperación a su correo electrónico."
         ]);
         exit();
     }

@@ -1,48 +1,13 @@
 <style>
-    .modal-custom-radius { border-radius: 16px; overflow: hidden; }
-    
-    /* FORZAMOS UN MODAL SÚPER ANCHO PARA ESCRITORIO */
     @media (min-width: 992px) {
         .modal-xl-custom {
             max-width: 90% !important;
             width: 1100px !important;
         }
     }
-
-    /* FORZAMOS AL SELECT2 A RESPETAR EL ANCHO DE SU CONTENEDOR */
-    .select2-container {
-        width: 100% !important;
-    }
-    
-    .form-section-title {
-        font-size: 0.85rem;
-        font-weight: 700;
-        color: #005c97;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 1rem;
-        border-bottom: 2px solid #e2e8f0;
-        padding-bottom: 0.5rem;
-    }
-    
-    /* Inputs y Textareas con diseño unificado */
-    .form-control-custom {
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        padding: 0.5rem 0.75rem;
-        transition: all 0.2s ease-in-out;
-    }
-    input.form-control-custom, select.form-control-custom {
-        height: 38px;
-    }
-    .form-control-custom:focus {
-        border-color: #005c97;
-        box-shadow: 0 0 0 3px rgba(0, 92, 151, 0.1);
-        outline: none;
-    }
-    .textarea-custom { 
-        min-height: 80px; 
-        height: auto !important; 
+    .textarea-custom {
+        min-height: 80px;
+        height: auto !important;
     }
 </style>
 
@@ -50,7 +15,7 @@
     <div class="modal-dialog modal-dialog-centered modal-xl-custom" role="document"> 
         <div class="modal-content border-0 shadow-lg modal-custom-radius">
             
-            <div class="modal-header bg-light border-bottom-0 pd-y-20 pd-x-25">
+            <div class="modal-header bg-white border-bottom-0">
                 <h5 id="lbltitulo" class="modal-title tx-uppercase tx-bold text-primary mb-0"></h5>
                 <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
@@ -58,11 +23,11 @@
             </div>
 
             <form method="post" id="pdp_form">
-                <div class="modal-body pd-x-30 pd-y-25 bg-white">
+                <div class="modal-body bg-white">
                     <input type="hidden" name="pdp_id" id="pdp_id">
                     
                     <!-- BLOQUE 1: DATOS DEL BENEFICIARIO -->
-                    <h6 class="form-section-title mt-0"><i class="fa fa-building mr-2"></i> Datos de la Unidad y Beneficiarios</h6>
+                    <div class="form-section-title"><i class="fa fa-building mr-2"></i> 1. Datos de la Unidad y Beneficiarios</div>
                     <div class="row">
                         <div class="col-12 col-md-2 mb-3">
                             <div class="form-group mb-0">
@@ -115,7 +80,7 @@
                     </div>
 
                     <!-- BLOQUE 2: DATOS DE LA FORMACIÓN -->
-                    <h6 class="form-section-title"><i class="fa fa-graduation-cap mr-2"></i> Acción de Formación</h6>
+                    <div class="form-section-title"><i class="fa fa-graduation-cap mr-2"></i> 2. Acción de Formación</div>
                     <div class="row">
                         <div class="col-12 col-md-6 mb-3">
                             <div class="form-group mb-0">
@@ -158,7 +123,7 @@
                     </div>
 
                     <!-- BLOQUE 3: DETALLES Y COSTOS -->
-                    <h6 class="form-section-title"><i class="fa fa-line-chart mr-2"></i> Detalles y Presupuesto</h6>
+                    <div class="form-section-title"><i class="fa fa-line-chart mr-2"></i> 3. Detalles y Presupuesto</div>
                     <div class="row mb-2">
                         <div class="col-12 col-md-3 mb-3">
                             <div class="form-group mb-0">
@@ -220,11 +185,11 @@
 
                 </div>
 
-                <div class="modal-footer bg-light border-top-0 pd-20">
-                    <button type="reset" class="btn btn-outline-secondary font-weight-bold px-4 rounded-pill" data-dismiss="modal">
+                <div class="modal-footer bg-light border-top-0">
+                    <button type="reset" class="btn btn-outline-danger font-weight-bold shadow-sm" data-dismiss="modal">
                         <i class="fa fa-times mr-2"></i> Cancelar
                     </button>
-                    <button type="submit" class="btn btn-primary font-weight-bold px-4 rounded-pill shadow-sm">
+                    <button type="submit" class="btn btn-primary font-weight-bold shadow-sm">
                         <i class="fa fa-save mr-2"></i> Guardar Registro
                     </button>
                 </div>

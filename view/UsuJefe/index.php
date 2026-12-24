@@ -139,9 +139,9 @@
                         </button>
                     </div>
                 </div>
-                <div class="card-body p-3 p-md-4">
+                <div class="card-body p-4 bg-white">
                     <div class="table-wrapper-scroll">
-                        <table class="table table-hover table-sm mb-0 w-100" style="min-width: 760px;">
+                        <table class="table table-custom table-sticky-actions w-100" style="min-width: 760px;">
                             <thead>
                                 <tr>
                                     <th>Capacitación / Programa</th>
@@ -150,7 +150,7 @@
                                     <th class="text-center">Participantes</th>
                                     <th class="text-center">Estado</th>
                                     <th>Fecha</th>
-                                    <th class="text-center">Acciones</th>
+                                    <th class="text-center text-primary col-acciones"><i class="fa fa-cogs mr-1"></i> Acciones</th>
                                 </tr>
                             </thead>
                             <tbody id="tbody_solicitudes_jefe">
@@ -202,7 +202,7 @@
 
                     <!-- Tabla de Datos Nativa -->
                     <div class="table-wrapper-scroll">
-                        <table id="cursos_jefe_table" class="table table-custom w-100 mb-0">
+                        <table id="cursos_jefe_table" class="table table-custom table-sticky-actions w-100 mb-0">
                             <thead>
                                 <tr>
                                     <th style="width: 5%;">ID</th>
@@ -252,35 +252,47 @@
     <!-- MODAL FIRMA DIGITAL DEL JEFE -->
     <div id="modalFirmarJefe" class="modal fade" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
-                <div class="modal-header bg-light">
-                    <h5 class="modal-title font-weight-bold text-primary"><i class="fa fa-pencil mr-2"></i> Firmar Digitalmente</h5>
-                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            <div class="modal-content border-0 shadow-lg modal-custom-radius">
+                <div class="modal-header bg-white border-bottom-0">
+                    <h5 class="modal-title tx-uppercase tx-bold text-primary mb-0">
+                        <i class="fa fa-pencil mr-2"></i> Firmar Digitalmente
+                    </h5>
+                    <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
                 </div>
                 <div class="modal-body">
                     <input type="hidden" id="firma_sol_id">
+                    <div class="form-section-title">
+                        <i class="fa fa-pencil-square-o mr-2"></i> 1. Registro de Firma Digital
+                    </div>
                     <p class="small text-muted mb-2">Curso: <strong id="firma_curso_nombre" class="text-dark"></strong></p>
-                    <label class="font-weight-bold small text-uppercase text-dark">Dibuje su firma digital aquí:</label>
+                    <label class="form-control-label form-label-modal">Dibuje su firma digital aquí: <span class="tx-danger">*</span></label>
                     <div class="border rounded bg-white text-center p-1 mb-2" style="border: 2px dashed #cbd5e1 !important;">
                         <canvas id="sigPadCanvas" width="440" height="170" style="touch-action: none; width: 100%; max-width: 440px; height: auto; display: block; margin: 0 auto; cursor: crosshair;"></canvas>
                     </div>
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <small class="text-muted">Use el mouse o el dedo en pantallas táctiles.</small>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="limpiarSignaturePad()">
+                        <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold" onclick="limpiarSignaturePad()">
                             <i class="fa fa-eraser mr-1"></i> Limpiar
                         </button>
                     </div>
-                    <label class="font-weight-bold small text-uppercase text-dark">Observación (opcional):</label>
-                    <input type="text" id="firma_observacion" class="form-control form-control-custom" placeholder="Ej. Conforme / Aprobado por Jefatura">
+                    <div class="form-section-title">
+                        <i class="fa fa-commenting-o mr-2"></i> 2. Observación (Opcional)
+                    </div>
+                    <label class="form-control-label form-label-modal">Observación / Comentario:</label>
+                    <input type="text" id="firma_observacion" class="form-control form-control-modal" placeholder="Ej. Conforme / Aprobado por Jefatura">
                 </div>
-                <div class="modal-footer bg-light d-flex justify-content-between">
-                    <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 font-weight-bold" onclick="enviarRespuestaFirma('OBSERVADO')">
-                        <i class="fa fa-exclamation-circle mr-1"></i> Observar
+                <div class="modal-footer bg-light border-top-0 d-flex justify-content-between">
+                    <button type="button" class="btn btn-outline-warning font-weight-bold shadow-sm" onclick="enviarRespuestaFirma('OBSERVADO')">
+                        <i class="fa fa-exclamation-circle mr-2"></i> Observar
                     </button>
-                    <div>
-                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 mr-1" data-dismiss="modal">Cancelar</button>
-                        <button type="button" class="btn btn-success btn-sm rounded-pill px-4 font-weight-bold" onclick="enviarRespuestaFirma('FIRMADO')">
-                            <i class="fa fa-check mr-1"></i> Confirmar Firma
+                    <div class="d-flex flex-wrap" style="gap: 8px;">
+                        <button type="button" class="btn btn-outline-danger font-weight-bold shadow-sm" data-dismiss="modal">
+                            <i class="fa fa-times mr-2"></i> Cancelar
+                        </button>
+                        <button type="button" class="btn btn-primary font-weight-bold shadow-sm" onclick="enviarRespuestaFirma('FIRMADO')">
+                            <i class="fa fa-check mr-2"></i> Confirmar Firma
                         </button>
                     </div>
                 </div>

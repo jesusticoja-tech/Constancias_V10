@@ -79,25 +79,28 @@
 
                     <!-- TAB 1: SOLICITAR FIRMAS -->
                     <div class="tab-pane fade show active" id="panel-nueva-firma" role="tabpanel">
-                        <div class="row mb-3">
+                        <div class="form-section-title">
+                            <i class="fa fa-file-text-o mr-2"></i> 1. Configuración de la Solicitud
+                        </div>
+                        <div class="row row-sm">
                             <div class="col-12 col-md-4 mb-2 mb-md-0">
-                                <label class="font-weight-bold small text-uppercase text-dark">Tipo de Documento:</label>
-                                <select id="firma_tipo_doc" class="form-control form-control-custom">
+                                <label class="form-control-label form-label-modal">Tipo de Documento:</label>
+                                <select id="firma_tipo_doc" class="form-control form-control-modal">
                                     <option value="CONSTANCIA">CONSTANCIA</option>
                                     <option value="CERTIFICADO">CERTIFICADO</option>
                                 </select>
                             </div>
                             <div class="col-12 col-md-8">
-                                <label class="font-weight-bold small text-uppercase text-dark">Mensaje / Instrucción para los Jefes (Opcional):</label>
-                                <input type="text" id="obs_solicitud_firma" class="form-control form-control-custom" placeholder="Ej. Por favor revisar y firmar las constancias del curso concluido.">
+                                <label class="form-control-label form-label-modal">Mensaje / Instrucción para los Jefes (Opcional):</label>
+                                <input type="text" id="obs_solicitud_firma" class="form-control form-control-modal" placeholder="Ej. Por favor revisar y firmar las constancias del curso concluido.">
                             </div>
                         </div>
 
-                        <label class="font-weight-bold small text-uppercase text-primary mb-2">
-                            <i class="fa fa-users mr-1"></i> Seleccione uno o más Jefes de Departamento / Unidad Orgánica:
-                        </label>
+                        <div class="form-section-title">
+                            <i class="fa fa-users mr-2"></i> 2. Jefes de Departamento / Unidad Orgánica
+                        </div>
                         <div class="table-wrapper-scroll" style="max-height: 300px;">
-                            <table class="table table-hover table-sm mb-0 w-100">
+                            <table class="table table-custom w-100">
                                 <thead>
                                     <tr>
                                         <th class="text-center" style="width: 45px;"><input type="checkbox" id="chk_all_jefes" class="table-checkbox"></th>
@@ -115,11 +118,11 @@
 
                     <!-- TAB 2: ESTADO Y LÍNEA DE TIEMPO (SOLO ADMIN) -->
                     <div class="tab-pane fade" id="panel-timeline-firma" role="tabpanel">
-                        <h6 class="font-weight-bold text-dark text-uppercase small mb-2">
-                            <i class="fa fa-list-alt text-primary mr-1"></i> Solicitudes Enviadas para este Programa
-                        </h6>
+                        <div class="form-section-title">
+                            <i class="fa fa-list-alt mr-2"></i> 1. Solicitudes Enviadas para este Programa
+                        </div>
                         <div class="table-wrapper-scroll mb-4" style="max-height: 220px;">
-                            <table class="table table-sm table-hover mb-0 w-100" style="min-width: 720px;">
+                            <table class="table table-custom w-100" style="min-width: 720px;">
                                 <thead>
                                     <tr>
                                         <th>Departamento</th>
@@ -136,9 +139,9 @@
                             </table>
                         </div>
 
-                        <h6 class="font-weight-bold text-primary text-uppercase small mb-2">
-                            <i class="fa fa-clock-o mr-1"></i> Línea de Tiempo del Proceso
-                        </h6>
+                        <div class="form-section-title">
+                            <i class="fa fa-clock-o mr-2"></i> 2. Línea de Tiempo del Proceso
+                        </div>
                         <div id="timeline_firmas_container" class="timeline-vertical">
                             <p class="text-muted small">No hay eventos registrados aún.</p>
                         </div>
@@ -147,11 +150,11 @@
                 </div>
             </div>
 
-            <div class="modal-footer bg-light border-top-0 pd-20">
-                <button type="button" class="btn btn-outline-secondary font-weight-bold px-4 rounded-pill" data-dismiss="modal">
-                    <i class="fa fa-times mr-2"></i> Cerrar
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" class="btn btn-outline-danger font-weight-bold shadow-sm" data-dismiss="modal">
+                    <i class="fa fa-times mr-2"></i> Cancelar
                 </button>
-                <button type="button" id="btnEnviarSolicitudesFirma" onclick="enviarSolicitudesFirma()" class="btn btn-modal-action font-weight-bold px-4 rounded-pill shadow-sm">
+                <button type="button" id="btnEnviarSolicitudesFirma" onclick="enviarSolicitudesFirma()" class="btn btn-primary font-weight-bold shadow-sm">
                     <i class="fa fa-paper-plane mr-2"></i> Enviar Solicitud(es) de Firma
                 </button>
             </div>
@@ -263,7 +266,7 @@
                     <!-- TAB 1: POR CAPACITACIÓN -->
                     <div class="tab-pane fade show active" id="panel-pend-programas" role="tabpanel">
                         <div class="table-wrapper-scroll" style="max-height: 360px;">
-                            <table class="table table-hover table-sm mb-0 w-100" style="min-width: 860px;">
+                            <table class="table table-custom table-sticky-actions w-100" style="min-width: 860px;">
                                 <thead>
                                     <tr>
                                         <th class="text-center" style="width: 60px;">Año</th>
@@ -274,7 +277,7 @@
                                         <th class="text-center">Emitidos / Pend.</th>
                                         <th class="text-center">Firma</th>
                                         <th class="text-center">Estado</th>
-                                        <th class="text-center">Acción</th>
+                                        <th class="text-center text-primary col-acciones"><i class="fa fa-cogs mr-1"></i> Acción</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tbody_pendientes_programas">
@@ -293,7 +296,7 @@
                             </button>
                         </div>
                         <div class="table-wrapper-scroll" style="max-height: 340px;">
-                            <table class="table table-hover table-sm mb-0 w-100" style="min-width: 820px;">
+                            <table class="table table-custom table-sticky-actions w-100" style="min-width: 820px;">
                                 <thead>
                                     <tr>
                                         <th>Participante</th>
@@ -301,7 +304,7 @@
                                         <th>Rol</th>
                                         <th>Capacitación / Unidad</th>
                                         <th class="text-center">Documento</th>
-                                        <th class="text-center">Acciones</th>
+                                        <th class="text-center text-primary col-acciones"><i class="fa fa-cogs mr-1"></i> Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tbody_pendientes_detalle">
@@ -314,7 +317,9 @@
             </div>
 
             <div class="modal-footer bg-light border-top-0">
-                <button type="button" class="btn btn-outline-secondary font-weight-bold px-4 rounded-pill" data-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-outline-danger font-weight-bold shadow-sm" data-dismiss="modal">
+                    <i class="fa fa-times mr-2"></i> Cerrar
+                </button>
             </div>
         </div>
     </div>

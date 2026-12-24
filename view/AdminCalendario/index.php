@@ -63,28 +63,39 @@
     </div>
 
     <!-- MODAL DETALLE -->
-    <div id="modalCalAdmin" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+    <div id="modalCalAdmin" class="modal fade" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
-                <div class="modal-header bg-light">
-                    <h5 class="modal-title font-weight-bold text-primary"><i class="fa fa-info-circle mr-2"></i> Detalle del Curso Programado</h5>
-                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            <div class="modal-content border-0 shadow-lg modal-custom-radius">
+                <div class="modal-header bg-white border-bottom-0">
+                    <h5 class="modal-title tx-uppercase tx-bold text-primary mb-0">
+                        <i class="fa fa-calendar-check-o mr-2"></i> Detalle del Curso Programado
+                    </h5>
+                    <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
                 </div>
                 <div class="modal-body">
+                    <div class="form-section-title">
+                        <i class="fa fa-info-circle mr-2"></i> 1. Información de la Capacitación
+                    </div>
                     <h6 id="cal_titulo" class="font-weight-bold text-dark mb-3"></h6>
-                    <p class="mb-1 small"><strong>Estado:</strong> <span id="cal_estado"></span></p>
-                    <p class="mb-1 small"><strong>Unidad:</strong> <span id="cal_unidad"></span></p>
-                    <p class="mb-1 small"><strong>Modalidad:</strong> <span id="cal_modalidad"></span></p>
-                    <p class="mb-1 small"><strong>Fechas:</strong> <span id="cal_fechas"></span></p>
-                    <p class="mb-1 small"><strong>Horario:</strong> <span id="cal_horario"></span></p>
-                    <p class="mb-1 small"><strong>Duración:</strong> <span id="cal_horas"></span></p>
-                    <p class="mb-0 small"><strong>Lugar:</strong> <span id="cal_lugar"></span></p>
+                    <div class="modal-detail-box">
+                        <div class="modal-detail-item"><span class="modal-detail-label">Estado</span><span class="modal-detail-value" id="cal_estado"></span></div>
+                        <div class="modal-detail-item"><span class="modal-detail-label">Unidad</span><span class="modal-detail-value" id="cal_unidad"></span></div>
+                        <div class="modal-detail-item"><span class="modal-detail-label">Modalidad</span><span class="modal-detail-value" id="cal_modalidad"></span></div>
+                        <div class="modal-detail-item"><span class="modal-detail-label">Fechas</span><span class="modal-detail-value" id="cal_fechas"></span></div>
+                        <div class="modal-detail-item"><span class="modal-detail-label">Horario</span><span class="modal-detail-value" id="cal_horario"></span></div>
+                        <div class="modal-detail-item"><span class="modal-detail-label">Duración</span><span class="modal-detail-value" id="cal_horas"></span></div>
+                        <div class="modal-detail-item"><span class="modal-detail-label">Lugar</span><span class="modal-detail-value" id="cal_lugar"></span></div>
+                    </div>
                 </div>
-                <div class="modal-footer bg-light d-flex justify-content-between">
-                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-4" data-dismiss="modal">Cerrar</button>
+                <div class="modal-footer bg-light border-top-0">
+                    <button type="button" class="btn btn-outline-danger font-weight-bold shadow-sm" data-dismiss="modal">
+                        <i class="fa fa-times mr-2"></i> Cerrar
+                    </button>
                     <?php if ((int)$_SESSION["rol_id"] === 2) { ?>
-                        <a href="../AdminMntTema/" class="btn btn-primary btn-sm rounded-pill px-4 font-weight-bold">
-                            Ir a Formatos y Planes <i class="fa fa-arrow-right ml-1"></i>
+                        <a href="../AdminMntTema/" class="btn btn-primary font-weight-bold shadow-sm">
+                            Ir a Formatos y Planes <i class="fa fa-arrow-right ml-2"></i>
                         </a>
                     <?php } ?>
                 </div>

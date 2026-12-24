@@ -231,7 +231,7 @@
 
                             <!-- Wrapper de Tabla NATIVA -->
                             <div class="table-custom-wrapper">
-                                <table id="usuario_data_custom" class="table table-custom w-100">
+                                <table id="usuario_data_custom" class="table table-custom table-sticky-actions w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center" style="width: 5%;">ID</th>
@@ -277,48 +277,104 @@
     <?php require_once("modalmantenimiento.php"); ?>
 
     <!-- MODAL CONFIGURACIÓN SMTP -->
-    <div id="modalSmtp" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
-                <div class="modal-header bg-light">
-                    <h5 class="modal-title font-weight-bold text-primary"><i class="fa fa-envelope mr-2"></i> Configuración de Correo (SMTP)</h5>
-                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+    <div id="modalSmtp" class="modal fade" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+            <div class="modal-content border-0 shadow-lg modal-custom-radius">
+                <div class="modal-header bg-white border-bottom-0">
+                    <h5 class="modal-title tx-uppercase tx-bold text-primary mb-0">
+                        <i class="fa fa-envelope mr-2"></i> Configuración de Correo (SMTP)
+                    </h5>
+                    <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
                 </div>
                 <div class="modal-body">
-                    <div class="custom-control custom-switch mb-3">
-                        <input type="checkbox" class="custom-control-input" id="smtp_enabled">
-                        <label class="custom-control-label font-weight-bold text-dark" for="smtp_enabled">Activar envío real de correos (OTP y PDFs)</label>
+                    <div class="form-section-title">
+                        <i class="fa fa-toggle-on mr-2"></i> 1. Estado del Servicio y Proveedor Rápido
                     </div>
-                    <div class="row">
-                        <div class="col-8 mb-2">
-                            <label class="small font-weight-bold text-uppercase">Servidor SMTP:</label>
-                            <input type="text" id="smtp_host" class="form-control form-control-sm" placeholder="smtp.office365.com o smtp.gmail.com">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 10px;">
+                        <div class="custom-control custom-switch">
+                            <input type="checkbox" class="custom-control-input" id="smtp_enabled">
+                            <label class="custom-control-label font-weight-bold text-dark" for="smtp_enabled">Activar envío real de correos (Constancias, Certificados y OTP)</label>
                         </div>
-                        <div class="col-4 mb-2">
-                            <label class="small font-weight-bold text-uppercase">Puerto:</label>
-                            <input type="number" id="smtp_port" class="form-control form-control-sm" value="587">
+                        <span id="smtp_status_badge" class="badge badge-secondary px-3 py-1">INACTIVO</span>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center mb-3" style="gap: 8px;">
+                        <small class="text-muted font-weight-bold text-uppercase mr-1">Configuración rápida:</small>
+                        <button type="button" class="btn btn-sm btn-outline-primary font-weight-bold" onclick="aplicarPresetSmtp('gmail')">
+                            <i class="fa fa-google mr-1"></i> Gmail (587 TLS)
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-info font-weight-bold" onclick="aplicarPresetSmtp('outlook')">
+                            <i class="fa fa-windows mr-1"></i> Outlook / Office 365 (587 TLS)
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold" onclick="aplicarPresetSmtp('gmail_ssl')">
+                            <i class="fa fa-lock mr-1"></i> Gmail (465 SSL)
+                        </button>
+                    </div>
+
+                    <div class="form-section-title">
+                        <i class="fa fa-server mr-2"></i> 2. Servidor y Credenciales SMTP
+                    </div>
+                    <div class="row row-sm">
+                        <div class="col-md-5 col-12 mb-2">
+                            <label class="form-control-label form-label-modal">Servidor SMTP: <span class="tx-danger">*</span></label>
+                            <input type="text" id="smtp_host" class="form-control form-control-modal" placeholder="smtp.gmail.com o smtp.office365.com">
+                        </div>
+                        <div class="col-md-3 col-12 mb-2">
+                            <label class="form-control-label form-label-modal">Puerto: <span class="tx-danger">*</span></label>
+                            <input type="number" id="smtp_port" class="form-control form-control-modal" value="587">
+                        </div>
+                        <div class="col-md-4 col-12 mb-2">
+                            <label class="form-control-label form-label-modal">Seguridad:</label>
+                            <select id="smtp_secure" class="form-control form-control-modal">
+                                <option value="tls">TLS (Puerto 587 - Recomendado)</option>
+                                <option value="ssl">SSL (Puerto 465)</option>
+                            </select>
                         </div>
                     </div>
-                    <div class="mb-2">
-                        <label class="small font-weight-bold text-uppercase">Seguridad:</label>
-                        <select id="smtp_secure" class="form-control form-control-sm">
-                            <option value="tls">TLS (Puerto 587 - Outlook/Gmail)</option>
-                            <option value="ssl">SSL (Puerto 465)</option>
-                        </select>
+                    <div class="row row-sm">
+                        <div class="col-md-6 col-12 mb-2">
+                            <label class="form-control-label form-label-modal">Correo Remitente: <span class="tx-danger">*</span></label>
+                            <input type="email" id="smtp_user" class="form-control form-control-modal" placeholder="capacitacion@hospitalsjl.gob.pe o @gmail.com">
+                        </div>
+                        <div class="col-md-6 col-12 mb-2">
+                            <label class="form-control-label form-label-modal">Contraseña de Aplicación: <span class="tx-danger">*</span></label>
+                            <input type="password" id="smtp_pass" class="form-control form-control-modal" placeholder="Clave de 16 caracteres (sin espacios)">
+                            <small id="smtp_pass_hint" class="text-muted d-block mt-1"></small>
+                        </div>
+                        <div class="col-12 mb-1">
+                            <label class="form-control-label form-label-modal">Nombre Institucional del Remitente:</label>
+                            <input type="text" id="smtp_from_name" class="form-control form-control-modal" value="Unidad de Recursos Humanos - Equipo de Gestión de la Capacitación y Rendimiento | Hospital SJL">
+                        </div>
                     </div>
-                    <div class="mb-2">
-                        <label class="small font-weight-bold text-uppercase">Correo Remitente:</label>
-                        <input type="email" id="smtp_user" class="form-control form-control-sm" placeholder="tu_correo@outlook.com o @gmail.com">
+
+                    <div class="form-section-title">
+                        <i class="fa fa-paper-plane mr-2"></i> 3. Probar Conexión y Formato Institucional
                     </div>
-                    <div class="mb-2">
-                        <label class="small font-weight-bold text-uppercase">Contraseña de Aplicación:</label>
-                        <input type="password" id="smtp_pass" class="form-control form-control-sm" placeholder="Dejar en blanco para conservar la actual">
+                    <div class="row row-sm align-items-end mb-2">
+                        <div class="col-md-8 col-12 mb-2 mb-md-0">
+                            <label class="form-control-label form-label-modal">Correo de Destino para Prueba (Opcional):</label>
+                            <input type="email" id="smtp_test_email" class="form-control form-control-modal" placeholder="Si lo deja vacío se enviará al mismo correo remitente">
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <button type="button" class="btn btn-outline-primary btn-block font-weight-bold" style="height: 38px; border-radius: 6px;" onclick="probarConfigSmtp()">
+                                <i class="fa fa-send mr-1"></i> Probar Envío
+                            </button>
+                        </div>
                     </div>
-                    <small class="text-muted d-block">Para Gmail/Outlook con verificación en 2 pasos, genere una <b>Contraseña de Aplicación</b>.</small>
+                    <div class="alert alert-light border small text-muted mb-0 py-2">
+                        <i class="fa fa-info-circle text-primary mr-1"></i>
+                        <strong>Gmail:</strong> active la Verificación en 2 pasos en su cuenta Google y genere una <em>Contraseña de aplicación</em> (16 caracteres).
+                        <strong>Outlook / Office 365:</strong> habilite <em>Authenticated SMTP</em> o use una contraseña de aplicación de Microsoft.
+                    </div>
                 </div>
-                <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-dismiss="modal">Cerrar</button>
-                    <button type="button" class="btn btn-primary btn-sm rounded-pill px-4 font-weight-bold" onclick="guardarConfigSmtp()">Guardar Configuración</button>
+                <div class="modal-footer bg-light border-top-0">
+                    <button type="button" class="btn btn-outline-danger font-weight-bold shadow-sm" data-dismiss="modal">
+                        <i class="fa fa-times mr-2"></i> Cancelar
+                    </button>
+                    <button type="button" class="btn btn-primary font-weight-bold shadow-sm" onclick="guardarConfigSmtp()">
+                        <i class="fa fa-save mr-2"></i> Guardar Configuración
+                    </button>
                 </div>
             </div>
         </div>

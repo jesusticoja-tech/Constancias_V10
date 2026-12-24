@@ -179,7 +179,7 @@
                         </div>
                         
                         <div class="table-wrapper-scroll">
-                            <table id="personal_data_custom" class="table table-hover mb-0 w-100" style="min-width: 760px;">
+                            <table id="personal_data_custom" class="table table-custom w-100" style="min-width: 760px;">
                                 <thead>
                                     <tr>
                                         <th class="text-center align-middle" style="width: 45px;">
@@ -269,7 +269,7 @@
                         </div>
 
                         <div class="table-wrapper-scroll">
-                            <table class="table table-hover w-100 mb-0" id="tabla_evaluacion_preview" style="min-width: 680px;">
+                            <table class="table table-custom w-100" id="tabla_evaluacion_preview" style="min-width: 680px;">
                                 <thead>
                                     <tr>
                                         <th>DNI</th>
@@ -295,14 +295,14 @@
             </div>
 
             <!-- PIE DEL MODAL -->
-            <div class="modal-footer bg-light border-top-0 pd-20">
-                <button type="button" class="btn btn-outline-secondary font-weight-bold px-4 rounded-pill" data-dismiss="modal">
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" class="btn btn-outline-danger font-weight-bold shadow-sm" data-dismiss="modal">
                     <i class="fa fa-times mr-2"></i> Cancelar
                 </button>
-                <button type="button" id="btn_modal_insertar" onclick="registrardetalle()" class="btn btn-modal-action font-weight-bold px-4 rounded-pill shadow-sm">
+                <button type="button" id="btn_modal_insertar" onclick="registrardetalle()" class="btn btn-primary font-weight-bold shadow-sm">
                     <i class="fa fa-check-circle mr-2"></i> Confirmar Inserción
                 </button>
-                <button type="button" id="btn_seleccionar_aptos" class="btn btn-modal-success font-weight-bold px-4 rounded-pill shadow-sm" style="display: none;" disabled>
+                <button type="button" id="btn_seleccionar_aptos" class="btn btn-primary font-weight-bold shadow-sm" style="display: none;" disabled>
                     <i class="fa fa-check-square-o mr-2"></i> Marcar Aptos para Insertar
                 </button>
             </div>

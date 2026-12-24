@@ -1,50 +1,19 @@
 <style>
-    .modal-custom-radius { border-radius: 16px; }
-    
-    /* FORZAMOS UN MODAL SÚPER ANCHO PARA ESCRITORIO */
     @media (min-width: 992px) {
         .modal-xl-custom {
             max-width: 95% !important;
             width: 1200px !important;
         }
     }
-
-    /* FORZAMOS AL SELECT2 A RESPETAR EL ANCHO DE SU CONTENEDOR */
-    .select2-container { width: 100% !important; }
-    
-    .form-section-title {
-        font-size: 0.85rem;
-        font-weight: 700;
-        color: #005c97;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 1.2rem;
-        margin-top: 1.5rem;
-        border-bottom: 2px solid #e2e8f0;
-        padding-bottom: 0.5rem;
-    }
-    
-    .form-control-custom {
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        padding: 0.5rem 0.75rem;
-        color: #334155;
-    }
-    .form-control-custom:focus {
-        border-color: #005c97;
-        box-shadow: 0 0 0 3px rgba(0, 92, 151, 0.1);
-        outline: none;
-    }
     .textarea-custom { min-height: 80px; resize: vertical; }
 </style>
 
 <div id="modalServir" class="modal fade" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-hidden="true">
-    <!-- Usamos tu misma clase modal-xl-custom para mantener el ancho -->
     <div class="modal-dialog modal-dialog-centered modal-xl-custom" role="document"> 
         <div class="modal-content border-0 shadow-lg modal-custom-radius">
             
-            <div class="modal-header bg-light border-bottom-0 pd-y-20 pd-x-25" style="border-radius: 16px 16px 0 0;">
-                <h5 class="modal-title tx-uppercase tx-bold text-info mb-0">
+            <div class="modal-header bg-white border-bottom-0">
+                <h5 class="modal-title tx-uppercase tx-bold text-primary mb-0">
                     <i class="fa fa-file-excel-o mr-2"></i> Completar Ficha SERVIR
                 </h5>
                 <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
@@ -53,7 +22,7 @@
             </div>
 
             <form method="post" id="form_servir">
-                <div class="modal-body pd-x-30 pd-y-20 bg-white">
+                <div class="modal-body bg-white">
                     <input type="hidden" name="tem_id" id="servir_tem_id">
                     
                     <div class="alert alert-info mt-2 mb-4" role="alert" style="border-left: 4px solid #0dcaf0; background-color: #f0fdfa;">
@@ -118,12 +87,11 @@
                     </div>
                 </div>
 
-                <div class="modal-footer bg-light border-top-0 pd-20" style="border-radius: 0 0 16px 16px;">
-                    <button type="reset" class="btn btn-outline-danger font-weight-bold px-4 rounded-pill" data-dismiss="modal">
+                <div class="modal-footer bg-light border-top-0">
+                    <button type="reset" class="btn btn-outline-danger font-weight-bold shadow-sm" data-dismiss="modal">
                         <i class="fa fa-times mr-2"></i> Cancelar
                     </button>
-                    <!-- Mantuve el botón redondeado y sombra -->
-                    <button type="submit" class="btn btn-info font-weight-bold px-5 rounded-pill shadow-sm">
+                    <button type="submit" class="btn btn-primary font-weight-bold shadow-sm">
                         <i class="fa fa-save mr-2"></i> Guardar Ficha
                     </button>
                 </div>

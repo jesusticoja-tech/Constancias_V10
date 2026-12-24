@@ -122,7 +122,7 @@ function editar(nivel, id) {
         $('#nombre').val(data.org_nom);
         $('#padre_id').val(data.padre_id);
 
-        $('#lbltitulo').html(`<i class="fa fa-edit text-warning mr-2"></i> Editar Registro`);
+        $('#lbltitulo').html(`<i class="fa fa-edit mr-2"></i> Editar Registro`);
         $('#modalmantenimiento').modal('show');
     });
 }

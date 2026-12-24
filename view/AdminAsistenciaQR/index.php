@@ -334,39 +334,39 @@
             </div>
 
             <!-- MONITOR DE ASISTENTES EN VIVO -->
-            <div class="hsjl-card no-print">
-                <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center bg-white">
-                    <div>
-                        <h6 class="font-weight-bold text-dark mb-0">
-                            <i class="fa fa-users text-success mr-2"></i> Monitor de Asistentes Registrados en Vivo
-                            <span class="badge badge-success ml-2 px-2 py-1" id="qr_total_asist">0 registrados</span>
-                        </h6>
-                    </div>
-                    <div class="d-flex" style="gap: 8px;">
-                        <button type="button" class="btn btn-outline-success btn-sm font-weight-bold" onclick="exportarAsistentesQRCSV()">
+            <div class="dash-card no-print">
+                <div class="dash-card-header bg-white">
+                    <h6 class="dash-card-title text-dark">
+                        <i class="fa fa-users text-primary mr-2"></i> Monitor de Asistentes Registrados en Vivo
+                        <span class="badge badge-success ml-2 px-2 py-1" id="qr_total_asist">0 registrados</span>
+                    </h6>
+                    <div class="d-flex flex-wrap" style="gap: 8px;">
+                        <button type="button" class="btn btn-outline-success btn-sm font-weight-bold shadow-sm px-3" onclick="exportarAsistentesQRCSV()">
                             <i class="fa fa-file-excel-o mr-1"></i> Exportar Asistentes
                         </button>
-                        <button type="button" class="btn btn-outline-primary btn-sm font-weight-bold" onclick="cargarAsistentesEnVivo()">
+                        <button type="button" class="btn btn-primary btn-sm font-weight-bold shadow-sm px-3" onclick="cargarAsistentesEnVivo()">
                             <i class="fa fa-refresh mr-1"></i> Refrescar
                         </button>
                     </div>
                 </div>
-                <div class="table-responsive" style="max-height: 320px;">
-                    <table class="table table-sm table-hover mb-0">
-                        <thead class="thead-light">
-                            <tr>
-                                <th class="text-center">#</th>
-                                <th>DNI</th>
-                                <th>Trabajador</th>
-                                <th>Unidad Orgánica</th>
-                                <th>Rol</th>
-                                <th>Fechas Registradas</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbody_qr_asistentes">
-                            <tr><td colspan="6" class="text-center text-muted py-3">Seleccione una capacitación...</td></tr>
-                        </tbody>
-                    </table>
+                <div class="card-body p-4 bg-white">
+                    <div class="table-wrapper-scroll" style="max-height: 360px;">
+                        <table class="table table-custom w-100">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">#</th>
+                                    <th>DNI</th>
+                                    <th>Trabajador</th>
+                                    <th>Unidad Orgánica</th>
+                                    <th>Rol</th>
+                                    <th>Fechas Registradas</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody_qr_asistentes">
+                                <tr><td colspan="6" class="text-center text-muted py-4">Seleccione una capacitación...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 

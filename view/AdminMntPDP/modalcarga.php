@@ -37,8 +37,8 @@
     <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
         <div class="modal-content border-0 shadow-lg modal-custom-radius">
             
-            <div class="modal-header bg-white border-bottom-0 pd-y-20 pd-x-25" style="border-radius: 16px 16px 0 0;">
-                <h5 class="modal-title tx-uppercase tx-bold text-success mb-0">
+            <div class="modal-header bg-white border-bottom-0">
+                <h5 class="modal-title tx-uppercase tx-bold text-primary mb-0">
                     <i class="fa fa-file-excel-o mr-2"></i> Importación Masiva PDP
                 </h5>
                 <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close" id="btnCloseCargaX">
@@ -46,7 +46,10 @@
                 </button>
             </div>
 
-            <div class="modal-body pd-x-25 pd-b-25 pd-t-10">
+            <div class="modal-body">
+                <div class="form-section-title">
+                    <i class="fa fa-list-alt mr-2"></i> 1. Estructura y Carga de Archivo Excel
+                </div>
                 
                 <div class="alert-excel-instructions mb-4 shadow-sm">
                     <div class="d-flex justify-content-between align-items-start flex-wrap">
@@ -105,8 +108,8 @@
 
             </div>
 
-            <div class="modal-footer bg-light border-top-0 pd-20" style="border-radius: 0 0 16px 16px;">
-                <button type="button" id="btnCancelarCarga" class="btn btn-outline-danger font-weight-bold px-4 rounded-pill shadow-sm" data-dismiss="modal">
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" id="btnCancelarCarga" class="btn btn-outline-danger font-weight-bold shadow-sm" data-dismiss="modal">
                     <i class="fa fa-times mr-2"></i> Cancelar
                 </button>
             </div>

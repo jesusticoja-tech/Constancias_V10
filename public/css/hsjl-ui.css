@@ -28,3 +28,602 @@
     border-color: #cbd5e1;
     border-radius: 6px;
 }
+
+/* ==========================================================================
+   ESTÁNDAR GLOBAL DE MODALES — HOSPITAL SAN JUAN DE LURIGANCHO
+   Basado en el diseño oficial de "Ingresar Nuevo Personal"
+   ========================================================================== */
+.modal .modal-content,
+.modal-custom-radius {
+    background-color: #ffffff !important;
+    border: none !important;
+    border-radius: 16px !important;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18) !important;
+    overflow: hidden;
+}
+
+.modal .modal-header {
+    background-color: #ffffff !important;
+    border-bottom: none !important;
+    padding: 18px 25px 10px 25px !important;
+    border-radius: 16px 16px 0 0 !important;
+    align-items: center;
+}
+
+.modal .modal-header.d-block {
+    padding-bottom: 0 !important;
+}
+
+.modal .modal-header .modal-title {
+    font-size: 1.08rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    color: #0866c6 !important;
+    margin-bottom: 0 !important;
+    line-height: 1.3;
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.modal .modal-header .modal-title i {
+    color: #0866c6 !important;
+    font-size: 1.08rem;
+}
+
+.modal .modal-header .close {
+    color: #94a3b8 !important;
+    opacity: 0.85;
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1;
+    text-shadow: none;
+    padding: 0.25rem 0.5rem;
+    margin: -0.25rem -0.5rem -0.25rem auto;
+    transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.modal .modal-header .close:hover,
+.modal .modal-header .close:focus {
+    color: #475569 !important;
+    opacity: 1;
+    outline: none;
+}
+
+.modal .modal-body {
+    background-color: #ffffff !important;
+    padding: 10px 25px 22px 25px !important;
+}
+
+/* Títulos de sección interna del modal */
+.modal .form-section-title {
+    font-size: 0.8rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.8px !important;
+    color: #005c97 !important;
+    margin-top: 16px;
+    margin-bottom: 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding-bottom: 6px !important;
+}
+
+.modal .modal-body > .form-section-title:first-child,
+.modal .modal-body > input[type="hidden"] + .form-section-title,
+.modal .tab-pane > .form-section-title:first-child {
+    margin-top: 4px !important;
+}
+
+.modal .form-section-title i {
+    font-size: 1rem !important;
+    color: #10b981 !important;
+    margin-right: 0.5rem;
+}
+
+/* Etiquetas estandarizadas dentro de modales */
+.modal .form-label-modal,
+.modal .modal-body label:not(.custom-control-label):not(.eval-checkbox-group):not(.btn) {
+    font-weight: 700 !important;
+    color: #475569 !important;
+    font-size: 0.75rem !important;
+    text-transform: uppercase !important;
+    margin-bottom: 5px !important;
+    letter-spacing: 0.3px !important;
+    display: block;
+}
+
+/* Inputs, Selects y Textareas estandarizados dentro de modales */
+.modal .form-control-modal,
+.modal .form-control-custom,
+.modal .modal-body input.form-control:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.modal .modal-body select.form-control,
+.modal .modal-body textarea.form-control {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.85rem;
+    color: #334155;
+    background-color: #f8fafc;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.modal .modal-body input.form-control:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.form-control-sm),
+.modal .modal-body select.form-control:not([multiple]):not(.form-control-sm) {
+    height: 38px;
+}
+
+.modal .modal-body input[type="date"].form-control {
+    padding-top: 0.35rem;
+}
+
+.modal .modal-body textarea.form-control {
+    min-height: 76px;
+    height: auto;
+}
+
+.modal .modal-body .form-control:focus {
+    border-color: #005c97;
+    box-shadow: 0 0 0 3px rgba(0, 92, 151, 0.12);
+    outline: none;
+    background-color: #ffffff;
+}
+
+.modal .modal-body .form-control[readonly],
+.modal .modal-body .form-control:disabled {
+    background-color: #f1f5f9;
+    color: #475569;
+}
+
+/* Mantener grupos de búsqueda internos sin doble borde */
+.modal .modal-search-group .form-control {
+    border: none !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+}
+
+/* Select2 estandarizado dentro de modales */
+.modal .select2-container {
+    width: 100% !important;
+}
+
+.modal .select2-container--default .select2-selection--single {
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    height: 38px !important;
+    background-color: #ffffff !important;
+    padding: 0 10px !important;
+    display: flex;
+    align-items: center;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.modal .select2-container--default.select2-container--focus .select2-selection--single,
+.modal .select2-container--default.select2-container--open .select2-selection--single {
+    border-color: #005c97 !important;
+    box-shadow: 0 0 0 3px rgba(0, 92, 151, 0.12) !important;
+}
+
+.modal .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 36px !important;
+    padding-left: 2px !important;
+    padding-right: 22px !important;
+    font-size: 0.85rem !important;
+    color: #334155 !important;
+}
+
+.modal .select2-container--default .select2-selection--single .select2-selection__placeholder {
+    color: #94a3b8 !important;
+}
+
+.modal .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 36px !important;
+    right: 6px !important;
+}
+
+/* Pie de modal estandarizado */
+.modal .modal-footer {
+    background-color: #f8fafc !important;
+    border-top: 1px solid #f1f5f9 !important;
+    padding: 15px 25px !important;
+    border-radius: 0 0 16px 16px !important;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.modal .modal-footer .btn {
+    border-radius: 6px !important;
+    font-weight: 700 !important;
+    font-size: 0.85rem !important;
+    padding: 0.5rem 1.35rem !important;
+    line-height: 1.4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    margin: 0 !important;
+}
+
+.modal .modal-footer .btn-outline-danger {
+    background-color: #ffffff;
+    color: #dc3545;
+    border: 1px solid #dc3545;
+}
+
+.modal .modal-footer .btn-outline-danger:hover,
+.modal .modal-footer .btn-outline-danger:focus {
+    background-color: #dc3545;
+    color: #ffffff;
+    border-color: #dc3545;
+}
+
+.modal .modal-footer .btn-primary {
+    background-color: #0866c6;
+    border-color: #0866c6;
+    color: #ffffff;
+}
+
+.modal .modal-footer .btn-primary:hover,
+.modal .modal-footer .btn-primary:focus {
+    background-color: #0050a3;
+    border-color: #0050a3;
+    color: #ffffff;
+}
+
+/* Filas compactas consistentes en modales */
+.modal .row-sm {
+    margin-bottom: 14px;
+}
+
+/* Compatibilidad de Bootstrap 4.3 .custom-switch sobre Bracket CSS (Bootstrap 4.0) */
+.custom-control.custom-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding-left: 2.75rem;
+    min-height: 1.5rem;
+}
+.custom-control.custom-switch .custom-control-input {
+    position: absolute;
+    left: 0;
+    z-index: 2;
+    width: 2.35rem;
+    height: 1.3rem;
+    opacity: 0;
+    cursor: pointer;
+}
+.custom-control.custom-switch .custom-control-label {
+    position: static;
+    margin-bottom: 0 !important;
+    cursor: pointer;
+    user-select: none;
+}
+.custom-control.custom-switch .custom-control-label::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.35rem;
+    height: 1.3rem;
+    border-radius: 999px;
+    background-color: #cbd5e1;
+    border: 1px solid #94a3b8;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    pointer-events: none;
+}
+.custom-control.custom-switch .custom-control-label::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: calc(1.3rem - 6px);
+    height: calc(1.3rem - 6px);
+    border-radius: 50%;
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+    transition: transform 0.2s ease;
+    pointer-events: none;
+}
+.custom-control.custom-switch .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #10b981;
+    border-color: #059669;
+}
+.custom-control.custom-switch .custom-control-input:checked ~ .custom-control-label::after {
+    transform: translate(1.05rem, -50%);
+}
+
+/* ==========================================================================
+   ESTÁNDAR GLOBAL DE TABLAS DE DATOS — HOSPITAL SAN JUAN DE LURIGANCHO
+   Basado en el diseño oficial de "Listado de Registro PDP"
+   ========================================================================== */
+.dash-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.05);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.dash-card-header {
+    background-color: #ffffff;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.dash-card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #1e293b;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+}
+
+.dash-card-header .btn {
+    border-radius: 6px !important;
+    font-weight: 700;
+}
+
+.table-wrapper-scroll,
+.table-custom-wrapper {
+    width: 100%;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    max-height: 70vh;
+    overflow-y: auto;
+    overflow-x: auto;
+    box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.02);
+    background-color: #ffffff;
+    -webkit-overflow-scrolling: touch;
+}
+
+.table-wrapper-scroll::-webkit-scrollbar,
+.table-custom-wrapper::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.table-wrapper-scroll::-webkit-scrollbar-track,
+.table-custom-wrapper::-webkit-scrollbar-track {
+    background: #f8fafc;
+    border-radius: 10px;
+}
+
+.table-wrapper-scroll::-webkit-scrollbar-thumb,
+.table-custom-wrapper::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 10px;
+    border: 2px solid #f8fafc;
+}
+
+.table-custom {
+    width: 100% !important;
+    margin-bottom: 0 !important;
+    white-space: nowrap;
+    background-color: #ffffff !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+}
+
+.table-custom thead th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: #f8fafc !important;
+    color: #475569 !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    font-size: 0.75rem !important;
+    letter-spacing: 0.5px !important;
+    padding: 14px 15px !important;
+    border-bottom: 2px solid #cbd5e1 !important;
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    vertical-align: middle !important;
+}
+
+.table-custom thead th.text-primary,
+.table-custom thead th.col-acciones {
+    color: #0866c6 !important;
+}
+
+.table-custom tbody td {
+    padding: 12px 15px !important;
+    vertical-align: middle !important;
+    font-size: 0.85rem !important;
+    color: #334155;
+    background-color: #ffffff;
+    border-bottom: 1px solid #f1f5f9 !important;
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
+}
+
+.table-custom tbody tr:last-child td {
+    border-bottom: none !important;
+}
+
+.table-custom tbody tr:hover td {
+    background-color: #f0f7ff !important;
+    transition: background-color 0.15s ease;
+}
+
+.table-custom tfoot td {
+    position: sticky;
+    bottom: 0;
+    z-index: 9;
+    background-color: #f8fafc !important;
+    border-top: 2px solid #cbd5e1 !important;
+    padding: 12px 15px !important;
+    vertical-align: middle !important;
+}
+
+@media (min-width: 992px) {
+    .table-custom.table-sticky-actions th:last-child,
+    .table-custom.table-sticky-actions td:last-child {
+        position: sticky;
+        right: 0;
+        background-color: #ffffff;
+        border-left: 2px solid #e2e8f0 !important;
+        box-shadow: -4px 0 8px -2px rgba(15, 23, 42, 0.04);
+        z-index: 5;
+    }
+
+    .table-custom.table-sticky-actions thead th:last-child,
+    .table-custom.table-sticky-actions tfoot td:last-child {
+        z-index: 11;
+        background-color: #f8fafc !important;
+    }
+
+    .table-custom.table-sticky-actions tbody tr:hover td:last-child {
+        background-color: #f0f7ff !important;
+    }
+}
+
+/* Barra de paginación estándar PDP */
+.custom-pagination-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+    margin-top: 0.5rem;
+    gap: 10px;
+}
+
+.pagination-info {
+    font-size: 0.85rem;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.pagination-actions {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pagination-actions button {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #005c97;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-left: 0 !important;
+}
+
+.pagination-actions button:hover:not(:disabled) {
+    background-color: #005c97;
+    color: #ffffff;
+    border-color: #005c97;
+}
+
+.pagination-actions button:disabled {
+    color: #94a3b8;
+    background-color: #f8fafc;
+    border-color: #e2e8f0;
+    cursor: not-allowed;
+}
+
+.page-number-display {
+    display: inline-block;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+@media (max-width: 575.98px) {
+    .dash-card-header {
+        padding: 0.85rem 1rem;
+    }
+    .table-custom thead th {
+        padding: 11px 12px !important;
+        font-size: 0.72rem !important;
+    }
+    .table-custom tbody td {
+        padding: 10px 12px !important;
+        font-size: 0.82rem !important;
+    }
+}
+
+/* Bloque informativo de solo lectura en modales de detalle */
+.modal-detail-box {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px 16px;
+}
+
+.modal-detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid #eef2f6;
+    font-size: 0.85rem;
+}
+
+.modal-detail-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.modal-detail-label {
+    font-weight: 700;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    flex-shrink: 0;
+}
+
+.modal-detail-value {
+    color: #1e293b;
+    font-weight: 500;
+    text-align: right;
+}
+
+@media (max-width: 575.98px) {
+    .modal .modal-header {
+        padding: 14px 16px 8px 16px !important;
+    }
+    .modal .modal-header .modal-title {
+        font-size: 0.96rem !important;
+    }
+    .modal .modal-body {
+        padding: 8px 16px 16px 16px !important;
+    }
+    .modal .modal-footer {
+        padding: 12px 16px !important;
+    }
+    .modal .modal-footer .btn {
+        flex: 1 1 auto;
+    }
+    .modal-detail-item {
+        flex-direction: column;
+        gap: 2px;
+    }
+    .modal-detail-value {
+        text-align: left;
+    }
+}

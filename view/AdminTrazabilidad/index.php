@@ -126,33 +126,40 @@
 
             <!-- TABLA -->
             <div class="dash-card">
-                <div class="table-responsive" style="max-height: 60vh;">
-                    <table class="table table-custom" id="tabla_trazabilidad">
-                        <thead>
-                            <tr>
-                                <th>Código QR</th>
-                                <th>Año</th>
-                                <th>DNI</th>
-                                <th>Trabajador</th>
-                                <th>Unidad Orgánica</th>
-                                <th>Capacitación / Curso</th>
-                                <th>Tipo</th>
-                                <th class="text-center">Estado Descarga</th>
-                                <th>Última Descarga</th>
-                                <th class="text-center">Validar QR</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbody_trazabilidad">
-                            <tr><td colspan="10" class="text-center text-muted py-4">Cargando trazabilidad...</td></tr>
-                        </tbody>
-                    </table>
+                <div class="dash-card-header bg-white">
+                    <h6 class="dash-card-title text-dark">
+                        <i class="fa fa-list-alt mr-2 text-primary"></i> Listado de Trazabilidad de Certificados y Constancias
+                    </h6>
                 </div>
-                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center p-3 border-top bg-light" style="gap: 8px;">
-                    <small class="text-muted font-weight-bold" id="traza_info">Mostrando 0 registros</small>
-                    <div class="btn-group btn-group-sm">
-                        <button type="button" class="btn btn-outline-primary" id="btnTrazaPrev" disabled>Anterior</button>
-                        <button type="button" class="btn btn-light font-weight-bold" id="traza_page_lbl" disabled>1 / 1</button>
-                        <button type="button" class="btn btn-outline-primary" id="btnTrazaNext" disabled>Siguiente</button>
+                <div class="card-body p-4 bg-white">
+                    <div class="table-wrapper-scroll" style="max-height: 60vh;">
+                        <table class="table table-custom table-sticky-actions w-100" id="tabla_trazabilidad">
+                            <thead>
+                                <tr>
+                                    <th>Código QR</th>
+                                    <th>Año</th>
+                                    <th>DNI</th>
+                                    <th>Trabajador</th>
+                                    <th>Unidad Orgánica</th>
+                                    <th>Capacitación / Curso</th>
+                                    <th>Tipo</th>
+                                    <th class="text-center">Estado Descarga</th>
+                                    <th>Última Descarga</th>
+                                    <th class="text-center text-primary col-acciones"><i class="fa fa-cogs mr-1"></i> Validar QR</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody_trazabilidad">
+                                <tr><td colspan="10" class="text-center text-muted py-4">Cargando trazabilidad...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="custom-pagination-container">
+                        <div class="pagination-info" id="traza_info">Mostrando 0 registros</div>
+                        <div class="pagination-actions">
+                            <button type="button" id="btnTrazaPrev" disabled><i class="fa fa-chevron-left mr-1"></i> Anterior</button>
+                            <span class="page-number-display" id="traza_page_lbl">1 / 1</span>
+                            <button type="button" id="btnTrazaNext" disabled>Siguiente <i class="fa fa-chevron-right ml-1"></i></button>
+                        </div>
                     </div>
                 </div>
             </div>

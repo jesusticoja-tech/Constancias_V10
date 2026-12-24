@@ -368,14 +368,30 @@
                 exit();
             }
 
-            $asunto = $tipo_doc . " Digital - " . ($datos['curso'] ?? 'Capacitación HSJL');
-            $cuerpoHtml = "<div style='font-family: Arial, sans-serif; color: #1e293b;'>"
-                        . "<h3 style='color:#005c97;'>Hospital San Juan de Lurigancho</h3>"
-                        . "<p>Estimado(a) <strong>" . htmlspecialchars($datos['participante'], ENT_QUOTES, 'UTF-8') . "</strong>,</p>"
-                        . "<p>Adjuntamos su <strong>" . htmlspecialchars($tipo_doc, ENT_QUOTES, 'UTF-8') . "</strong> correspondiente al programa: <strong>" . htmlspecialchars($datos['curso'], ENT_QUOTES, 'UTF-8') . "</strong>.</p>"
-                        . "<p style='font-size:13px; color:#64748b;'>También puede verificar su autenticidad escaneando el código QR impreso en el documento.</p>"
-                        . "</div>";
-            $nombreArchivo = preg_replace('/[^A-Za-z0-9_-]/', '_', $tipo_doc . "_" . $temd_id) . ".pdf";
+            $mesesMail = ["01"=>"enero", "02"=>"febrero", "03"=>"marzo", "04"=>"abril", "05"=>"mayo", "06"=>"junio", "07"=>"julio", "08"=>"agosto", "09"=>"setiembre", "10"=>"octubre", "11"=>"noviembre", "12"=>"diciembre"];
+            $fechaEmisionMail = date('d') . ' de ' . $mesesMail[date('m')] . ' de ' . date('Y');
+            $anioCortoMail = substr((string)($datos['tem_year'] ?? date('Y')), -2);
+            $codigoRegistroMail = "EGCAR-" . $anioCortoMail . "-" . str_pad((string)$temd_id, 4, "0", STR_PAD_LEFT);
+            $dniCleanMail = trim((string)($datos['pers_dni'] ?? ''));
+            $verifHashMail = substr(hash('sha256', 'HSJL_VERIF|' . $temd_id . '|' . $dniCleanMail), 0, 16);
+            $verifUrlMail = Conectar::ruta() . "view/Verificar/index.php?id=" . urlencode((string)$temd_id) . "&h=" . urlencode($verifHashMail);
+            $consultaUrlMail = Conectar::ruta() . "view/Consulta/";
+
+            $asunto = "Entrega Oficial de " . $tipo_doc . " Digital - " . ($datos['curso'] ?? 'Capacitación') . " | Hospital SJL";
+            $cuerpoHtml = Mailer::plantillaEntregaDocumento([
+                'tipo_doc'        => $tipo_doc,
+                'participante'    => $datos['participante'] ?? '',
+                'curso'           => $datos['curso'] ?? 'Capacitación Institucional',
+                'rol'             => $datos['rol'] ?? 'Asistente',
+                'organizador'     => $datos['depto_organi'] ?? 'Unidad de Recursos Humanos',
+                'modalidad'       => $datos['modalidad'] ?? 'Presencial',
+                'duracion'        => $datos['duracion'] ?? '',
+                'codigo_registro' => $codigoRegistroMail,
+                'fecha_emision'   => $fechaEmisionMail,
+                'verif_url'       => $verifUrlMail,
+                'consulta_url'    => $consultaUrlMail,
+            ]);
+            $nombreArchivo = preg_replace('/[^A-Za-z0-9_-]/', '_', $tipo_doc . "_" . $codigoRegistroMail) . ".pdf";
 
             $envio = Mailer::enviar($correo, $asunto, $cuerpoHtml, $pdfBinary, $nombreArchivo);
             if ($envio["ok"]) {

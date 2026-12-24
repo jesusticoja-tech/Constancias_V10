@@ -194,15 +194,17 @@ function validarpersonalPorDni(pers_dni) {
             }
 
             let infoEnvio = step1.value;
-            let notaLocal = infoEnvio.codigo_local
-                ? `<div class="alert alert-info py-2 mt-2 mb-0 small"><strong>Modo Local (sin SMTP):</strong> Tu código temporal es <b>${infoEnvio.codigo_local}</b></div>`
-                : '';
 
             Swal.fire({
-                title: 'Paso 2: Ingrese la Contraseña Temporal',
-                html: `<span class="small text-muted">${infoEnvio.mensaje}</span>${notaLocal}`,
+                title: 'Paso 2: Ingrese la Clave Enviada a su Correo',
+                html: `<div class="alert alert-info py-2 mb-2 small text-left"><i class="fa fa-envelope-o mr-1"></i> ${infoEnvio.mensaje}</div>`,
                 input: 'text',
-                inputPlaceholder: 'Ej: 123456',
+                inputPlaceholder: 'Ingrese los 6 dígitos recibidos',
+                inputAttributes: {
+                    maxlength: 6,
+                    inputmode: 'numeric',
+                    autocomplete: 'one-time-code'
+                },
                 showCancelButton: true,
                 confirmButtonColor: '#10b981',
                 confirmButtonText: 'Acceder a mis Documentos',
@@ -210,7 +212,7 @@ function validarpersonalPorDni(pers_dni) {
                 showLoaderOnConfirm: true,
                 preConfirm: async (codigo) => {
                     if (!codigo || !codigo.trim()) {
-                        Swal.showValidationMessage('Ingrese el código recibido.');
+                        Swal.showValidationMessage('Ingrese la clave enviada a su correo electrónico.');
                         return false;
                     }
                     try {
@@ -224,12 +226,12 @@ function validarpersonalPorDni(pers_dni) {
                         });
                         const parsed = await resp.json();
                         if (!parsed.ok) {
-                            Swal.showValidationMessage(parsed.mensaje || 'Código incorrecto.');
+                            Swal.showValidationMessage(parsed.mensaje || 'Clave incorrecta o expirada.');
                             return false;
                         }
                         return parsed;
                     } catch (err) {
-                        Swal.showValidationMessage('Error de conexión al validar el código.');
+                        Swal.showValidationMessage('Error de conexión al validar la clave.');
                         return false;
                     }
                 },

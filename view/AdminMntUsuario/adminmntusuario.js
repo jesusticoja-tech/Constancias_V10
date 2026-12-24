@@ -44,6 +44,18 @@ $(document).ready(function(){
     // Activar los controles de ordenamiento en las cabeceras
     configurarCabecerasOrdenables();
 
+    // Abrir automáticamente modal SMTP si se llega desde Emisión de Constancias (?open_smtp=1)
+    try {
+        const paramsUrl = new URLSearchParams(window.location.search);
+        if (paramsUrl.get('open_smtp') === '1') {
+            abrirModalSmtp();
+        }
+    } catch (e) {}
+
+    $('#smtp_enabled').on('change', function() {
+        actualizarBadgeSmtp($(this).is(':checked'));
+    });
+
     // ==========================================
     // EVENTOS DE LA TABLA NATIVA
     // ==========================================
@@ -336,7 +348,7 @@ function editar(usu_id){
             $('#org_id').val(data.org_id).trigger('change');
         }
     });
-    $('#lbltitulo').html('Editar Perfil de Usuario');
+    $('#lbltitulo').html('<i class="fa fa-edit mr-2"></i> Editar Perfil de Usuario');
     $('#modalmantenimiento').modal('show');
 }
 
@@ -369,40 +381,108 @@ function nuevo(){
     $('#usu_pass').prop('required', true).attr('placeholder', 'Asigne una contraseña segura');
     $('#rol_id').val('').trigger('change');
     $('#org_id').val('').trigger('change');
-    $('#lbltitulo').html('Registrar Nuevo Usuario');
+    $('#lbltitulo').html('<i class="fa fa-user-plus mr-2"></i> Registrar Nuevo Usuario');
     $('#modalmantenimiento').modal('show');
+}
+
+function actualizarBadgeSmtp(activo) {
+    if (activo) {
+        $('#smtp_status_badge').removeClass('badge-secondary').addClass('badge-success').text('ACTIVO');
+    } else {
+        $('#smtp_status_badge').removeClass('badge-success').addClass('badge-secondary').text('INACTIVO');
+    }
+}
+
+function aplicarPresetSmtp(tipo) {
+    if (tipo === 'gmail') {
+        $('#smtp_host').val('smtp.gmail.com');
+        $('#smtp_port').val(587);
+        $('#smtp_secure').val('tls');
+    } else if (tipo === 'gmail_ssl') {
+        $('#smtp_host').val('smtp.gmail.com');
+        $('#smtp_port').val(465);
+        $('#smtp_secure').val('ssl');
+    } else if (tipo === 'outlook') {
+        $('#smtp_host').val('smtp.office365.com');
+        $('#smtp_port').val(587);
+        $('#smtp_secure').val('tls');
+    }
+    $('#smtp_enabled').prop('checked', true);
+    actualizarBadgeSmtp(true);
 }
 
 function abrirModalSmtp() {
     $.post("../../controller/consulta.php?op=obtener_smtp", function(data) {
         let res = typeof data === 'string' ? JSON.parse(data) : data;
-        $('#smtp_enabled').prop('checked', !!res.enabled);
-        $('#smtp_host').val(res.host || 'smtp.office365.com');
+        let activo = !!res.enabled;
+        $('#smtp_enabled').prop('checked', activo);
+        actualizarBadgeSmtp(activo);
+        $('#smtp_host').val(res.host || 'smtp.gmail.com');
         $('#smtp_port').val(res.port || 587);
         $('#smtp_secure').val(res.secure || 'tls');
         $('#smtp_user').val(res.user || '');
         $('#smtp_pass').val('');
+        $('#smtp_from_name').val(res.from_name || 'Unidad de Recursos Humanos - Equipo de Gestión de la Capacitación y Rendimiento | Hospital SJL');
+        $('#smtp_test_email').val('');
+        if (res.has_pass) {
+            $('#smtp_pass').attr('placeholder', '•••••••••••• (dejar vacío para conservar la guardada)');
+            $('#smtp_pass_hint').html('<i class="fa fa-check-circle text-success mr-1"></i> Ya existe una contraseña guardada.');
+        } else {
+            $('#smtp_pass').attr('placeholder', 'Clave de aplicación de 16 caracteres');
+            $('#smtp_pass_hint').html('<i class="fa fa-exclamation-circle text-warning mr-1"></i> Aún no se ha registrado una contraseña SMTP.');
+        }
         $('#modalSmtp').modal('show');
+    });
+}
+
+function probarConfigSmtp() {
+    Swal.fire({
+        title: 'Probando conexión SMTP...',
+        text: 'Conectando con el servidor y enviando correo institucional de prueba.',
+        allowOutsideClick: false,
+        didOpen: () => { Swal.showLoading(); }
+    });
+
+    $.post("../../controller/consulta.php?op=probar_smtp", {
+        host: $('#smtp_host').val().trim(),
+        port: $('#smtp_port').val(),
+        secure: $('#smtp_secure').val(),
+        user: $('#smtp_user').val().trim(),
+        pass: $('#smtp_pass').val().trim(),
+        from_name: $('#smtp_from_name').val().trim(),
+        destino: $('#smtp_test_email').val().trim()
+    }, function(data) {
+        let res = typeof data === 'string' ? JSON.parse(data) : data;
+        if (res.ok) {
+            Swal.fire('¡Correo de prueba enviado!', res.mensaje, 'success');
+        } else {
+            Swal.fire('Error en la prueba SMTP', res.mensaje || 'No se pudo conectar al servidor SMTP.', 'error');
+        }
+    }).fail(function(xhr) {
+        Swal.fire('Error de servidor', xhr.responseText || 'No se pudo completar la prueba SMTP.', 'error');
     });
 }
 
 function guardarConfigSmtp() {
     $.post("../../controller/consulta.php?op=guardar_smtp", {
         enabled: $('#smtp_enabled').is(':checked') ? '1' : '0',
-        host: $('#smtp_host').val(),
+        host: $('#smtp_host').val().trim(),
         port: $('#smtp_port').val(),
         secure: $('#smtp_secure').val(),
-        user: $('#smtp_user').val(),
-        pass: $('#smtp_pass').val(),
-        from_email: $('#smtp_user').val()
+        user: $('#smtp_user').val().trim(),
+        pass: $('#smtp_pass').val().trim(),
+        from_email: $('#smtp_user').val().trim(),
+        from_name: $('#smtp_from_name').val().trim()
     }, function(data) {
         let res = typeof data === 'string' ? JSON.parse(data) : data;
         if (res.ok) {
             $('#modalSmtp').modal('hide');
-            Swal.fire('Guardado', 'Configuración SMTP guardada correctamente.', 'success');
+            Swal.fire('Guardado', res.mensaje || 'Configuración SMTP guardada correctamente.', 'success');
         } else {
-            Swal.fire('Error', 'No se pudo guardar la configuración SMTP.', 'error');
+            Swal.fire('Atención', res.mensaje || 'No se pudo guardar la configuración SMTP.', 'warning');
         }
+    }).fail(function(xhr) {
+        Swal.fire('Error', 'Error al guardar la configuración SMTP: ' + (xhr.responseText || xhr.statusText), 'error');
     });
 }
 

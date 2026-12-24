@@ -50,5 +50,5 @@ if (!defined('SMTP_SECURE'))     define('SMTP_SECURE', $envOrCfg('SMTP_SECURE', 
 if (!defined('SMTP_USER'))       define('SMTP_USER', $envOrCfg('SMTP_USER', 'user', ''));
 if (!defined('SMTP_PASS'))       define('SMTP_PASS', $envOrCfg('SMTP_PASS', 'pass', ''));
 if (!defined('SMTP_FROM_EMAIL')) define('SMTP_FROM_EMAIL', $envOrCfg('SMTP_FROM_EMAIL', 'from_email', 'no-reply@hospitalsjl.gob.pe'));
-if (!defined('SMTP_FROM_NAME'))  define('SMTP_FROM_NAME', $envOrCfg('SMTP_FROM_NAME', 'from_name', 'Capacitacion - Hospital San Juan de Lurigancho'));
+if (!defined('SMTP_FROM_NAME'))  define('SMTP_FROM_NAME', $envOrCfg('SMTP_FROM_NAME', 'from_name', 'Unidad de Recursos Humanos - Equipo de Gestión de la Capacitación y Rendimiento | Hospital SJL'));
 ?>

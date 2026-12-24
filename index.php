@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="public/css/bracket.css">
     <link rel="stylesheet" href="public/lib/spinkit/spinkit.css">
     <link rel="stylesheet" href="public/css/responsive-global.css?v=<?php echo filemtime(__DIR__ . '/public/css/responsive-global.css'); ?>">
+    <link rel="stylesheet" href="public/css/hsjl-ui.css?v=<?php echo filemtime(__DIR__ . '/public/css/hsjl-ui.css'); ?>">
 
     <!-- Estilos Formales e Institucionales -->
     <style>
@@ -290,35 +291,54 @@
     </div>
 
     <!-- Modal Recuperar Contraseña -->
-    <div class="modal fade" id="modalRecuperar" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal fade" id="modalRecuperar" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content border-0 shadow">
-                <div class="modal-header bg-primary text-white">
-                    <h6 class="modal-title font-weight-bold"><i class="fa fa-unlock-alt mr-2"></i> Recuperar Contraseña</h6>
-                    <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+            <div class="modal-content border-0 shadow-lg modal-custom-radius">
+                <div class="modal-header bg-white border-bottom-0">
+                    <h5 class="modal-title tx-uppercase tx-bold text-primary mb-0">
+                        <i class="fa fa-unlock-alt mr-2"></i> Recuperar Contraseña
+                    </h5>
+                    <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
                 </div>
-                <div class="modal-body p-4">
+                <div class="modal-body">
                     <div id="rec_paso_1">
-                        <p class="small text-muted">Ingrese su correo institucional registrado para recibir un código temporal de recuperación.</p>
-                        <div class="form-group">
-                            <label class="small font-weight-bold">Correo Institucional</label>
-                            <input type="email" id="rec_correo" class="form-control" placeholder="usuario@hospitalsjl.gob.pe">
+                        <div class="form-section-title">
+                            <i class="fa fa-envelope mr-2"></i> 1. Validación de Correo Institucional
                         </div>
-                        <button type="button" class="btn btn-primary btn-block font-weight-bold" onclick="solicitarCodigoRecuperacion()">Enviar Código</button>
+                        <p class="small text-muted mb-3">Ingrese su correo institucional registrado para recibir un código temporal de recuperación.</p>
+                        <div class="form-group mb-0">
+                            <label class="form-control-label form-label-modal">Correo Institucional: <span class="tx-danger">*</span></label>
+                            <input type="email" id="rec_correo" class="form-control form-control-modal" placeholder="usuario@hospitalsjl.gob.pe">
+                        </div>
                     </div>
                     <div id="rec_paso_2" style="display:none;">
-                        <div id="rec_msg_box" class="alert alert-info small py-2"></div>
-                        <div class="form-group">
-                            <label class="small font-weight-bold">Código de 6 dígitos</label>
-                            <input type="text" id="rec_codigo" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" class="form-control text-center font-weight-bold" maxlength="6" placeholder="000000">
+                        <div class="form-section-title">
+                            <i class="fa fa-shield mr-2"></i> 2. Verificación y Nueva Contraseña
                         </div>
-                        <div class="form-group">
-                            <label class="small font-weight-bold">Nueva Contraseña (mín. 6 caracteres)</label>
-                            <input type="password" id="rec_nueva_pass" class="form-control" placeholder="Nueva contraseña">
+                        <div id="rec_msg_box" class="alert alert-info small py-2 mb-3"></div>
+                        <div class="form-group mb-3">
+                            <label class="form-control-label form-label-modal">Código de 6 Dígitos: <span class="tx-danger">*</span></label>
+                            <input type="text" id="rec_codigo" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" class="form-control form-control-modal text-center font-weight-bold" maxlength="6" placeholder="000000">
                         </div>
-                        <button type="button" class="btn btn-success btn-block font-weight-bold" onclick="confirmarRestablecerClave()">Restablecer Contraseña</button>
+                        <div class="form-group mb-0">
+                            <label class="form-control-label form-label-modal">Nueva Contraseña (mín. 6 caracteres): <span class="tx-danger">*</span></label>
+                            <input type="password" id="rec_nueva_pass" class="form-control form-control-modal" placeholder="Ingrese su nueva contraseña">
+                        </div>
                     </div>
                     <div id="rec_error" class="alert alert-danger small py-2 mt-3 mb-0" style="display:none;"></div>
+                </div>
+                <div class="modal-footer bg-light border-top-0">
+                    <button type="button" class="btn btn-outline-danger font-weight-bold shadow-sm" data-dismiss="modal">
+                        <i class="fa fa-times mr-2"></i> Cancelar
+                    </button>
+                    <button type="button" id="btn_rec_enviar" class="btn btn-primary font-weight-bold shadow-sm" onclick="solicitarCodigoRecuperacion()">
+                        <i class="fa fa-paper-plane mr-2"></i> Enviar Código
+                    </button>
+                    <button type="button" id="btn_rec_confirmar" class="btn btn-primary font-weight-bold shadow-sm" style="display:none;" onclick="confirmarRestablecerClave()">
+                        <i class="fa fa-save mr-2"></i> Restablecer Contraseña
+                    </button>
                 </div>
             </div>
         </div>
@@ -347,6 +367,8 @@
                 $('#rec_msg_box').html(msg);
                 $('#rec_paso_1').hide();
                 $('#rec_paso_2').show();
+                $('#btn_rec_enviar').hide();
+                $('#btn_rec_confirmar').show();
             } else {
                 $('#rec_error').text(res.mensaje || 'Error al solicitar código.').show();
             }
@@ -367,6 +389,8 @@
                 $('#modalRecuperar').modal('hide');
                 $('#rec_paso_2').hide();
                 $('#rec_paso_1').show();
+                $('#btn_rec_confirmar').hide();
+                $('#btn_rec_enviar').show();
             } else {
                 $('#rec_error').text(res.mensaje || 'No se pudo restablecer.').show();
             }
@@ -374,6 +398,14 @@
             $('#rec_error').text('Error de conexión con el servidor.').show();
         });
     }
+
+    $('#modalRecuperar').on('hidden.bs.modal', function() {
+        $('#rec_error').hide();
+        $('#rec_paso_2').hide();
+        $('#rec_paso_1').show();
+        $('#btn_rec_confirmar').hide();
+        $('#btn_rec_enviar').show();
+    });
     </script>
 </body>
 </html>

@@ -1,73 +1,10 @@
 <style>
-    /* Radio personalizado superior e inferior del modal */
-    .modal-custom-radius {
-        border-radius: 16px;
-    }
-
-    /* Títulos de sección interna del formulario */
-    .form-section-title {
-        font-size: 0.8rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.8px;
-        color: #005c97;
-        margin-bottom: 12px;
-        display: flex;
-        align-items: center;
-        border-bottom: 1px solid #e2e8f0;
-        padding-bottom: 5px;
-    }
-
-    .form-section-title i {
-        font-size: 1rem;
-        color: #10b981;
-    }
-
-    /* Inputs y Selects estilizados consistentes */
-    .form-control-modal {
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        padding: 0.4rem 0.75rem;
-        height: 38px;
-        transition: all 0.2s ease-in-out;
-        font-size: 0.85rem;
-        color: #334155;
-        background-color: #f8fafc;
-    }
-
-    .form-control-modal:focus {
-        border-color: #005c97;
-        box-shadow: 0 0 0 3px rgba(0, 92, 151, 0.1);
-        outline: none;
-        background-color: #ffffff;
-    }
-
-    /* Adaptación específica para inputs tipo date */
-    input[type="date"].form-control-modal {
-        padding-top: 0.35rem;
-    }
-
-    /* Reajuste de etiquetas del formulario */
-    .form-label-modal {
-        font-weight: 700;
-        color: #475569;
-        font-size: 0.75rem;
-        text-transform: uppercase;
-        margin-bottom: 4px;
-        letter-spacing: 0.3px;
-    }
-
     /* Mensajes de validación en tiempo real */
     #dni-message {
         font-size: 0.75rem;
         margin-top: 4px;
         font-weight: 600;
         transition: all 0.3s ease;
-    }
-    
-    /* Reducir espacio entre filas */
-    .row-sm {
-        margin-bottom: 15px;
     }
 </style>
 
@@ -201,11 +138,11 @@
 
                 </div>
 
-                <div class="modal-footer bg-light border-top-0 pd-y-15 pd-x-25" style="border-radius: 0 0 16px 16px;">
-                    <button type="reset" class="btn btn-outline-danger font-weight-bold px-4 rounded-pill shadow-sm" data-dismiss="modal">
+                <div class="modal-footer bg-light border-top-0">
+                    <button type="reset" class="btn btn-outline-danger font-weight-bold shadow-sm" data-dismiss="modal">
                         <i class="fa fa-times mr-2"></i> Cancelar
                     </button>
-                    <button type="submit" name="action" value="add" class="btn btn-primary font-weight-bold px-4 rounded-pill shadow-sm" id="btnGuardarRegistro">
+                    <button type="submit" name="action" value="add" class="btn btn-primary font-weight-bold shadow-sm" id="btnGuardarRegistro">
                         <i class="fa fa-save mr-2"></i> Guardar Registro
                     </button>
                 </div>

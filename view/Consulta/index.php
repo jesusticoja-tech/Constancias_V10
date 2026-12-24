@@ -15,6 +15,7 @@
     <link href="../../public/lib/Ionicons/css/ionicons.css" rel="stylesheet">
     <link rel="stylesheet" href="../../public/css/bracket.css">
     <link rel="stylesheet" href="../../public/css/responsive-global.css?v=<?php echo filemtime(__DIR__ . '/../../public/css/responsive-global.css'); ?>">
+    <link rel="stylesheet" href="../../public/css/hsjl-ui.css?v=<?php echo filemtime(__DIR__ . '/../../public/css/hsjl-ui.css'); ?>">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Great+Vibes&family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,600;1,700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Roboto:ital,wght@0,400;0,700;1,400&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -239,7 +240,7 @@
                         </div>
 
                         <div class="table-custom-wrapper shadow-sm">
-                            <table id="tema_data_custom" class="table table-custom w-100">
+                            <table id="tema_data_custom" class="table table-custom table-sticky-actions w-100">
                                 <thead>
                                     <tr>
                                         <!-- Se agregan data-colindex para que el JS sepa qué columna ordenar al dar clic -->
@@ -275,27 +276,38 @@
     </section>
 
     <!-- Modal de Ayuda -->
-    <div class="modal fade" id="infoModal" tabindex="-1" role="dialog" aria-labelledby="infoModalLabel" aria-hidden="true">
+    <div class="modal fade" id="infoModal" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="infoModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content border-0 shadow-lg" style="border-radius: 12px;">
-                <div class="modal-header bg-primary text-white border-0" style="border-radius: 12px 12px 0 0;">
-                    <h5 class="modal-title font-weight-bold" id="infoModalLabel"><i class="fa fa-info-circle mr-2"></i> Guía de Consulta</h5>
-                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Cerrar">
+            <div class="modal-content border-0 shadow-lg modal-custom-radius">
+                <div class="modal-header bg-white border-bottom-0">
+                    <h5 class="modal-title tx-uppercase tx-bold text-primary mb-0" id="infoModalLabel">
+                        <i class="fa fa-info-circle mr-2"></i> Guía de Consulta
+                    </h5>
+                    <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Cerrar">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <div class="modal-body p-4 text-dark">
-                    <ol class="pl-3 mb-3">
+                <div class="modal-body text-dark">
+                    <div class="form-section-title">
+                        <i class="fa fa-list-ol mr-2"></i> 1. Pasos para Consultar y Descargar
+                    </div>
+                    <ol class="pl-3 mb-3 small text-secondary">
                         <li class="mb-2">Ingrese su número de <strong>DNI</strong> (8 dígitos) o <strong>Carnet de Extranjería</strong> y presione <strong>Consultar</strong>.</li>
+                        <li class="mb-2">Valide su correo electrónico registrado e ingrese el código temporal enviado a su bandeja.</li>
                         <li class="mb-2">Verifique sus capacitaciones registradas y utilice el buscador para filtrar por tema, tipo o año.</li>
                         <li class="mb-0">Haga clic en <strong>Ver PDF</strong> en la columna de acción para visualizar o descargar su documento digital.</li>
                     </ol>
+                    <div class="form-section-title">
+                        <i class="fa fa-building-o mr-2"></i> 2. Soporte Institucional
+                    </div>
                     <div class="alert alert-light border mb-0 small text-muted">
-                        <i class="fa fa-building-o mr-1 text-primary"></i> Si no figura en el sistema o detecta algún dato incorrecto, comuníquese con el <strong>Equipo de Gestión de la Capacitación y Rendimiento (URH)</strong>.
+                        <i class="fa fa-info-circle mr-1 text-primary"></i> Si no figura en el sistema o detecta algún dato incorrecto, comuníquese con el <strong>Equipo de Gestión de la Capacitación y Rendimiento (URH)</strong>.
                     </div>
                 </div>
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-dismiss="modal">Entendido</button>
+                <div class="modal-footer bg-light border-top-0">
+                    <button type="button" class="btn btn-primary font-weight-bold shadow-sm" data-dismiss="modal">
+                        <i class="fa fa-check mr-2"></i> Entendido
+                    </button>
                 </div>
             </div>
         </div>

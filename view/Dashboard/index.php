@@ -660,9 +660,9 @@
                             <h6 class="dash-card-title"><i class="fa fa-table mr-2 text-primary"></i> Resumen de Cumplimiento y Cobertura por Departamento</h6>
                         </div>
                         <div class="dash-card-body">
-                            <div class="table-responsive">
-                                <table class="table table-hover table-sm align-middle mb-0" id="tabla_resumen_departamentos">
-                                    <thead class="thead-light">
+                            <div class="table-wrapper-scroll" style="max-height: 55vh;">
+                                <table class="table table-custom w-100" id="tabla_resumen_departamentos">
+                                    <thead>
                                         <tr>
                                             <th>Departamento / Unidad</th>
                                             <th class="text-center">Personal Activo</th>
@@ -674,7 +674,7 @@
                                     </thead>
                                     <tbody>
                                         <tr>
-                                            <td colspan="6" class="text-center text-muted py-3">Cargando resumen...</td>
+                                            <td colspan="6" class="text-center text-muted py-4">Cargando resumen...</td>
                                         </tr>
                                     </tbody>
                                 </table>

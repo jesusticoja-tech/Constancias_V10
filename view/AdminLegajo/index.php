@@ -126,24 +126,31 @@
                 </div>
 
                 <!-- TABLA DE CURSOS -->
-                <div class="hsjl-card">
-                    <div class="table-responsive">
-                        <table class="table table-sm table-hover mb-0">
-                            <thead class="thead-light">
-                                <tr>
-                                    <th>Año</th>
-                                    <th>Código QR</th>
-                                    <th>Capacitación / Curso</th>
-                                    <th>Modalidad</th>
-                                    <th>Fechas</th>
-                                    <th>Rol</th>
-                                    <th class="text-center">Horas</th>
-                                    <th class="text-center">Créditos</th>
-                                    <th>Estado</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tbody_legajo"></tbody>
-                        </table>
+                <div class="dash-card">
+                    <div class="dash-card-header bg-white">
+                        <h6 class="dash-card-title text-dark">
+                            <i class="fa fa-list-alt mr-2 text-primary"></i> Historial de Capacitaciones del Servidor
+                        </h6>
+                    </div>
+                    <div class="card-body p-4 bg-white">
+                        <div class="table-wrapper-scroll">
+                            <table class="table table-custom w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Año</th>
+                                        <th>Código QR</th>
+                                        <th>Capacitación / Curso</th>
+                                        <th>Modalidad</th>
+                                        <th>Fechas</th>
+                                        <th>Rol</th>
+                                        <th class="text-center">Horas</th>
+                                        <th class="text-center">Créditos</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody_legajo"></tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 

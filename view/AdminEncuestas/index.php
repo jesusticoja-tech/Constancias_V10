@@ -29,14 +29,24 @@
                 <div class="col-6 col-md-3"><div class="hsjl-card p-3" style="border-left:4px solid #f59e0b;"><small class="text-muted font-weight-bold">CALIDAD PONENTE</small><h3 class="mb-0 font-weight-bold text-warning" id="enc_k_pon">0 / 5</h3></div></div>
             </div>
 
-            <div class="hsjl-card">
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead class="thead-light">
-                            <tr><th>Fecha</th><th>Capacitación</th><th>DNI</th><th class="text-center">Calif.</th><th class="text-center">Utilidad</th><th class="text-center">Ponente</th><th>Comentario</th></tr>
-                        </thead>
-                        <tbody id="tbody_encuestas"></tbody>
-                    </table>
+            <div class="dash-card">
+                <div class="dash-card-header bg-white">
+                    <h6 class="dash-card-title text-dark">
+                        <i class="fa fa-list-alt mr-2 text-primary"></i> Listado de Evaluaciones de Satisfacción
+                    </h6>
+                    <button class="btn btn-primary btn-sm font-weight-bold shadow-sm px-3" onclick="cargarEncuestas()">
+                        <i class="fa fa-refresh mr-1"></i> Actualizar
+                    </button>
+                </div>
+                <div class="card-body p-4 bg-white">
+                    <div class="table-wrapper-scroll">
+                        <table class="table table-custom w-100">
+                            <thead>
+                                <tr><th>Fecha</th><th>Capacitación</th><th>DNI</th><th class="text-center">Calif.</th><th class="text-center">Utilidad</th><th class="text-center">Ponente</th><th>Comentario</th></tr>
+                            </thead>
+                            <tbody id="tbody_encuestas"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>

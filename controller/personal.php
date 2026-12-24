@@ -411,5 +411,56 @@
                 "aaData" => $data
             ));
         break;
+
+        /* COMBO DE PERSONAL PARA EMISIÓN INDIVIDUAL POR PERSONA */
+        case "combo_personal_emision":
+            header('Content-Type: application/json; charset=utf-8');
+            $datos = $personal->get_personal_con_cursos();
+            echo json_encode($datos);
+        break;
+
+        /* LISTAR TODAS LAS CAPACITACIONES DE UNA PERSONA PARA EMISIÓN INDIVIDUAL / TOTAL */
+        case "listar_emision_persona":
+            header('Content-Type: application/json; charset=utf-8');
+            $pers_id = isset($_POST["pers_id"]) ? (int)$_POST["pers_id"] : 0;
+            $dni = isset($_POST["pers_dni"]) ? trim((string)$_POST["pers_dni"]) : "";
+
+            $persona = null;
+            if ($pers_id > 0) {
+                $rows = $personal->get_personal_id($pers_id);
+                if (!empty($rows)) $persona = $rows[0];
+            } elseif ($dni !== "") {
+                $rows = $personal->get_personal_x_dni($dni);
+                if (!empty($rows)) {
+                    $persona = $rows[0];
+                    $pers_id = (int)$persona["pers_id"];
+                }
+            }
+
+            if (!$persona) {
+                echo json_encode(["ok" => false, "mensaje" => "No se encontró el servidor seleccionado."]);
+                exit();
+            }
+
+            $cursos = $personal->get_cursos_emision_x_personal($pers_id);
+            foreach ($cursos as &$c) {
+                $anioCorto = substr((string)($c["tem_year"] ?? date("Y")), -2);
+                $c["codigo_qr"] = "EGCAR-" . $anioCorto . "-" . str_pad((string)$c["temd_id"], 4, "0", STR_PAD_LEFT);
+            }
+            unset($c);
+
+            echo json_encode([
+                "ok" => true,
+                "persona" => [
+                    "pers_id"              => (int)$persona["pers_id"],
+                    "pers_dni"             => $persona["pers_dni"] ?? "",
+                    "pers_nom"             => $persona["pers_nom"] ?? "",
+                    "pers_unidad_organica" => $persona["pers_unidad_organica"] ?? "",
+                    "pers_condicion"       => $persona["pers_condicion"] ?? "",
+                    "pers_correo"          => $persona["pers_correo"] ?? ""
+                ],
+                "cursos" => $cursos
+            ]);
+        break;
     }
 ?>

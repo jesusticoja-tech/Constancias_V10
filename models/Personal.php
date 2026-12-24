@@ -220,6 +220,67 @@
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /* =======================================================
+       EMISIÓN INDIVIDUAL POR PERSONA: LISTADO DE SERVIDORES
+       ======================================================= */
+    public function get_personal_con_cursos() {
+        $conectar = parent::conexion();
+        parent::set_names();
+        $sql = "SELECT
+                    p.pers_id,
+                    p.pers_dni,
+                    p.pers_nom,
+                    IFNULL(p.pers_unidad_organica, '') AS pers_unidad_organica,
+                    IFNULL(p.pers_condicion, '') AS pers_condicion,
+                    IFNULL(p.pers_correo, '') AS pers_correo,
+                    COUNT(DISTINCT CASE WHEN tp.est = 1 AND t.est = 1 THEN tp.temd_id END) AS total_cursos
+                FROM tm_personal p
+                LEFT JOIN td_tema_personal tp ON tp.pers_id = p.pers_id AND tp.est = 1
+                LEFT JOIN tm_tema t ON t.tem_id = tp.tem_id AND t.est = 1
+                WHERE p.est = 1
+                GROUP BY p.pers_id, p.pers_dni, p.pers_nom, p.pers_unidad_organica, p.pers_condicion, p.pers_correo
+                ORDER BY (COUNT(DISTINCT CASE WHEN tp.est = 1 AND t.est = 1 THEN tp.temd_id END) > 0) DESC, p.pers_nom ASC";
+        $stmt = $conectar->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /* =======================================================
+       EMISIÓN INDIVIDUAL POR PERSONA: TODOS SUS CURSOS
+       ======================================================= */
+    public function get_cursos_emision_x_personal($pers_id) {
+        $conectar = parent::conexion();
+        parent::set_names();
+        $sql = "SELECT
+                    tp.temd_id,
+                    tp.tem_id,
+                    IFNULL(tp.tip_part, 'Asistente') AS tip_part,
+                    IFNULL(NULLIF(TRIM(tp.pon_ds), ''), 'Todas las sesiones') AS pon_ds,
+                    IFNULL(t.tem_nom, pdp.nombre_formacion) AS tem_nom,
+                    IFNULL(t.tem_year, YEAR(t.fech_crea)) AS tem_year,
+                    IFNULL(NULLIF(TRIM(t.unidad_organica), ''), IFNULL(pdp.organo_unidad, 'Unidad de Recursos Humanos')) AS unidad_organica,
+                    IFNULL(NULLIF(TRIM(t.modalidad), ''), IFNULL(pdp.modalidad, 'Presencial')) AS modalidad,
+                    IFNULL(t.duracion_horas, 0) AS duracion_horas,
+                    IFNULL(t.fase_estado, 'CONCLUIDO') AS fase_estado,
+                    CASE
+                        WHEN UPPER(CONCAT_WS(' ', IFNULL(t.tipo_capacitacion, ''), IFNULL(t.tipo_accion, ''), IFNULL(pdp.tipo_accion_formacion, ''))) LIKE '%CERTIFICAD%'
+                          OR UPPER(CONCAT_WS(' ', IFNULL(t.tipo_capacitacion, ''), IFNULL(t.tipo_accion, ''), IFNULL(pdp.tipo_accion_formacion, ''))) LIKE '%DIPLOMADO%'
+                          OR UPPER(IFNULL(t.tipo_capacitacion, '')) LIKE '%PROFESIONAL%'
+                          OR CAST(IFNULL(t.duracion_horas, 0) AS DECIMAL(10,2)) >= 24
+                        THEN 'Certificado'
+                        ELSE 'Constancia'
+                    END AS tipo_documento
+                FROM td_tema_personal tp
+                INNER JOIN tm_tema t ON tp.tem_id = t.tem_id
+                LEFT JOIN tm_pdp pdp ON t.pdp_id = pdp.pdp_id
+                WHERE tp.pers_id = ? AND tp.est = 1 AND t.est = 1
+                ORDER BY tem_year DESC, t.tem_nom ASC, tp.temd_id DESC";
+        $stmt = $conectar->prepare($sql);
+        $stmt->bindValue(1, (int)$pers_id, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
     
     }
 ?>

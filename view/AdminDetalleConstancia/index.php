@@ -217,10 +217,10 @@
     <div class="br-mainpanel flex-grow-1 d-flex flex-column">
         <div class="container-fluid px-xl-5 flex-grow-1 mb-5">
             
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 border-bottom pb-3 mt-4 mt-sm-0">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 border-bottom pb-3 mt-4 mt-sm-0">
                 <div>
                     <h3 class="text-dark font-weight-bold mb-1">Emisión de Constancias y Certificados</h3>
-                    <p class="text-muted mb-0">Seleccione una capacitación concluida, gestione sus integrantes o evalúe notas por Excel y emita documentos en PDF.</p>
+                    <p class="text-muted mb-0">Emita documentos por capacitación concluida o de forma personalizada por servidor (listando todas sus capacitaciones).</p>
                 </div>
                 <?php if ((int)$_SESSION["rol_id"] === 2) { ?>
                 <div class="mt-3 mt-md-0 d-flex flex-wrap" style="gap: 8px;">
@@ -233,6 +233,23 @@
                 </div>
                 <?php } ?>
             </div>
+
+            <!-- SELECTOR DE MODO DE EMISIÓN -->
+            <ul class="nav nav-tabs nav-tabs-secondary mb-4" id="modoEmisionTabs" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" id="tab-modo-curso" data-toggle="tab" href="#paneModoCurso" role="tab" aria-controls="paneModoCurso" aria-selected="true">
+                        <i class="fa fa-calendar mr-2 text-primary"></i> Por Año y Capacitación
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="tab-modo-persona" data-toggle="tab" href="#paneModoPersona" role="tab" aria-controls="paneModoPersona" aria-selected="false">
+                        <i class="fa fa-user-circle mr-2 text-success"></i> Emisión Individual por Persona
+                    </a>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="modoEmisionTabContent">
+            <div class="tab-pane fade show active" id="paneModoCurso" role="tabpanel" aria-labelledby="tab-modo-curso">
             
             <!-- SECCIÓN 1: SELECCIONAR CAPACITACIÓN -->
             <section>
@@ -612,7 +629,155 @@
                             </div>
                         </div>
                     </div>
+                </div>
             </section>
+
+            </div><!-- /#paneModoCurso -->
+
+            <!-- ========================================================
+                 MODO 2: EMISIÓN INDIVIDUAL POR PERSONA (TODOS SUS CURSOS)
+                 ======================================================== -->
+            <div class="tab-pane fade" id="paneModoPersona" role="tabpanel" aria-labelledby="tab-modo-persona">
+
+                <!-- TARJETA 1: SELECCIONAR PERSONA -->
+                <section>
+                    <div class="dash-card border-top-0" style="border-top: 4px solid #005c97 !important;">
+                        <div class="dash-card-header bg-white">
+                            <h6 class="dash-card-title text-primary">
+                                <span class="badge badge-primary mr-2" style="font-size: 1rem;">1</span> Seleccionar Persona / Servidor Público
+                            </h6>
+                            <span class="badge badge-light border text-muted px-3 py-2 font-weight-bold" id="ind_badge_total_cursos">0 capacitaciones</span>
+                        </div>
+                        <div class="card-body bg-light p-4">
+                            <div class="row align-items-end">
+                                <div class="col-12 col-lg-6 mb-3 mb-lg-0">
+                                    <label class="filter-label"><i class="fa fa-user mr-1"></i> Buscar por DNI o Apellidos y Nombres <span class="text-danger">*</span></label>
+                                    <select class="form-control select2" id="ind_pers_id" style="width: 100%;" data-placeholder="Seleccione o escriba DNI / Nombre del servidor...">
+                                        <option value=""></option>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-lg-3 mb-3 mb-lg-0">
+                                    <label class="filter-label"><i class="fa fa-calendar mr-1"></i> Filtrar por Año</label>
+                                    <select class="form-control form-control-custom" id="ind_filtro_anio">
+                                        <option value="TODOS">Todos los años</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-lg-3">
+                                    <label class="filter-label"><i class="fa fa-file-text-o mr-1"></i> Tipo Documento</label>
+                                    <select class="form-control form-control-custom" id="ind_filtro_tipo">
+                                        <option value="TODOS">Todos (Const. y Cert.)</option>
+                                        <option value="Constancia">Solo Constancias</option>
+                                        <option value="Certificado">Solo Certificados</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- RESUMEN DEL SERVIDOR SELECCIONADO -->
+                            <div id="ind_ficha_persona" class="mt-4 p-3 bg-white border rounded" style="display: none; border-left: 4px solid #10b981 !important;">
+                                <div class="row align-items-center">
+                                    <div class="col-12 col-md-5 mb-2 mb-md-0">
+                                        <small class="text-muted text-uppercase font-weight-bold d-block" style="font-size: 0.7rem;">Servidor Seleccionado</small>
+                                        <strong class="text-dark d-block" id="ind_lbl_nombre" style="font-size: 1rem;">---</strong>
+                                        <small class="text-muted">DNI: <strong class="text-primary" id="ind_lbl_dni">---</strong> &bull; <span id="ind_lbl_condicion">---</span></small>
+                                    </div>
+                                    <div class="col-12 col-md-4 mb-2 mb-md-0">
+                                        <small class="text-muted text-uppercase font-weight-bold d-block" style="font-size: 0.7rem;">Unidad Orgánica y Correo</small>
+                                        <span class="small font-weight-bold text-dark d-block text-truncate" id="ind_lbl_unidad">---</span>
+                                        <span class="small" id="ind_lbl_correo">---</span>
+                                    </div>
+                                    <div class="col-12 col-md-3 text-md-right">
+                                        <span class="badge badge-primary px-2 py-1 mr-1" id="ind_kpi_constancias">0 Constancias</span>
+                                        <span class="badge badge-info px-2 py-1" id="ind_kpi_certificados">0 Certificados</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TARJETA 2: LISTADO DE TODOS LOS CURSOS DE LA PERSONA -->
+                <section>
+                    <div class="dash-card">
+                        <div class="dash-card-header bg-white">
+                            <h6 class="dash-card-title text-dark">
+                                <span class="badge badge-info mr-2" style="font-size: 1rem; background-color: #0284c7;">2</span> Listado de Capacitaciones del Servidor
+                            </h6>
+                            <span class="small font-weight-bold text-primary" id="ind_lbl_seleccionados">0 seleccionados para emitir</span>
+                        </div>
+                        <div class="card-body p-4 bg-white">
+                            <div class="row align-items-center mb-4">
+                                <div class="col-12 col-md-auto mb-3 mb-md-0 d-flex justify-content-center justify-content-md-start">
+                                    <div class="d-flex align-items-center">
+                                        <span class="mr-2 text-muted small font-weight-bold">Mostrar</span>
+                                        <select id="ind_custom_limit" class="form-control form-control-custom" style="width: 80px;">
+                                            <option value="10">10</option>
+                                            <option value="25">25</option>
+                                            <option value="50">50</option>
+                                            <option value="100">100</option>
+                                        </select>
+                                        <span class="ml-2 text-muted small font-weight-bold">registros</span>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md d-flex flex-wrap justify-content-md-end align-items-center" style="gap: 8px;">
+                                    <div class="input-group search-input-group w-100" style="max-width: 260px;">
+                                        <div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-search"></i></span></div>
+                                        <input type="text" id="ind_custom_search" class="form-control" placeholder="Buscar curso, código o rol...">
+                                    </div>
+                                    <button type="button" class="btn btn-danger btn-sm font-weight-bold shadow-sm px-3" id="btnIndEmitirTodoPDF" onclick="emitirTodoPersonaPDF()" style="height: 38px;">
+                                        <i class="fa fa-file-pdf-o mr-1"></i> Emitir Todo (PDF)
+                                    </button>
+                                    <button type="button" class="btn btn-success btn-sm font-weight-bold shadow-sm px-3" id="btnIndExportarCSV" onclick="exportarCursosPersonaCSV()" style="height: 38px;">
+                                        <i class="fa fa-file-excel-o mr-1"></i> Exportar
+                                    </button>
+                                    <button type="button" class="btn btn-primary btn-sm font-weight-bold shadow-sm px-3" id="btnIndEnviarTodoCorreo" onclick="enviarTodoPersonaCorreo()" style="height: 38px;">
+                                        <i class="fa fa-envelope mr-1"></i> Enviar Todo por Correo
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="table-wrapper-scroll">
+                                <table id="tabla_emision_persona" class="table table-custom table-sticky-actions w-100">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center" style="width: 44px;">
+                                                <input type="checkbox" id="chk_all_ind_cursos" class="table-checkbox" title="Seleccionar todos">
+                                            </th>
+                                            <th class="text-center">Año</th>
+                                            <th>Código QR</th>
+                                            <th>Capacitación / Curso</th>
+                                            <th>Unidad Organizadora</th>
+                                            <th>Participación</th>
+                                            <th class="text-center">Documento</th>
+                                            <th>Modalidad / Horas</th>
+                                            <th class="text-center">Estado</th>
+                                            <th class="text-center text-primary col-acciones"><i class="fa fa-cogs mr-1"></i> Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody_emision_persona">
+                                        <tr>
+                                            <td colspan="10" class="text-center text-muted py-5">
+                                                <i class="fa fa-user-circle-o fa-2x mb-2 d-block text-primary opacity-50"></i>
+                                                Seleccione un servidor arriba para listar todas sus capacitaciones y emitir sus documentos.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="custom-pagination-container">
+                                <div class="pagination-info" id="ind_pagination_info">Mostrando 0 al 0 de 0 registros</div>
+                                <div class="pagination-actions">
+                                    <button type="button" id="btnIndPrev" disabled><i class="fa fa-chevron-left mr-1"></i> Anterior</button>
+                                    <span class="page-number-display" id="ind_page_indicator">Página 1</span>
+                                    <button type="button" id="btnIndNext" disabled>Siguiente <i class="fa fa-chevron-right ml-1"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div><!-- /#paneModoPersona -->
+            </div><!-- /#modoEmisionTabContent -->
 
         </div>
         

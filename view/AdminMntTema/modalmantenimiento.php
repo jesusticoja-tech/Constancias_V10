@@ -1,39 +1,9 @@
 <style>
-    .modal-custom-radius { border-radius: 16px; }
-    
-    /* FORZAMOS UN MODAL SÚPER ANCHO PARA ESCRITORIO */
     @media (min-width: 992px) {
         .modal-xl-custom {
             max-width: 95% !important;
             width: 1200px !important;
         }
-    }
-
-    /* FORZAMOS AL SELECT2 A RESPETAR EL ANCHO DE SU CONTENEDOR */
-    .select2-container { width: 100% !important; }
-    
-    .form-section-title {
-        font-size: 0.85rem;
-        font-weight: 700;
-        color: #005c97;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 1.2rem;
-        margin-top: 1.5rem;
-        border-bottom: 2px solid #e2e8f0;
-        padding-bottom: 0.5rem;
-    }
-    
-    .form-control-custom {
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        padding: 0.5rem 0.75rem;
-        color: #334155;
-    }
-    .form-control-custom:focus {
-        border-color: #005c97;
-        box-shadow: 0 0 0 3px rgba(0, 92, 151, 0.1);
-        outline: none;
     }
     .textarea-custom { min-height: 80px; resize: vertical; }
 
@@ -49,7 +19,7 @@
         font-weight: 700;
         text-transform: uppercase;
         font-size: 0.85rem;
-        padding: 1rem 1.5rem;
+        padding: 0.85rem 1.4rem;
         border-bottom: 3px solid transparent;
         transition: all 0.3s;
     }
@@ -80,7 +50,7 @@
     <div class="modal-dialog modal-dialog-centered modal-xl-custom" role="document"> 
         <div class="modal-content border-0 shadow-lg modal-custom-radius">
             
-            <div class="modal-header bg-light border-bottom-0 pd-y-20 pd-x-25" style="border-radius: 16px 16px 0 0;">
+            <div class="modal-header bg-white border-bottom-0">
                 <h5 id="lbltitulo" class="modal-title tx-uppercase tx-bold text-primary mb-0"><i class="fa fa-edit mr-2"></i> Completar Formatos de Capacitación</h5>
                 <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
@@ -88,7 +58,7 @@
             </div>
 
             <form method="post" id="tema_form">
-                <div class="modal-body pd-x-30 pd-y-20 bg-white">
+                <div class="modal-body bg-white">
                     <input type="hidden" name="tem_id" id="tem_id">
                     
                     <!-- NAVEGACIÓN DE PESTAÑAS -->
@@ -331,11 +301,11 @@
 
                 </div>
 
-                <div class="modal-footer bg-light border-top-0 pd-20" style="border-radius: 0 0 16px 16px;">
-                    <button type="reset" class="btn btn-outline-danger font-weight-bold px-4 rounded-pill" data-dismiss="modal">
+                <div class="modal-footer bg-light border-top-0">
+                    <button type="reset" class="btn btn-outline-danger font-weight-bold shadow-sm" data-dismiss="modal">
                         <i class="fa fa-times mr-2"></i> Cancelar
                     </button>
-                    <button type="submit" class="btn btn-primary font-weight-bold px-5 rounded-pill shadow-sm">
+                    <button type="submit" class="btn btn-primary font-weight-bold shadow-sm">
                         <i class="fa fa-save mr-2"></i> Guardar Cambios
                     </button>
                 </div>
