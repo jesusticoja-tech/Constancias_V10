@@ -77,7 +77,7 @@
                             <i class="fa fa-cloud-upload drop-icon" id="dropIcon"></i>
                             <h5 class="font-weight-bold text-dark mb-1" id="dropTitle">Arrastra tu matriz Excel aquí</h5>
                             <p class="text-muted small mb-3" id="dropSubtitle">o haz clic para explorar tus archivos locales (.xls, .xlsx)</p>
-                            <span class="btn btn-sm btn-success font-weight-bold rounded-pill px-4 shadow-sm" id="btnSelectFile">
+                            <span class="btn btn-sm btn-primary font-weight-bold rounded-pill px-4 shadow-sm" id="btnSelectFile">
                                 <i class="fa fa-search mr-2"></i> Seleccionar Archivo
                             </span>
                             

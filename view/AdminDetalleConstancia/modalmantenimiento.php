@@ -171,7 +171,7 @@
                                 <span class="small text-muted" id="lbl_bulk_count">0 registros detectados</span>
                                 <div>
                                     <button type="button" class="btn btn-sm btn-light border font-weight-bold mr-1" id="btnCancelBulk">Cancelar</button>
-                                    <button type="button" class="btn btn-sm btn-success font-weight-bold shadow-sm" id="btnProcessBulk">
+                                    <button type="button" class="btn btn-sm btn-primary font-weight-bold shadow-sm" id="btnProcessBulk">
                                         Buscar y Marcar <i class="fa fa-check ml-1"></i>
                                     </button>
                                 </div>

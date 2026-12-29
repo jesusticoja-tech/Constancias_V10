@@ -123,6 +123,7 @@ class Plantilla extends Conectar {
         // CORRECCIÓN: Se cambió t.tem_hrs por t.duracion_horas según la estructura de BD.
         $sql = "SELECT 
                     tp.temd_id,
+                    tp.tem_id,
                     IFNULL(t.tem_year, YEAR(t.fech_crea)) AS tem_year,
                     p.pers_nom AS participante,
                     p.pers_dni,
@@ -133,6 +134,9 @@ class Plantilla extends Conectar {
                     IFNULL(pdp.modalidad, IFNULL(t.modalidad, 'Presencial')) AS modalidad,
                     IFNULL(t.ente_ejecutor, 'Hospital San Juan de Lurigancho') AS auspicio,
                     tp.pon_ds AS fechas_brutas,
+                    t.tem_ds AS fechas_curso,
+                    t.fecha_inicio,
+                    t.fecha_fin,
                     IF(tp.pon_hrs = 'No definido' OR tp.pon_hrs IS NULL OR tp.pon_hrs = '', t.duracion_horas, tp.pon_hrs) AS duracion
                 FROM td_tema_personal tp
                 INNER JOIN tm_personal p ON tp.pers_id = p.pers_id

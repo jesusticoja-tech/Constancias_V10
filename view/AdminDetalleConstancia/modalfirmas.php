@@ -79,8 +79,18 @@
 
                     <!-- TAB 1: SOLICITAR FIRMAS -->
                     <div class="tab-pane fade show active" id="panel-nueva-firma" role="tabpanel">
+                        <div id="banner_lote_firma_admin" class="p-3 rounded mb-3 d-flex flex-wrap justify-content-between align-items-center" style="background:#f8fafc; border:1px solid #cbd5e1; border-left: 4px solid #005c97; gap:10px;">
+                            <div>
+                                <div class="font-weight-bold text-dark small text-uppercase">
+                                    <i class="fa fa-users text-primary mr-1"></i> Envío en Lote (Todos los Participantes del Programa)
+                                </div>
+                                <small class="text-muted" id="lbl_detalle_lote_firma">El Jefe recibirá la lista completa de asistentes y firmará una sola vez para todos.</small>
+                            </div>
+                            <span id="badge_total_lote_admin" class="badge badge-primary px-3 py-2">0 participantes</span>
+                        </div>
+
                         <div class="form-section-title">
-                            <i class="fa fa-file-text-o mr-2"></i> 1. Configuración de la Solicitud
+                            <i class="fa fa-file-text-o mr-2"></i> 1. Configuración de la Solicitud en Lote
                         </div>
                         <div class="row row-sm">
                             <div class="col-12 col-md-4 mb-2 mb-md-0">

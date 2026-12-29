@@ -314,125 +314,59 @@
                 <!-- TABS 2: DASHBOARD CON GRÁFICOS (RESUMEN) -->
                 <div class="tab-pane fade" id="resumen" role="tabpanel" aria-labelledby="resumen-tab">
                     
-                    <!-- 1. FILA DE KPIs PRINCIPALES -->
-                    <section class="row mb-3">
-                        <div class="col-12 col-md-6 col-xl-3 mb-3">
-                            <div class="widget-card widget-primary h-100 shadow-sm" style="border-radius: 12px;">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="widget-title text-uppercase small font-weight-bold text-muted">Total de Trabajadores</div>
-                                        <div class="widget-value text-primary font-weight-bold my-1" id="kpi_total_personal">0</div>
-                                        <small class="text-muted">Padrón según filtros</small>
-                                    </div>
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:44px;height:44px;background:rgba(37,99,235,0.12);color:#2563eb;">
-                                        <i class="fa fa-users fa-lg"></i>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-12 col-md-6 col-xl-3 mb-3">
-                            <div class="widget-card widget-success h-100 shadow-sm" style="border-radius: 12px;">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="widget-title text-uppercase small font-weight-bold text-muted">Profesionales de Salud</div>
-                                        <div class="widget-value text-success font-weight-bold my-1" id="kpi_prof_salud">0</div>
-                                        <small class="text-success font-weight-bold" id="kpi_prof_salud_pct">0% del total</small>
-                                    </div>
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:44px;height:44px;background:rgba(16,185,129,0.12);color:#10b981;">
-                                        <i class="fa fa-user-md fa-lg"></i>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-12 col-md-6 col-xl-3 mb-3">
-                            <div class="widget-card widget-warning h-100 shadow-sm" style="border-radius: 12px;">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="widget-title text-uppercase small font-weight-bold text-muted">Personal CAS (1057)</div>
-                                        <div class="widget-value text-warning font-weight-bold my-1" id="kpi_personal_cas">0</div>
-                                        <small class="text-warning font-weight-bold" id="kpi_personal_cas_pct">0% del total</small>
-                                    </div>
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:44px;height:44px;background:rgba(245,158,11,0.14);color:#d97706;">
-                                        <i class="fa fa-file-text-o fa-lg"></i>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-12 col-md-6 col-xl-3 mb-3">
-                            <div class="widget-card h-100 shadow-sm" style="border-left: 4px solid #8b5cf6; border-radius: 12px;">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <div class="widget-title text-uppercase small font-weight-bold text-muted mb-0">Paridad de Género</div>
-                                    <i class="fa fa-venus-mars" style="color:#8b5cf6;"></i>
-                                </div>
-                                <div class="mt-2 pt-1">
-                                    <div class="d-flex justify-content-between mb-1">
-                                        <span class="small font-weight-bold text-dark"><i class="fa fa-female text-danger"></i> <span id="kpi_cnt_mujeres">0</span></span>
-                                        <span class="small font-weight-bold text-dark"><i class="fa fa-male text-info"></i> <span id="kpi_cnt_hombres">0</span></span>
-                                    </div>
-                                    <div class="progress" style="height: 12px; border-radius: 6px;">
-                                        <div id="kpi_barra_mujeres" class="progress-bar bg-danger" role="progressbar" style="width: 0%;">0%</div>
-                                        <div id="kpi_barra_hombres" class="progress-bar bg-info" role="progressbar" style="width: 0%;">0%</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    <!-- 1B. SEGUNDA FILA DE KPIs DETALLADOS -->
+                    <!-- 1. FILA ÚNICA DE KPIs RESUMIDOS (4 TARJETAS CLAVE) -->
                     <section class="row mb-4">
                         <div class="col-12 col-md-6 col-xl-3 mb-3 mb-xl-0">
-                            <div class="widget-card h-100 shadow-sm" style="border-left: 4px solid #0d9488; border-radius: 12px;">
+                            <div class="widget-card h-100">
                                 <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="widget-title text-uppercase small font-weight-bold text-muted">Personal Nombrado</div>
-                                        <div class="widget-value font-weight-bold my-1" style="color:#0d9488;" id="kpi_personal_nombrado">0</div>
-                                        <small class="text-muted">Condición estable</small>
+                                    <div style="min-width:0;">
+                                        <div class="widget-title">Total de Trabajadores</div>
+                                        <div class="widget-value my-1" id="kpi_total_personal">0</div>
+                                        <small class="text-muted"><strong class="text-dark" id="kpi_unidades_activas">0</strong> unidades &middot; <strong class="text-dark" id="kpi_cargos_unicos">0</strong> cargos</small>
                                     </div>
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:44px;height:44px;background:rgba(13,148,136,0.12);color:#0d9488;">
-                                        <i class="fa fa-shield fa-lg"></i>
-                                    </span>
+                                    <span class="hsjl-icon-badge"><i class="fa fa-users"></i></span>
                                 </div>
                             </div>
                         </div>
                         <div class="col-12 col-md-6 col-xl-3 mb-3 mb-xl-0">
-                            <div class="widget-card h-100 shadow-sm" style="border-left: 4px solid #0284c7; border-radius: 12px;">
+                            <div class="widget-card h-100">
                                 <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="widget-title text-uppercase small font-weight-bold text-muted">Indeterminados / Fijos</div>
-                                        <div class="widget-value font-weight-bold my-1" style="color:#0284c7;" id="kpi_personal_indet_fijo">0</div>
-                                        <small class="text-muted">Plazo indet. y fijo</small>
+                                    <div style="min-width:0;">
+                                        <div class="widget-title">Profesionales de Salud</div>
+                                        <div class="widget-value my-1" id="kpi_prof_salud">0</div>
+                                        <small class="font-weight-bold text-primary" id="kpi_prof_salud_pct">0% del total</small>
                                     </div>
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:44px;height:44px;background:rgba(2,132,199,0.12);color:#0284c7;">
-                                        <i class="fa fa-id-card-o fa-lg"></i>
-                                    </span>
+                                    <span class="hsjl-icon-badge"><i class="fa fa-user-md"></i></span>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-12 col-md-6 col-xl-3 mb-3 mb-xl-0">
-                            <div class="widget-card h-100 shadow-sm" style="border-left: 4px solid #db2777; border-radius: 12px;">
+                        <div class="col-12 col-md-6 col-xl-3 mb-3 mb-md-0">
+                            <div class="widget-card h-100">
                                 <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="widget-title text-uppercase small font-weight-bold text-muted">Unidades Orgánicas</div>
-                                        <div class="widget-value font-weight-bold my-1" style="color:#db2777;" id="kpi_unidades_activas">0</div>
-                                        <small class="text-muted">Áreas con personal activo</small>
+                                    <div style="min-width:0;">
+                                        <div class="widget-title">Nombrados / Régimen</div>
+                                        <div class="widget-value my-1"><span id="kpi_personal_nombrado">0</span> <small class="text-muted font-weight-normal" style="font-size:0.75rem;">Nombrados</small></div>
+                                        <small class="text-muted d-block">CAS: <strong class="text-dark" id="kpi_personal_cas">0</strong> (<span id="kpi_personal_cas_pct">0%</span>) &middot; Indet./Fijo: <strong class="text-dark" id="kpi_personal_indet_fijo">0</strong></small>
                                     </div>
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:44px;height:44px;background:rgba(219,39,119,0.12);color:#db2777;">
-                                        <i class="fa fa-sitemap fa-lg"></i>
-                                    </span>
+                                    <span class="hsjl-icon-badge"><i class="fa fa-id-card-o"></i></span>
                                 </div>
                             </div>
                         </div>
                         <div class="col-12 col-md-6 col-xl-3">
-                            <div class="widget-card h-100 shadow-sm" style="border-left: 4px solid #475569; border-radius: 12px;">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="widget-title text-uppercase small font-weight-bold text-muted">Cargos Registrados</div>
-                                        <div class="widget-value font-weight-bold my-1" style="color:#334155;" id="kpi_cargos_unicos">0</div>
-                                        <small class="text-muted">Especialidades / puestos</small>
+                            <div class="widget-card h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <div class="widget-title mb-0">Paridad de Género</div>
+                                    <span class="hsjl-icon-badge" style="width:32px;height:32px;font-size:0.9rem;"><i class="fa fa-venus-mars"></i></span>
+                                </div>
+                                <div class="mt-2 pt-1">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="small font-weight-bold text-dark"><i class="fa fa-female text-primary mr-1"></i><span id="kpi_cnt_mujeres">0</span></span>
+                                        <span class="small font-weight-bold text-muted"><i class="fa fa-male mr-1"></i><span id="kpi_cnt_hombres">0</span></span>
                                     </div>
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:44px;height:44px;background:rgba(71,85,105,0.12);color:#475569;">
-                                        <i class="fa fa-briefcase fa-lg"></i>
-                                    </span>
+                                    <div class="progress" style="height: 10px; border-radius: 6px; background-color: #f1f5f9;">
+                                        <div id="kpi_barra_mujeres" class="progress-bar" role="progressbar" style="width: 0%; background-color: #005c97; font-size: 0.65rem;">0%</div>
+                                        <div id="kpi_barra_hombres" class="progress-bar" role="progressbar" style="width: 0%; background-color: #94a3b8; font-size: 0.65rem;">0%</div>
+                                    </div>
                                 </div>
                             </div>
                         </div>

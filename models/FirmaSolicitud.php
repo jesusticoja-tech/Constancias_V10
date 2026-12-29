@@ -40,6 +40,25 @@ class FirmaSolicitud extends Conectar {
             INDEX idx_tl_sol (sol_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
+        // Asegurar columnas Firma Perú (PAdES / DNIe)
+        $colsExist = [];
+        try {
+            $stmtC = $con->query("SHOW COLUMNS FROM tm_solicitud_firma");
+            foreach ($stmtC->fetchAll(PDO::FETCH_ASSOC) as $c) {
+                $colsExist[strtolower($c['Field'])] = true;
+            }
+        } catch (Throwable $e) {}
+        foreach ([
+            'pdf_origen_path'  => "ALTER TABLE tm_solicitud_firma ADD COLUMN pdf_origen_path VARCHAR(255) NULL AFTER firma_hash",
+            'pdf_firmado_path' => "ALTER TABLE tm_solicitud_firma ADD COLUMN pdf_firmado_path VARCHAR(255) NULL AFTER pdf_origen_path",
+            'firma_metodo'     => "ALTER TABLE tm_solicitud_firma ADD COLUMN firma_metodo VARCHAR(30) NOT NULL DEFAULT 'PENDIENTE' AFTER pdf_firmado_path",
+            'firmante_cargo'   => "ALTER TABLE tm_solicitud_firma ADD COLUMN firmante_cargo VARCHAR(120) NULL AFTER firma_metodo"
+        ] as $col => $ddl) {
+            if (!isset($colsExist[$col])) {
+                try { $con->exec($ddl); } catch (Throwable $e) {}
+            }
+        }
+
         self::$tablesReady = true;
     }
 
@@ -73,6 +92,15 @@ class FirmaSolicitud extends Conectar {
             $con->query("SET NAMES 'utf8mb4'");
             $this->ensureTables($con);
 
+            // Verificar que el curso tenga participantes registrados para el envío en lote
+            $stmtCnt = $con->prepare("SELECT COUNT(*) FROM td_tema_personal WHERE tem_id = ? AND est = 1");
+            $stmtCnt->bindValue(1, (int)$tem_id, PDO::PARAM_INT);
+            $stmtCnt->execute();
+            $totalPart = (int)$stmtCnt->fetchColumn();
+            if ($totalPart <= 0) {
+                return ["error" => "Esta capacitación aún no cuenta con participantes registrados para solicitar firma en lote."];
+            }
+
             $sqlIns = "INSERT INTO tm_solicitud_firma
                         (tem_id, tipo_doc, org_id, departamento_nom, jefe_usu_id, jefe_nombre, solicitado_por_id, solicitado_por_nom, estado, observacion, fech_solicitud)
                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDIENTE', ?, NOW())";
@@ -102,7 +130,7 @@ class FirmaSolicitud extends Conectar {
                 $stmtIns->execute();
 
                 $solId = (int)$con->lastInsertId();
-                $detalle = "Solicitud de firma digital ($tipo_doc) enviada a $jefeNom ($depNom)." . (!empty($observacion) ? " Nota: $observacion" : "");
+                $detalle = "Solicitud de firma digital en lote ($tipo_doc — {$totalPart} participantes) enviada a $jefeNom ($depNom)." . (!empty($observacion) ? " Nota: $observacion" : "");
 
                 $stmtTl->bindValue(1, $solId, PDO::PARAM_INT);
                 $stmtTl->bindValue(2, (int)$tem_id, PDO::PARAM_INT);
@@ -114,7 +142,7 @@ class FirmaSolicitud extends Conectar {
                 $creadas++;
             }
 
-            return ["status" => "ok", "creadas" => $creadas];
+            return ["status" => "ok", "creadas" => $creadas, "total_participantes" => $totalPart];
         } catch (Exception $e) {
             return ["error" => $e->getMessage()];
         }
@@ -127,7 +155,8 @@ class FirmaSolicitud extends Conectar {
             $this->ensureTables($con);
 
             $sqlSol = "SELECT sol_id, tem_id, tipo_doc, org_id, departamento_nom, jefe_usu_id, jefe_nombre,
-                              solicitado_por_nom, estado, firma_imagen, firma_hash, observacion, fech_solicitud, fech_respuesta
+                              solicitado_por_nom, estado, firma_imagen, firma_hash, pdf_firmado_path, firma_metodo,
+                              firmante_cargo, observacion, fech_solicitud, fech_respuesta
                        FROM tm_solicitud_firma
                        WHERE tem_id = ?
                        ORDER BY sol_id DESC";
@@ -172,6 +201,9 @@ class FirmaSolicitud extends Conectar {
                         s.estado,
                         s.firma_imagen,
                         s.firma_hash,
+                        s.pdf_firmado_path,
+                        s.firma_metodo,
+                        s.firmante_cargo,
                         s.observacion,
                         s.fech_solicitud,
                         s.fech_respuesta,

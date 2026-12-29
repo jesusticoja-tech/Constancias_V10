@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 config/mail_config.json
+config/fwAuthorization.json
+config/firmaperu_config.json
+storage/firmas_pdf/*
+!storage/firmas_pdf/.htaccess
 
 # Dependencias externas (si se instalaran)
 vendor/

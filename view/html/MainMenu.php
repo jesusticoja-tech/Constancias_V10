@@ -294,7 +294,7 @@
                 </div>
             </a>
 
-            <a href="../UsuPortal/#seccion-calendario" class="br-menu-link">
+            <a href="../AdminCalendario/" class="br-menu-link">
                 <div class="br-menu-item">
                     <i class="menu-item-icon fa fa-calendar tx-20"></i>
                     <span class="menu-item-label">Calendario Académico</span>

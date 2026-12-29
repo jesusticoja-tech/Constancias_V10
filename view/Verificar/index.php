@@ -109,6 +109,7 @@ if (($temd_id > 0 && $hash !== "") || $codigoParam !== "") {
     <link href="../../public/lib/font-awesome/css/font-awesome.css" rel="stylesheet">
     <link rel="stylesheet" href="../../public/css/bracket.css">
     <link rel="stylesheet" href="../../public/css/responsive-global.css?v=<?php echo filemtime(__DIR__ . '/../../public/css/responsive-global.css'); ?>">
+    <link rel="stylesheet" href="../../public/css/hsjl-ui.css?v=<?php echo filemtime(__DIR__ . '/../../public/css/hsjl-ui.css'); ?>">
     <style>
         body { background: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
         .verif-hero { background: linear-gradient(135deg, #005c97 0%, #363795 100%); color: #fff; padding: calc(1.75rem + env(safe-area-inset-top, 0px)) 1rem 3.5rem; }
@@ -122,7 +123,7 @@ if (($temd_id > 0 && $hash !== "") || $codigoParam !== "") {
         }
     </style>
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100 hsjl-public">
 
     <section class="verif-hero text-center">
         <div class="container">

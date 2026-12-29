@@ -47,7 +47,10 @@ function cargarTrazabilidad() {
     }, function(res) {
         try {
             let r = typeof res === 'string' ? JSON.parse(res) : res;
-            if (!r.ok) return;
+            if (!r.ok) {
+                $('#tbody_trazabilidad').html(`<tr><td colspan="10" class="text-center text-danger py-4">${r.error || 'Error al cargar la trazabilidad.'}</td></tr>`);
+                return;
+            }
             let k = r.kpis || {};
             $('#traza_kpi_emitidos').text((k.emitidos || 0).toLocaleString('en-US'));
             $('#traza_kpi_descargados').text((k.descargados || 0).toLocaleString('en-US'));
@@ -60,6 +63,8 @@ function cargarTrazabilidad() {
         } catch (e) {
             $('#tbody_trazabilidad').html('<tr><td colspan="10" class="text-center text-danger py-4">Error al cargar la trazabilidad.</td></tr>');
         }
+    }).fail(function() {
+        $('#tbody_trazabilidad').html('<tr><td colspan="10" class="text-center text-danger py-4">Error de comunicación con el servidor al cargar la trazabilidad.</td></tr>');
     });
 }
 

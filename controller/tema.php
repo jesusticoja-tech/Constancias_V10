@@ -519,5 +519,143 @@
                 "temas" => $htmlTemas
             ]);
             break;
+
+        case "listar_cursos_jefe":
+            header('Content-Type: application/json; charset=utf-8');
+            $usuId = (int)($_SESSION["usu_id"] ?? 0);
+            $orgId = isset($_SESSION["org_id"]) && $_SESSION["org_id"] !== '' ? (int)$_SESSION["org_id"] : null;
+            $con = Conectar::getPdo();
+
+            $unidadNom = '';
+            if ($orgId !== null) {
+                try {
+                    $stOrg = $con->prepare("SELECT org_nom FROM tm_organigrama WHERE org_id = ? LIMIT 1");
+                    $stOrg->bindValue(1, $orgId, PDO::PARAM_INT);
+                    $stOrg->execute();
+                    $unidadNom = trim((string)$stOrg->fetchColumn());
+                } catch (Throwable $e) {}
+            }
+
+            // Cursos del departamento del jefe o con solicitudes de firma asignadas a este jefe
+            $sqlJ = "SELECT DISTINCT
+                        t.tem_id,
+                        t.tem_nom,
+                        t.unidad_organica,
+                        t.modalidad,
+                        t.tem_ds,
+                        t.fecha_inicio,
+                        t.fecha_fin,
+                        t.fase_estado,
+                        (SELECT s.sol_id FROM tm_solicitud_firma s
+                         WHERE s.tem_id = t.tem_id AND (s.jefe_usu_id = :uid " . ($orgId ? "OR s.org_id = :oid" : "") . ")
+                         ORDER BY s.sol_id DESC LIMIT 1) AS sol_id,
+                        (SELECT s.estado FROM tm_solicitud_firma s
+                         WHERE s.tem_id = t.tem_id AND (s.jefe_usu_id = :uid2 " . ($orgId ? "OR s.org_id = :oid2" : "") . ")
+                         ORDER BY s.sol_id DESC LIMIT 1) AS firma_estado,
+                        (SELECT s.tipo_doc FROM tm_solicitud_firma s
+                         WHERE s.tem_id = t.tem_id AND (s.jefe_usu_id = :uid3 " . ($orgId ? "OR s.org_id = :oid3" : "") . ")
+                         ORDER BY s.sol_id DESC LIMIT 1) AS sol_tipo_doc,
+                        (SELECT s.departamento_nom FROM tm_solicitud_firma s
+                         WHERE s.tem_id = t.tem_id AND (s.jefe_usu_id = :uid4 " . ($orgId ? "OR s.org_id = :oid4" : "") . ")
+                         ORDER BY s.sol_id DESC LIMIT 1) AS sol_dep_nom,
+                        (SELECT s.pdf_firmado_path FROM tm_solicitud_firma s
+                         WHERE s.tem_id = t.tem_id AND (s.jefe_usu_id = :uid6 " . ($orgId ? "OR s.org_id = :oid6" : "") . ")
+                         ORDER BY s.sol_id DESC LIMIT 1) AS sol_pdf_firmado,
+                        (SELECT COUNT(*) FROM td_tema_personal tp WHERE tp.tem_id = t.tem_id AND tp.est = 1) AS total_part,
+                        (SELECT tp2.temd_id FROM td_tema_personal tp2 WHERE tp2.tem_id = t.tem_id AND tp2.est = 1 LIMIT 1) AS sample_temd_id
+                     FROM tm_tema t
+                     WHERE t.est = 1
+                       AND (
+                           EXISTS (
+                               SELECT 1 FROM tm_solicitud_firma sx
+                               WHERE sx.tem_id = t.tem_id
+                                 AND (sx.jefe_usu_id = :uid5 " . ($orgId ? "OR sx.org_id = :oid5" : "") . ")
+                           )
+                           " . ($unidadNom !== '' ? "OR UPPER(TRIM(COALESCE(t.unidad_organica, ''))) = UPPER(:unom)" : "") . "
+                       )
+                     ORDER BY t.tem_id DESC";
+
+            $rowsJ = [];
+            try {
+                $stmtJ = $con->prepare($sqlJ);
+                $stmtJ->bindValue(':uid', $usuId, PDO::PARAM_INT);
+                $stmtJ->bindValue(':uid2', $usuId, PDO::PARAM_INT);
+                $stmtJ->bindValue(':uid3', $usuId, PDO::PARAM_INT);
+                $stmtJ->bindValue(':uid4', $usuId, PDO::PARAM_INT);
+                $stmtJ->bindValue(':uid5', $usuId, PDO::PARAM_INT);
+                $stmtJ->bindValue(':uid6', $usuId, PDO::PARAM_INT);
+                if ($orgId) {
+                    $stmtJ->bindValue(':oid', $orgId, PDO::PARAM_INT);
+                    $stmtJ->bindValue(':oid2', $orgId, PDO::PARAM_INT);
+                    $stmtJ->bindValue(':oid3', $orgId, PDO::PARAM_INT);
+                    $stmtJ->bindValue(':oid4', $orgId, PDO::PARAM_INT);
+                    $stmtJ->bindValue(':oid5', $orgId, PDO::PARAM_INT);
+                    $stmtJ->bindValue(':oid6', $orgId, PDO::PARAM_INT);
+                }
+                if ($unidadNom !== '') {
+                    $stmtJ->bindValue(':unom', $unidadNom, PDO::PARAM_STR);
+                }
+                $stmtJ->execute();
+                $rowsJ = $stmtJ->fetchAll(PDO::FETCH_ASSOC);
+            } catch (Throwable $e) {
+                $rowsJ = [];
+            }
+
+            $aaData = [];
+            foreach ($rowsJ as $r) {
+                $fechaTxt = !empty($r['tem_ds']) ? $r['tem_ds'] : (!empty($r['fecha_inicio']) && $r['fecha_inicio'] !== '0000-00-00' ? $r['fecha_inicio'] : 'Por definir');
+                $estadoFirma = strtoupper((string)($r['firma_estado'] ?? 'PENDIENTE'));
+                $esFirmado = ($estadoFirma === 'FIRMADO');
+                $solId = (int)($r['sol_id'] ?? 0);
+                $sampleId = (int)($r['sample_temd_id'] ?? 0);
+                $tipoDoc = !empty($r['sol_tipo_doc']) ? $r['sol_tipo_doc'] : 'CONSTANCIA';
+                $depNom = !empty($r['sol_dep_nom']) ? $r['sol_dep_nom'] : ($r['unidad_organica'] ?? '');
+                $nomJs = htmlspecialchars(str_replace(["'", '"'], ["\\'", '&quot;'], (string)$r['tem_nom']), ENT_QUOTES, 'UTF-8');
+                $depJs = htmlspecialchars(str_replace(["'", '"'], ["\\'", '&quot;'], (string)$depNom), ENT_QUOTES, 'UTF-8');
+
+                if ($solId > 0 && !$esFirmado) {
+                    $btnAccion = '<button type="button" class="btn btn-primary btn-sm font-weight-bold" onclick="abrirModalFirmarJefe(' . $solId . ', \'' . $nomJs . '\', ' . $sampleId . ', \'' . htmlspecialchars($tipoDoc, ENT_QUOTES, 'UTF-8') . '\', \'' . $depJs . '\')"><i class="fa fa-id-card mr-1"></i> Firmar Lote</button>';
+                } elseif ($solId > 0 && $esFirmado && !empty($r['sol_pdf_firmado'])) {
+                    $btnAccion = '<a href="../../controller/firmaperu.php?op=descargar_firmado&sol_id=' . $solId . '" target="_blank" class="btn btn-outline-primary btn-sm"><i class="fa fa-file-pdf-o mr-1"></i> Ver PDF</a>';
+                } elseif ($sampleId > 0) {
+                    $btnAccion = '<button type="button" class="btn btn-outline-primary btn-sm" onclick="previsualizarDocJefe(' . $sampleId . ', \'' . htmlspecialchars($tipoDoc, ENT_QUOTES, 'UTF-8') . '\')"><i class="fa fa-eye mr-1"></i> Ver PDF</button>';
+                } else {
+                    $btnAccion = '<span class="text-muted small">Sin participantes</span>';
+                }
+
+                $aaData[] = [
+                    (int)$r['tem_id'],
+                    '<span class="font-weight-bold text-dark">' . htmlspecialchars(strtoupper((string)$r['tem_nom']), ENT_QUOTES, 'UTF-8') . '</span> <small class="text-muted d-block">' . (int)$r['total_part'] . ' participante(s)</small>',
+                    htmlspecialchars($fechaTxt, ENT_QUOTES, 'UTF-8'),
+                    '<span class="badge badge-light border">' . htmlspecialchars((string)($r['modalidad'] ?: 'Por definir'), ENT_QUOTES, 'UTF-8') . '</span>',
+                    $esFirmado ? '1' : '0',
+                    $btnAccion
+                ];
+            }
+
+            echo json_encode([
+                "sEcho" => 1,
+                "iTotalRecords" => count($aaData),
+                "iTotalDisplayRecords" => count($aaData),
+                "aaData" => $aaData
+            ]);
+            break;
+
+        case "cambiar_publicacion_consulta":
+            Conectar::requerirSesion([2], true);
+            header('Content-Type: application/json; charset=utf-8');
+            $temIdPub = (int)($_POST["tem_id"] ?? 0);
+            $pubVal = (int)($_POST["publicado"] ?? 0);
+            if ($temIdPub <= 0) {
+                echo json_encode(["ok" => false, "mensaje" => "Seleccione una capacitación válida."]);
+                exit();
+            }
+            $resPub = $tema->cambiar_publicacion_consulta($temIdPub, $pubVal);
+            if (!empty($resPub['ok'])) {
+                $accionTxt = ($pubVal === 1) ? 'Publicó en Consulta Externa' : 'Ocultó de Consulta Externa';
+                Reporte::log('ESTADO', 'Consulta Externa', "{$accionTxt} la capacitación #{$temIdPub}", $temIdPub, ['publicado_consulta' => $pubVal], $pubVal === 1 ? 'success' : 'warning');
+            }
+            echo json_encode($resPub);
+            break;
     }
 ?>

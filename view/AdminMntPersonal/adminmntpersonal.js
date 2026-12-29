@@ -400,7 +400,7 @@ function renderizarDashboard() {
     $('#kpi_prof_salud').text(totalProfSalud.toLocaleString('en-US'));
     $('#kpi_prof_salud_pct').text(`${pctProf}% del total`);
     $('#kpi_personal_cas').text(totalCas.toLocaleString('en-US'));
-    $('#kpi_personal_cas_pct').text(`${pctCas}% del total`);
+    $('#kpi_personal_cas_pct').text(`${pctCas}%`);
     $('#kpi_personal_nombrado').text(totalNombrados.toLocaleString('en-US'));
     $('#kpi_personal_indet_fijo').text(totalIndetFijo.toLocaleString('en-US'));
     $('#kpi_unidades_activas').text(Object.keys(resumenUnidades).length.toLocaleString('en-US'));

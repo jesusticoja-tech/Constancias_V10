@@ -113,10 +113,59 @@
         // ==========================================
         // 4. OBTENER DETALLE COMPLETO DE CAPACITACIÓN (FICHA TÉCNICA)
         // ==========================================
+        public function ensurePublicacionSchema($con = null) {
+            static $checked = false;
+            if ($checked) return;
+            $con = $con ?: parent::conexion();
+            try {
+                $cols = [];
+                foreach ($con->query("SHOW COLUMNS FROM tm_tema")->fetchAll(PDO::FETCH_ASSOC) as $c) {
+                    $cols[strtolower($c['Field'])] = true;
+                }
+                if (!isset($cols['publicado_consulta'])) {
+                    $con->exec("ALTER TABLE tm_tema ADD COLUMN publicado_consulta TINYINT(1) NOT NULL DEFAULT 0");
+                }
+                if (!isset($cols['fech_publicacion'])) {
+                    $con->exec("ALTER TABLE tm_tema ADD COLUMN fech_publicacion DATETIME NULL");
+                }
+            } catch (Throwable $e) {}
+            $checked = true;
+        }
+
+        public function cambiar_publicacion_consulta($tem_id, $publicado) {
+            $con = parent::conexion();
+            parent::set_names();
+            $this->ensurePublicacionSchema($con);
+
+            $pub = ((int)$publicado === 1) ? 1 : 0;
+            if ($pub === 1) {
+                $stmtCnt = $con->prepare("SELECT COUNT(*) FROM td_tema_personal WHERE tem_id = ? AND est = 1");
+                $stmtCnt->bindValue(1, (int)$tem_id, PDO::PARAM_INT);
+                $stmtCnt->execute();
+                if ((int)$stmtCnt->fetchColumn() <= 0) {
+                    return ["ok" => false, "mensaje" => "No puede publicar esta capacitación porque aún no tiene participantes registrados."];
+                }
+            }
+
+            $sql = $pub === 1
+                ? "UPDATE tm_tema SET publicado_consulta = 1, fech_publicacion = NOW() WHERE tem_id = ?"
+                : "UPDATE tm_tema SET publicado_consulta = 0, fech_publicacion = NULL WHERE tem_id = ?";
+            $stmt = $con->prepare($sql);
+            $stmt->bindValue(1, (int)$tem_id, PDO::PARAM_INT);
+            $stmt->execute();
+
+            return [
+                "ok" => true,
+                "publicado_consulta" => $pub,
+                "fech_publicacion" => $pub === 1 ? date('d/m/Y H:i') : null
+            ];
+        }
+
         public function get_detalle_capacitacion($tem_id) {
             try {
                 $conectar = parent::conexion();
                 parent::set_names();
+                $this->ensurePublicacionSchema($conectar);
                 $sql = "SELECT 
                             t.tem_id, t.tem_nom,
                             IFNULL(t.tipo_capacitacion, 'Certificado') AS tip_doc,
@@ -127,6 +176,8 @@
                             t.unidad_organica AS uni_id,
                             IFNULL(t.tem_year, YEAR(t.fech_crea)) AS tem_year,
                             t.fecha_inicio, t.fecha_fin,
+                            IFNULL(t.publicado_consulta, 0) AS publicado_consulta,
+                            IF(t.fech_publicacion IS NOT NULL, DATE_FORMAT(t.fech_publicacion, '%d/%m/%Y %H:%i'), '') AS fech_publicacion,
                             CONCAT(
                                 DATE_FORMAT(t.fecha_inicio, '%d/%m/%Y'),
                                 IF(t.fecha_fin IS NOT NULL AND t.fecha_fin != t.fecha_inicio, CONCAT(' al ', DATE_FORMAT(t.fecha_fin, '%d/%m/%Y')), '')
@@ -138,7 +189,19 @@
                 $stmt = $conectar->prepare($sql);
                 $stmt->bindValue(1, $tem_id, PDO::PARAM_INT);
                 $stmt->execute();
-                return $stmt->fetch(PDO::FETCH_ASSOC);
+                $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                if ($row) {
+                    $firmasAprobadas = 0;
+                    try {
+                        $stF = $conectar->prepare("SELECT COUNT(*) FROM tm_solicitud_firma WHERE tem_id = ? AND estado = 'FIRMADO'");
+                        $stF->bindValue(1, (int)$tem_id, PDO::PARAM_INT);
+                        $stF->execute();
+                        $firmasAprobadas = (int)$stF->fetchColumn();
+                    } catch (Throwable $e) {}
+                    $row['firmas_aprobadas'] = $firmasAprobadas;
+                }
+                return $row;
             } catch (PDOException $e) {
                 return false;
             }

@@ -144,7 +144,7 @@
     </style>
 </head>
 
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100 hsjl-public">
 
     <section class="hero-section text-white text-center position-relative">
         <div class="container">

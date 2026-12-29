@@ -7,19 +7,20 @@ $tem_id = (int)($_GET["t"] ?? 0);
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#10b981">
+    <meta name="theme-color" content="#005c97">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <title>Encuesta de Satisfacción | Hospital SJL</title>
     <link href="../../public/lib/font-awesome/css/font-awesome.css" rel="stylesheet">
     <link href="../../public/css/bracket.css" rel="stylesheet">
     <link href="../../public/css/responsive-global.css?v=<?php echo filemtime(__DIR__ . '/../../public/css/responsive-global.css'); ?>" rel="stylesheet">
+    <link href="../../public/css/hsjl-ui.css?v=<?php echo filemtime(__DIR__ . '/../../public/css/hsjl-ui.css'); ?>" rel="stylesheet">
     <style>
-        body { background: #f1f5f9; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: calc(16px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); }
-        .enc-card { background: #fff; border-radius: 14px; max-width: 540px; width: 100%; padding: clamp(18px, 5vw, 28px); box-shadow: 0 10px 30px rgba(15,23,42,0.08); border-top: 4px solid #10b981; }
+        body { background: #f4f7f9; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: calc(16px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); }
+        .enc-card { background: #fff; border-radius: 12px; max-width: 540px; width: 100%; padding: clamp(18px, 5vw, 28px); box-shadow: 0 10px 30px rgba(15,23,42,0.08); border: 1px solid #e2e8f0; border-top: 3px solid #005c97; }
     </style>
 </head>
-<body>
+<body class="hsjl-public">
     <div class="enc-card">
         <div class="text-center mb-3">
             <img src="../../public/img/logo.png" alt="HSJL" style="max-height: 50px;" class="mb-2">
@@ -57,7 +58,7 @@ $tem_id = (int)($_GET["t"] ?? 0);
                 <label class="small font-weight-bold">Comentarios / Sugerencias</label>
                 <textarea id="enc_com" class="form-control" rows="3" placeholder="¿Qué mejorarías de esta capacitación?"></textarea>
             </div>
-            <button type="submit" class="btn btn-success btn-block font-weight-bold">Enviar Evaluación</button>
+            <button type="submit" class="btn btn-primary btn-block font-weight-bold">Enviar Evaluación</button>
         </form>
         <div id="enc_msg" class="mt-3" style="display:none;"></div>
     </div>

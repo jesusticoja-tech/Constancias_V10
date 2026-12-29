@@ -221,7 +221,7 @@
                     <button type="button" class="btn btn-outline-primary btn-sm font-weight-bold rounded-pill px-3" onclick="descargarQRPng()">
                         <i class="fa fa-download mr-1"></i> Descargar QR
                     </button>
-                    <button type="button" class="btn btn-danger btn-sm font-weight-bold rounded-pill px-3 shadow-sm" onclick="window.print()">
+                    <button type="button" class="btn btn-primary btn-sm font-weight-bold rounded-pill px-3 shadow-sm" onclick="window.print()">
                         <i class="fa fa-print mr-1"></i> Imprimir Afiche
                     </button>
                 </div>

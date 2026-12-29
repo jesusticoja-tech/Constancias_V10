@@ -9,6 +9,8 @@
     <?php require_once("../html/MainHead.php"); ?>
     <title>Panel de Jefatura | Hospital SJL</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Great+Vibes&family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,600;1,700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Roboto:ital,wght@0,400;0,700;1,400&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 
     <!-- Estilos UI/UX Personalizados Premium -->
     <style>
@@ -100,6 +102,73 @@
         .pagination-actions button:hover:not(:disabled) { background-color: #005c97; color: #ffffff; border-color: #005c97; }
         .pagination-actions button:disabled { color: #94a3b8; background-color: #f8fafc; cursor: not-allowed; border-color: #e2e8f0; }
         .page-number-display { display: inline-block; padding: 6px 12px; font-size: 0.85rem; font-weight: 700; color: #1e293b; }
+
+        /* Modal firma en lote + Spinner de carga */
+        .modal-xl-firma { max-width: 980px; }
+        .fp-spinner-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 1060;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(2px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .fp-spinner-overlay.active { display: flex; }
+        .fp-spinner-ring {
+            width: 56px;
+            height: 56px;
+            border: 4px solid #e2e8f0;
+            border-top-color: #005c97;
+            border-radius: 50%;
+            animation: fpSpin 0.85s linear infinite;
+            margin-bottom: 1rem;
+        }
+        @keyframes fpSpin { to { transform: rotate(360deg); } }
+        .fp-progress-wrap {
+            width: 100%;
+            max-width: 420px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            height: 10px;
+            overflow: hidden;
+            margin: 12px 0 8px 0;
+        }
+        .fp-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #005c97;
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+        .lote-participantes-box {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            max-height: 230px;
+            overflow-y: auto;
+            background: #ffffff;
+        }
+        .lote-participantes-box table th {
+            position: sticky;
+            top: 0;
+            background: #f8fafc;
+            z-index: 5;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            color: #475569;
+            padding: 8px 10px;
+            border-bottom: 1px solid #cbd5e1 !important;
+        }
+        .lote-participantes-box table td {
+            padding: 7px 10px;
+            font-size: 0.8rem;
+            vertical-align: middle;
+        }
 
         @media (max-width: 575.98px) {
             .dash-card-header { flex-direction: column; align-items: flex-start !important; }
@@ -249,50 +318,180 @@
       
     </div>
     
-    <!-- MODAL FIRMA DIGITAL DEL JEFE -->
+    <!-- MODAL FIRMA DIGITAL EN LOTE DEL JEFE (FIRMA PERÚ DNIe + LISTA COMPLETA DE PARTICIPANTES + SPINNER) -->
     <div id="modalFirmarJefe" class="modal fade" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content border-0 shadow-lg modal-custom-radius">
-                <div class="modal-header bg-white border-bottom-0">
-                    <h5 class="modal-title tx-uppercase tx-bold text-primary mb-0">
-                        <i class="fa fa-pencil mr-2"></i> Firmar Digitalmente
-                    </h5>
-                    <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+        <div class="modal-dialog modal-dialog-centered modal-xl modal-xl-firma" role="document">
+            <div class="modal-content border-0 shadow-lg modal-custom-radius position-relative">
+
+                <!-- OVERLAY SPINNER DE CARGA Y PROGRESO DE FIRMA -->
+                <div id="fp_spinner_overlay" class="fp-spinner-overlay" aria-live="polite">
+                    <div class="fp-spinner-ring"></div>
+                    <h5 id="fp_spinner_title" class="font-weight-bold text-dark mb-1">Preparando firma digital...</h5>
+                    <p id="fp_spinner_sub" class="text-muted small mb-0">Generando las constancias de todos los participantes del programa.</p>
+                    <div class="fp-progress-wrap">
+                        <div id="fp_progress_bar" class="fp-progress-bar"></div>
+                    </div>
+                    <small id="fp_spinner_pct" class="font-weight-bold text-primary">0%</small>
+                    <div id="fp_spinner_hint" class="mt-3 p-2 px-3 rounded small text-muted" style="display:none; background:#f8fafc; border:1px solid #e2e8f0; max-width:460px;">
+                        <i class="fa fa-id-card text-primary mr-1"></i>
+                        Seleccione su certificado del <strong>DNIe</strong> e ingrese su <strong>PIN</strong> en la ventana de <strong>Firma Perú</strong>. No cierre esta ventana hasta finalizar.
+                    </div>
+                </div>
+
+                <div class="modal-header bg-white border-bottom-0 pb-0 d-block">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <h5 class="modal-title tx-uppercase tx-bold text-primary mb-0">
+                                <i class="fa fa-shield mr-2"></i> Firmar Lote de Documentos Digitalmente
+                            </h5>
+                            <small class="text-muted">Revise la lista completa de participantes y firme <strong>una sola vez</strong> para autorizar a todos.</small>
+                        </div>
+                        <button type="button" id="btnCerrarModalFirmaX" class="close text-muted" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <ul class="nav nav-tabs custom-tabs-modal" id="jefeFirmaTabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" id="tab-dnie" data-toggle="tab" href="#pane-dnie" role="tab">
+                                <i class="fa fa-id-card mr-1"></i> Firma Perú (DNIe / Firma Única en Lote)
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="tab-manual" data-toggle="tab" href="#pane-manual" role="tab">
+                                <i class="fa fa-pencil mr-1"></i> Rúbrica Gráfica / Observar
+                            </a>
+                        </li>
+                    </ul>
                 </div>
                 <div class="modal-body">
                     <input type="hidden" id="firma_sol_id">
-                    <div class="form-section-title">
-                        <i class="fa fa-pencil-square-o mr-2"></i> 1. Registro de Firma Digital
+                    <input type="hidden" id="firma_sample_temd_id">
+                    <input type="hidden" id="firma_tipo_doc_sel">
+                    <input type="hidden" id="firma_usu_nom_actual" value="<?php echo htmlspecialchars($_SESSION['usu_nom'] ?? 'Jefatura HSJL', ENT_QUOTES, 'UTF-8'); ?>">
+
+                    <!-- RESUMEN DEL LOTE -->
+                    <div class="p-2 px-3 rounded mb-3 d-flex flex-wrap justify-content-between align-items-center" style="background:#f8fafc; border:1px solid #e2e8f0; gap:8px;">
+                        <div class="small text-muted">
+                            Capacitación: <strong id="firma_curso_nombre" class="text-dark">---</strong>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center" style="gap:6px;">
+                            <span id="badge_lote_count" class="badge badge-primary px-2 py-1"><i class="fa fa-users mr-1"></i> 0 participantes</span>
+                            <span id="badge_lote_modo" class="badge badge-light border text-dark px-2 py-1">Verificando modo...</span>
+                            <span id="badge_estado_firmaperu" class="badge badge-secondary px-2 py-1">Verificando Firma Perú...</span>
+                        </div>
                     </div>
-                    <p class="small text-muted mb-2">Curso: <strong id="firma_curso_nombre" class="text-dark"></strong></p>
-                    <label class="form-control-label form-label-modal">Dibuje su firma digital aquí: <span class="tx-danger">*</span></label>
-                    <div class="border rounded bg-white text-center p-1 mb-2" style="border: 2px dashed #cbd5e1 !important;">
-                        <canvas id="sigPadCanvas" width="440" height="170" style="touch-action: none; width: 100%; max-width: 440px; height: auto; display: block; margin: 0 auto; cursor: crosshair;"></canvas>
+
+                    <!-- LISTA COMPLETA DE ASISTENTES / PARTICIPANTES INCLUIDOS EN LA FIRMA -->
+                    <div class="mb-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2" style="gap:8px;">
+                            <span class="small font-weight-bold text-uppercase text-dark">
+                                <i class="fa fa-list-ul text-primary mr-1"></i> Lista de Participantes incluidos en esta firma única
+                            </span>
+                            <input type="text" id="buscar_part_lote" class="form-control form-control-sm" style="max-width: 240px;" placeholder="Filtrar por DNI o nombre...">
+                        </div>
+                        <div class="lote-participantes-box">
+                            <table class="table table-sm table-hover mb-0 w-100" id="tabla_participantes_lote">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center" style="width: 42px;">N°</th>
+                                        <th style="width: 95px;">DNI</th>
+                                        <th>Nombres y Apellidos</th>
+                                        <th>Unidad Orgánica</th>
+                                        <th class="text-center" style="width: 100px;">Rol</th>
+                                        <th class="text-center" style="width: 78px;">Vista</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody_participantes_lote">
+                                    <tr><td colspan="6" class="text-center text-muted py-3"><i class="fa fa-spinner fa-spin mr-1"></i> Cargando participantes...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <small class="text-muted">Use el mouse o el dedo en pantallas táctiles.</small>
-                        <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold" onclick="limpiarSignaturePad()">
-                            <i class="fa fa-eraser mr-1"></i> Limpiar
-                        </button>
+
+                    <div class="tab-content">
+                        <!-- PESTAÑA 1: FIRMA PERÚ (DNIe / PAdES EN LOTE) -->
+                        <div class="tab-pane fade show active" id="pane-dnie" role="tabpanel">
+                            <div id="alerta_falta_fwjson" class="alert alert-warning small mb-3" style="display:none;">
+                                <i class="fa fa-info-circle mr-1"></i>
+                                <strong>Pendiente de credenciales PCM:</strong> El Administrador aún no ha cargado el archivo <code>fwAuthorization.json</code> en <em>Configuración Institucional → Firma Perú (DNIe)</em>.
+                            </div>
+
+                            <div class="row">
+                                <div class="col-12 col-md-4 form-group mb-2">
+                                    <label class="form-label-modal">Cargo en el Sello (Glosa):</label>
+                                    <input type="text" id="fp_cargo" class="form-control form-control-modal" placeholder="Ej. Jefe(a) de Unidad">
+                                </div>
+                                <div class="col-12 col-md-4 form-group mb-2">
+                                    <label class="form-label-modal">Motivo de Firma:</label>
+                                    <select id="fp_motivo" class="form-control form-control-modal">
+                                        <option value="Soy el autor del documento">Soy el autor del documento</option>
+                                        <option value="Doy V° B°">Doy V° B°</option>
+                                        <option value="En señal de conformidad">En señal de conformidad</option>
+                                    </select>
+                                </div>
+                                <div class="col-8 col-md-3 form-group mb-2">
+                                    <label class="form-label-modal">Ubicación de Firma:</label>
+                                    <select id="fp_ubicacion" class="form-control form-control-modal">
+                                        <option value="JEFE">Derecha (Jefatura / RRHH)</option>
+                                        <option value="DIRECTOR">Izquierda (Dirección Ejecutiva)</option>
+                                    </select>
+                                </div>
+                                <div class="col-4 col-md-1 form-group mb-2">
+                                    <label class="form-label-modal">Pág.:</label>
+                                    <input type="number" id="fp_pagina" class="form-control form-control-modal px-2" min="1" max="5" value="1">
+                                </div>
+                            </div>
+
+                            <div class="p-3 rounded mt-2 d-flex flex-column flex-md-row align-items-center justify-content-between" style="background:#f8fafc; border:1px solid #e2e8f0; gap:14px;">
+                                <div class="small text-muted" style="flex:1;">
+                                    <strong class="text-dark d-block mb-1"><i class="fa fa-check-square-o text-primary mr-1"></i> Vista previa del sello a estampar encima de la línea de firma:</strong>
+                                    Se estampará automáticamente sobre la línea seleccionada (<strong id="lbl_ubicacion_sello_prev">Firma Derecha — Jefatura / RRHH</strong>) en los documentos de <strong>todos los participantes</strong>. Puede usar <strong>Firmar Todos (Prueba Piloto)</strong> para validar el diseño ahora mismo o <strong>Firmar con DNIe</strong> con Firma Perú (puerto <code>48596</code>).
+                                </div>
+                                <div class="bg-white border rounded p-2 text-center shadow-sm" style="flex-shrink:0;">
+                                    <img id="fp_preview_sello_img" alt="Vista previa del sello digital MINSA/HSJL" style="max-width: 265px; height: auto; display: block;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PESTAÑA 2: RÚBRICA GRÁFICA / OBSERVAR -->
+                        <div class="tab-pane fade" id="pane-manual" role="tabpanel">
+                            <div class="row">
+                                <div class="col-12 col-md-6">
+                                    <label class="form-control-label form-label-modal">Dibuje su rúbrica gráfica (respaldo):</label>
+                                    <div class="border rounded bg-white text-center p-1 mb-2" style="border: 2px dashed #cbd5e1 !important;">
+                                        <canvas id="sigPadCanvas" width="440" height="140" style="touch-action: none; width: 100%; max-width: 440px; height: auto; display: block; margin: 0 auto; cursor: crosshair;"></canvas>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <small class="text-muted">Use el mouse o pantalla táctil.</small>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold" onclick="limpiarSignaturePad()">
+                                            <i class="fa fa-eraser mr-1"></i> Limpiar
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-control-label form-label-modal">Observación / Motivo de Rechazo:</label>
+                                    <textarea id="firma_observacion" rows="5" class="form-control form-control-modal" placeholder="Ej. Corregir fecha de ejecución o nombre de algún asistente..."></textarea>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="form-section-title">
-                        <i class="fa fa-commenting-o mr-2"></i> 2. Observación (Opcional)
-                    </div>
-                    <label class="form-control-label form-label-modal">Observación / Comentario:</label>
-                    <input type="text" id="firma_observacion" class="form-control form-control-modal" placeholder="Ej. Conforme / Aprobado por Jefatura">
                 </div>
                 <div class="modal-footer bg-light border-top-0 d-flex justify-content-between">
-                    <button type="button" class="btn btn-outline-warning font-weight-bold shadow-sm" onclick="enviarRespuestaFirma('OBSERVADO')">
-                        <i class="fa fa-exclamation-circle mr-2"></i> Observar
+                    <button type="button" id="btnObservarFirma" class="btn btn-outline-warning font-weight-bold" onclick="enviarRespuestaFirma('OBSERVADO')">
+                        <i class="fa fa-exclamation-circle mr-1"></i> Observar
                     </button>
                     <div class="d-flex flex-wrap" style="gap: 8px;">
-                        <button type="button" class="btn btn-outline-danger font-weight-bold shadow-sm" data-dismiss="modal">
-                            <i class="fa fa-times mr-2"></i> Cancelar
+                        <button type="button" id="btnCancelarModalFirma" class="btn btn-outline-secondary font-weight-bold" data-dismiss="modal">
+                            <i class="fa fa-times mr-1"></i> Cancelar
                         </button>
-                        <button type="button" class="btn btn-primary font-weight-bold shadow-sm" onclick="enviarRespuestaFirma('FIRMADO')">
-                            <i class="fa fa-check mr-2"></i> Confirmar Firma
+                        <button type="button" id="btnConfirmarFirmaManual" class="btn btn-primary font-weight-bold" style="display:none;" onclick="enviarRespuestaFirma('FIRMADO')">
+                            <i class="fa fa-check mr-1"></i> Confirmar Rúbrica para Todos
+                        </button>
+                        <button type="button" id="btnFirmarPilotoLote" class="btn btn-outline-primary font-weight-bold" onclick="firmarLotePruebaPiloto()">
+                            <i class="fa fa-certificate mr-1"></i> <span id="lblBtnFirmaPiloto">Firmar Todos (Prueba Piloto)</span>
+                        </button>
+                        <button type="button" id="btnIniciarFirmaPeru" class="btn btn-primary font-weight-bold" onclick="iniciarFirmaPeruDNIe()">
+                            <i class="fa fa-id-card mr-1"></i> <span id="lblBtnFirmaPeru">Firmar Todos con DNIe (1 sola firma)</span>
                         </button>
                     </div>
                 </div>
@@ -300,13 +499,26 @@
         </div>
     </div>
 
+    <!-- Contenedor requerido por el Cliente Web oficial de Firma Perú (PCM) -->
+    <div id="addComponent" style="display: none;"></div>
+
     <div style="display: none; visibility: hidden; position: absolute; left: -9999px;">
-        <canvas id="canvasD" width="1100" height="800"></canvas>
-        <canvas id="canvasP" width="1100" height="800"></canvas>
+        <canvas id="canvasD" width="1123" height="794"></canvas>
+        <canvas id="canvasP" width="1123" height="794"></canvas>
     </div>
 
     <?php require_once("../html/MainJs.php"); ?>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // jQuery 3.6.0 aislado exclusivamente para el Cliente Web oficial de Firma Perú (PCM),
+        // manteniendo intacto jQuery 2.1.4 de la plantilla para Bootstrap, DataTables y Select2.
+        var jqFirmaPeru = (typeof jQuery !== 'undefined' && jQuery.fn && /^3\./.test(jQuery.fn.jquery))
+            ? jQuery.noConflict(true)
+            : window.jQuery;
+    </script>
+    <script src="https://apps.firmaperu.gob.pe/web/clienteweb/firmaperu.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.min.js"></script>
+    <script type="text/javascript" src="../../public/js/pdf-canvas-helper.js?v=<?php echo filemtime('../../public/js/pdf-canvas-helper.js'); ?>"></script>
     <script type="text/javascript" src="usujefe.js?v=<?php echo filemtime('usujefe.js'); ?>"></script>
     
   </body>

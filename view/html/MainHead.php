@@ -2,7 +2,7 @@
 if (isset($_SESSION["rol_id"])) {
     $rolActual = (int)$_SESSION["rol_id"];
     $scriptPath = $_SERVER['SCRIPT_NAME'] ?? '';
-    if ($rolActual === 1 && preg_match('#/(Admin[^/]*|Dashboard|UsuJefe[^/]*)/#i', $scriptPath)) {
+    if ($rolActual === 1 && preg_match('#/(?!AdminCalendario/)(Admin[^/]*|Dashboard|UsuJefe[^/]*)/#i', $scriptPath)) {
         header("Location: ../UsuPortal/");
         exit();
     }

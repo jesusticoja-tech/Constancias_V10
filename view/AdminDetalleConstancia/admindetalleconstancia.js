@@ -41,9 +41,10 @@ $(document).ready(function(){
     if (typeof fabric !== 'undefined') {
         fabric.Text.prototype.textBaseline = 'alphabetic';
         fabric.Textbox.prototype.textBaseline = 'alphabetic';
+        fabric.Object.prototype.objectCaching = false;
 
-        if ($('#canvasD').length) fabricCanvasD = new fabric.Canvas('canvasD', { backgroundColor: '#ffffff' });
-        if ($('#canvasP').length) fabricCanvasP = new fabric.Canvas('canvasP', { backgroundColor: '#ffffff' });
+        if ($('#canvasD').length) fabricCanvasD = new fabric.Canvas('canvasD', { width: 1123, height: 794, backgroundColor: '#ffffff' });
+        if ($('#canvasP').length) fabricCanvasP = new fabric.Canvas('canvasP', { width: 1123, height: 794, backgroundColor: '#ffffff' });
     }
 
     // Toggle Ficha Técnica para simplificar lectura
@@ -106,7 +107,7 @@ $(document).ready(function(){
         tem_id_global = tem_id;
 
         if (tem_id && tem_id !== "") {
-            $('#add_button, #btn_enviar_todo, #btnSolicitarFirma').prop('disabled', false);
+            $('#add_button, #btn_enviar_todo, #btnSolicitarFirma, #btnPublicarConsulta').prop('disabled', false);
 
             $.post("../../controller/tema.php?op=obtener_detalle_capacitacion", { tem_id: tem_id }, function(data) {
                 try {
@@ -125,6 +126,7 @@ $(document).ready(function(){
                     $('#hrs_aca').text(detalles.hrs_aca || 'No corresponde');
                     $('#tem_ems').text(detalles.tem_ems || '---');
                     $('#tem_year').text(detalles.tem_year || '---');
+                    actualizarEstadoPublicacionYFirmaUI(detalles);
 
                     isUpdatingFromProgram = true;
                     if (detalles.tem_year) $('#year_id').html('<option value=""></option><option value="' + detalles.tem_year + '">' + detalles.tem_year + '</option>').val(detalles.tem_year).trigger('change.select2');
@@ -1054,9 +1056,110 @@ function eliminarTodosLosParticipantes() {
 }
 
 function limpiarPanelDeCapacitacion() {
-    $('#add_button, #btn_enviar_todo').prop('disabled', true);
+    $('#add_button, #btn_enviar_todo, #btnSolicitarFirma, #btnPublicarConsulta').prop('disabled', true);
+    $('#badge_estado_firma_curso, #badge_estado_publicacion_curso').hide();
+    $('#btnPublicarConsulta').removeClass('btn-ui-secondary').addClass('btn-ui-primary').html('<i class="fa fa-globe mr-1"></i> Publicar en Consulta Externa');
     allDataGlobal = []; detDataLocal = []; aplicarFiltrosParticipantes(); 
     $('#tem_nom, #tip_doc, #tem_tip, #tem_modal, #cred_cant, #ausp_acad, #uni_id, #tem_ds, #tem_hrs, #hrs_aca, #tem_ems, #tem_year').text('---');
+}
+
+function actualizarEstadoPublicacionYFirmaUI(detalles) {
+    if (!detalles) return;
+    let publicado = parseInt(detalles.publicado_consulta || 0, 10) === 1;
+    let firmasCount = parseInt(detalles.firmas_aprobadas || 0, 10);
+
+    let $btnPub = $('#btnPublicarConsulta');
+    let $bPub = $('#badge_estado_publicacion_curso');
+    let $bFir = $('#badge_estado_firma_curso');
+
+    if (firmasCount > 0) {
+        $bFir.attr('class', 'badge px-2 py-1')
+             .css({ backgroundColor: '#eff6ff', color: '#005c97', border: '1px solid #bfdbfe', fontSize: '0.74rem' })
+             .html(`<i class="fa fa-certificate mr-1"></i> Firmado Digitalmente (${firmasCount})`)
+             .show();
+    } else {
+        $bFir.attr('class', 'badge badge-light border text-muted px-2 py-1')
+             .css({ backgroundColor: '#f8fafc', color: '#64748b', border: '1px solid #e2e8f0', fontSize: '0.74rem' })
+             .html('<i class="fa fa-clock-o mr-1"></i> Sin Firma Digital')
+             .show();
+    }
+
+    if (publicado) {
+        $btnPub.removeClass('btn-ui-primary').addClass('btn-ui-secondary')
+               .html('<i class="fa fa-eye-slash mr-1"></i> Ocultar de Consulta Externa');
+        $bPub.attr('class', 'badge px-2 py-1')
+             .css({ backgroundColor: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0', fontSize: '0.74rem' })
+             .html('<i class="fa fa-globe mr-1"></i> Publicado en Consulta Externa' + (detalles.fech_publicacion ? ` (${detalles.fech_publicacion})` : ''))
+             .show();
+    } else {
+        $btnPub.removeClass('btn-ui-secondary').addClass('btn-ui-primary')
+               .html('<i class="fa fa-globe mr-1"></i> Publicar en Consulta Externa');
+        $bPub.attr('class', 'badge badge-light border text-muted px-2 py-1')
+             .css({ backgroundColor: '#f8fafc', color: '#64748b', border: '1px solid #e2e8f0', fontSize: '0.74rem' })
+             .html('<i class="fa fa-lock mr-1"></i> No publicado (Oculto)')
+             .show();
+    }
+}
+
+function togglePublicacionConsulta() {
+    if (!tem_id_global || !temaDataActual) {
+        Swal.fire('Atención', 'Primero seleccione una capacitación.', 'warning');
+        return;
+    }
+
+    let actualmentePublicado = parseInt(temaDataActual.publicado_consulta || 0, 10) === 1;
+    let nuevoEstado = actualmentePublicado ? 0 : 1;
+    let totalLote = (Array.isArray(detDataLocal) ? detDataLocal.length : 0)
+        + (Array.isArray(ponentesDataLocal) ? ponentesDataLocal.length : 0)
+        + (Array.isArray(comiteDataLocal) ? comiteDataLocal.length : 0);
+
+    if (nuevoEstado === 1 && totalLote === 0) {
+        Swal.fire('Sin participantes', 'Registre al menos un participante antes de publicar esta capacitación en la Consulta Externa.', 'warning');
+        return;
+    }
+
+    let firmasCount = parseInt(temaDataActual.firmas_aprobadas || 0, 10);
+    let avisoSinFirma = (nuevoEstado === 1 && firmasCount === 0)
+        ? '<div class="alert alert-warning small text-left mt-2 mb-0"><i class="fa fa-exclamation-triangle mr-1"></i> <b>Aviso:</b> Esta capacitación aún no cuenta con firma digital aprobada. Si desea que salga firmada en la Consulta Externa, solicite y apruebe primero la firma en Jefatura.</div>'
+        : '';
+
+    Swal.fire({
+        title: nuevoEstado === 1 ? '¿Publicar en Consulta Externa?' : '¿Ocultar de Consulta Externa?',
+        html: nuevoEstado === 1
+            ? `Las constancias/certificados de los <strong>${totalLote} participante(s)</strong> pasarán a estar visibles y descargables en la Consulta Externa y Portal del Servidor.${avisoSinFirma}`
+            : 'Los participantes dejarán de ver esta capacitación en la Consulta Externa hasta que vuelva a publicarla.',
+        icon: nuevoEstado === 1 ? 'question' : 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#005c97',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: nuevoEstado === 1 ? '<i class="fa fa-globe mr-1"></i> Sí, Publicar ahora' : '<i class="fa fa-eye-slash mr-1"></i> Sí, Ocultar',
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (!result.isConfirmed) return;
+        Swal.fire({ title: 'Actualizando publicación...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
+        $.post("../../controller/tema.php?op=cambiar_publicacion_consulta", {
+            tem_id: tem_id_global,
+            publicado: nuevoEstado
+        }, function(respRaw) {
+            let res = typeof respRaw === 'string' ? JSON.parse(respRaw) : respRaw;
+            if (!res || !res.ok) {
+                Swal.fire('Atención', (res && res.mensaje) ? res.mensaje : 'No se pudo cambiar el estado de publicación.', 'warning');
+                return;
+            }
+            temaDataActual.publicado_consulta = res.publicado_consulta;
+            temaDataActual.fech_publicacion = res.fech_publicacion || '';
+            actualizarEstadoPublicacionYFirmaUI(temaDataActual);
+            Swal.fire(
+                nuevoEstado === 1 ? '¡Publicado!' : '¡Ocultado!',
+                nuevoEstado === 1
+                    ? 'La capacitación ya está disponible para consulta y descarga en la Consulta Externa.'
+                    : 'La capacitación fue retirada de la Consulta Externa.',
+                'success'
+            );
+        }).fail(function() {
+            Swal.fire('Error', 'No se pudo comunicar con el servidor.', 'error');
+        });
+    });
 }
 
 function cargarPlantillaTema(tem_id) {
@@ -1078,39 +1181,49 @@ function emitirDocumentoParticipante(temd_id) {
     if (!plantillaDataActual || !plantillaDataActual.plant_id) {
         Swal.fire('Sin Diseño Asignado', 'Debe crear un diseño maestro en el Diseñador de Plantillas primero.', 'warning'); return;
     }
-    Swal.fire({ title: 'Generando Documento...', text: 'Procesando diseño y datos institucionales...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
-    
-    $.ajax({
-        url: "../../controller/plantilla.php?op=generar_json_impresion",
-        type: "POST",
-        data: { temd_id: temd_id, plant_id: plantillaDataActual.plant_id },
-        dataType: "text", // Leemos crudo para evitar cuelgues
-        success: function(data) {
-            Swal.close();
-            
-            // Si el servidor devolvió "vacío" o "blanco"
-            if (!data || data.trim() === "") {
-                Swal.fire('Error PHP', 'El servidor devolvió una respuesta vacía. Revisa la base de datos.', 'error');
-                return;
-            }
+    Swal.fire({ title: 'Generando Documento...', text: 'Verificando firma digital y procesando diseño institucional...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
 
-            try {
-                let jsonGenerado = (typeof data === 'object') ? data : JSON.parse(data);
-                if(jsonGenerado.error) { Swal.fire('Atención', jsonGenerado.error, 'warning'); return; }
-                generarPDFDesdeJSONBackend(jsonGenerado);
-            } catch(e) { 
-                console.error("Data sucia recibida:", data);
-                Swal.fire({
-                    title: 'Error de Servidor', 
-                    html: `Existe un error oculto en PHP que ensució la respuesta:<br><textarea style="width:100%; height:80px; margin-top:10px; font-size:11px; border:1px solid #dc3545;">${data}</textarea>`, 
-                    icon: 'error'
-                }); 
+    const generarDinamico = () => {
+        $.ajax({
+            url: "../../controller/plantilla.php?op=generar_json_impresion",
+            type: "POST",
+            data: { temd_id: temd_id, plant_id: plantillaDataActual.plant_id },
+            dataType: "text",
+            success: function(data) {
+                Swal.close();
+                if (!data || data.trim() === "") {
+                    Swal.fire('Error PHP', 'El servidor devolvió una respuesta vacía. Revisa la base de datos.', 'error');
+                    return;
+                }
+                try {
+                    let jsonGenerado = (typeof data === 'object') ? data : JSON.parse(data);
+                    if(jsonGenerado.error) { Swal.fire('Atención', jsonGenerado.error, 'warning'); return; }
+                    generarPDFDesdeJSONBackend(jsonGenerado);
+                } catch(e) { 
+                    console.error("Data sucia recibida:", data);
+                    Swal.fire({
+                        title: 'Error de Servidor', 
+                        html: `Existe un error oculto en PHP que ensució la respuesta:<br><textarea style="width:100%; height:80px; margin-top:10px; font-size:11px; border:1px solid #dc3545;">${data}</textarea>`, 
+                        icon: 'error'
+                    }); 
+                }
+            },
+            error: function() {
+                Swal.fire('Fallo de Conexión', 'No se pudo comunicar con el servidor.', 'error');
             }
-        },
-        error: function() {
-            Swal.fire('Fallo de Conexión', 'No se pudo comunicar con el servidor.', 'error');
+        });
+    };
+
+    // Si ya cuenta con PDF firmado criptográficamente (Firma Perú / PAdES), abrir directamente ese PDF oficial
+    $.post("../../controller/firmaperu.php?op=verificar_firmado_temd", { temd_id: temd_id }, function(fpRes) {
+        let fp = typeof fpRes === 'string' ? JSON.parse(fpRes) : fpRes;
+        if (fp && fp.ok && fp.tiene_firmado && fp.url) {
+            Swal.close();
+            window.open(fp.url, '_blank');
+            return;
         }
-    });
+        generarDinamico();
+    }).fail(generarDinamico);
 }
 
 // Reemplaza también el fetch de descargas masivas (está al final de tu archivo JS):
@@ -1140,219 +1253,35 @@ function generarPDFDesdeJSONBackend(jsonGenerado) {
     var bgFrontUrl = plantillaDataActual.bg_anverso || jsonGenerado.bgFrontUrl || "";
     var bgBackUrl = plantillaDataActual.bg_reverso || jsonGenerado.bgBackUrl || "";
 
-    fabricCanvasD.clear();
-    fabricCanvasD.loadFromJSON(jsonFront, function() {
-        ajustarTextosResponsivosCanvas(fabricCanvasD, jsonFront);
-        aplicarFondoCanvas(fabricCanvasD, bgFrontUrl, function() {
-            estamparQRValidezCanvas(fabricCanvasD, jsonGenerado, function() {
-                var imgDataAnverso = fabricCanvasD.toDataURL({ format: 'jpeg', quality: 1.0, multiplier: 2.5 });
-                if (jsonBack && Object.keys(jsonBack).length > 0) {
-                    fabricCanvasP.clear();
-                    fabricCanvasP.loadFromJSON(jsonBack, function() {
-                        ajustarTextosResponsivosCanvas(fabricCanvasP, jsonBack);
-                        aplicarFondoCanvas(fabricCanvasP, bgBackUrl, function() {
-                            var imgDataReverso = fabricCanvasP.toDataURL({ format: 'jpeg', quality: 1.0, multiplier: 2.5 });
-                            var doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-                            doc.addImage(imgDataAnverso, 'JPEG', 0, 0, 297, 210);
-                            doc.addPage();
-                            doc.addImage(imgDataReverso, 'JPEG', 0, 0, 297, 210);
-                            window.open(doc.output('bloburl'), '_blank');
+    esperarFuentesPlantilla(function() {
+        fabricCanvasD.clear();
+        fabricCanvasD.loadFromJSON(jsonFront, function() {
+            ajustarTextosResponsivosCanvas(fabricCanvasD, jsonFront);
+            aplicarFondoCanvas(fabricCanvasD, bgFrontUrl, function() {
+                estamparQRValidezCanvas(fabricCanvasD, jsonGenerado, function() {
+                    var imgDataAnverso = fabricCanvasD.toDataURL({ format: 'jpeg', quality: 1.0, multiplier: 2.5 });
+                    if (jsonBack && Object.keys(jsonBack).length > 0) {
+                        fabricCanvasP.clear();
+                        fabricCanvasP.loadFromJSON(jsonBack, function() {
+                            ajustarTextosResponsivosCanvas(fabricCanvasP, jsonBack);
+                            aplicarFondoCanvas(fabricCanvasP, bgBackUrl, function() {
+                                var imgDataReverso = fabricCanvasP.toDataURL({ format: 'jpeg', quality: 1.0, multiplier: 2.5 });
+                                var doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+                                doc.addImage(imgDataAnverso, 'JPEG', 0, 0, 297, 210);
+                                doc.addPage();
+                                doc.addImage(imgDataReverso, 'JPEG', 0, 0, 297, 210);
+                                window.open(doc.output('bloburl'), '_blank');
+                            });
                         });
-                    });
-                } else {
-                    var doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-                    doc.addImage(imgDataAnverso, 'JPEG', 0, 0, 297, 210);
-                    window.open(doc.output('bloburl'), '_blank');
-                }
+                    } else {
+                        var doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+                        doc.addImage(imgDataAnverso, 'JPEG', 0, 0, 297, 210);
+                        window.open(doc.output('bloburl'), '_blank');
+                    }
+                });
             });
         });
     });
-}
-
-function estamparQRValidezCanvas(fCanvas, jsonMeta, callback) {
-    if (!fCanvas || !jsonMeta || (!jsonMeta.qr_verif_url && !jsonMeta.qr_data_url)) {
-        if (callback) callback();
-        return;
-    }
-
-    var imgSrc = jsonMeta.qr_data_url || '';
-    if (typeof QRious !== 'undefined' && jsonMeta.qr_verif_url) {
-        var qr = new QRious({
-            value: jsonMeta.qr_verif_url,
-            size: 240,
-            level: 'M',
-            background: '#ffffff',
-            foreground: '#0f172a'
-        });
-        imgSrc = qr.toDataURL('image/png');
-    }
-
-    if (!imgSrc) {
-        if (callback) callback();
-        return;
-    }
-
-    fabric.Image.fromURL(imgSrc, function(qrImg) {
-        if (!qrImg || !qrImg.width) {
-            if (callback) callback();
-            return;
-        }
-        var qrSize = 84;
-        var posX = fCanvas.width - qrSize - 32;
-        var posY = 122; // Debajo del membrete superior para no tapar el logo
-        qrImg.set({
-            left: posX,
-            top: posY,
-            scaleX: qrSize / qrImg.width,
-            scaleY: qrSize / qrImg.height,
-            originX: 'left',
-            originY: 'top'
-        });
-        var codTxt = jsonMeta.codigo_registro ? ('Validez QR\n' + jsonMeta.codigo_registro) : 'Validez QR';
-        var lblQR = new fabric.Textbox(codTxt, {
-            left: posX + (qrSize / 2),
-            top: posY + qrSize + 4,
-            width: 115,
-            fontSize: 9,
-            fontFamily: 'Montserrat',
-            fontWeight: 'bold',
-            fill: '#334155',
-            textAlign: 'center',
-            originX: 'center'
-        });
-        fCanvas.add(qrImg, lblQR);
-        fCanvas.renderAll();
-        if (callback) callback();
-    });
-}
-
-function ajustarTextosResponsivosCanvas(fCanvas, jsonObj) {
-    if (!fCanvas) return;
-    if (jsonObj && jsonObj.width && jsonObj.height) {
-        fCanvas.setDimensions({ width: jsonObj.width, height: jsonObj.height });
-    }
-    var maxSafeW = fCanvas.width - 70;
-    var textObjs = [];
-
-    fCanvas.getObjects().forEach(function(obj) {
-        if (!obj || (obj.type !== 'textbox' && obj.type !== 'text' && obj.type !== 'i-text')) return;
-        textObjs.push(obj);
-
-        // Hornear scaleX/scaleY en fontSize y width para evitar deformaciones o espaciado roto
-        var sx = obj.scaleX || 1;
-        var sy = obj.scaleY || 1;
-        if (sx !== 1 || sy !== 1) {
-            if (obj.type === 'textbox') {
-                obj.set({
-                    width: Math.max(80, Math.round((obj.width || 300) * sx)),
-                    fontSize: Math.max(9, Math.round((obj.fontSize || 14) * sy)),
-                    scaleX: 1,
-                    scaleY: 1
-                });
-            } else {
-                obj.set({
-                    fontSize: Math.max(9, Math.round((obj.fontSize || 14) * Math.min(sx, sy))),
-                    scaleX: 1,
-                    scaleY: 1
-                });
-            }
-        }
-
-        // Evitar bug de espaciado en Fabric.js con justify + cursiva
-        if (obj.textAlign === 'justify') {
-            obj.set('textAlign', 'center');
-        }
-
-        if (obj.type === 'textbox') {
-            if (obj.width > maxSafeW) {
-                obj.set('width', maxSafeW);
-                if (obj.originX === 'center') obj.set('left', fCanvas.width / 2);
-            }
-            obj.initDimensions();
-        }
-
-        var fontSize = obj.fontSize || 14;
-        var minFont = Math.max(9, Math.floor(fontSize * 0.5));
-        var txtStr = (obj.text || '').trim();
-        var isSingleLineCandidate = txtStr.indexOf('\n') === -1 && txtStr.length <= 55;
-        var isShortOrTitle = txtStr.indexOf('\n') === -1 && txtStr.length <= 140;
-
-        if (obj.type === 'text' || obj.type === 'i-text') {
-            while (obj.getScaledWidth() > maxSafeW && fontSize > minFont) {
-                fontSize -= 1;
-                obj.set('fontSize', fontSize);
-            }
-        } else if (obj.type === 'textbox') {
-            var maxLinesAllowed = isSingleLineCandidate ? 1 : (isShortOrTitle ? 2 : 6);
-            while (((obj._textLines && obj._textLines.length > maxLinesAllowed) || obj.getScaledWidth() > maxSafeW + 10) && fontSize > minFont) {
-                fontSize -= 1;
-                obj.set('fontSize', fontSize);
-                obj.initDimensions();
-            }
-        }
-        obj.setCoords();
-    });
-
-    // Pasada 2: Evitar superposición vertical cuando un título o párrafo ocupa varias líneas
-    var minGap = 8;
-    var maxBottom = fCanvas.height - 22;
-    for (var pass = 0; pass < 3; pass++) {
-        textObjs.sort(function(a, b) {
-            return a.getBoundingRect(true).top - b.getBoundingRect(true).top;
-        });
-        var changed = false;
-        for (var i = 0; i < textObjs.length; i++) {
-            var prev = textObjs[i];
-            var pBox = prev.getBoundingRect(true);
-            for (var j = i + 1; j < textObjs.length; j++) {
-                var curr = textObjs[j];
-                var cBox = curr.getBoundingRect(true);
-                var horizOverlap = !(cBox.left >= pBox.left + pBox.width - 6 || cBox.left + cBox.width <= pBox.left + 6);
-                if (!horizOverlap) continue;
-
-                var requiredTop = pBox.top + pBox.height + minGap;
-                if (cBox.top < requiredTop) {
-                    var delta = requiredTop - cBox.top;
-                    if (cBox.top + cBox.height + delta <= maxBottom) {
-                        curr.set('top', (curr.top || 0) + delta);
-                        curr.setCoords();
-                        changed = true;
-                    } else {
-                        // Si ya no hay espacio abajo, reducir ligeramente fuente de ambos para que quepan
-                        if ((prev.fontSize || 12) > 9) {
-                            prev.set('fontSize', prev.fontSize - 1);
-                            if (prev.type === 'textbox') prev.initDimensions();
-                            prev.setCoords();
-                            pBox = prev.getBoundingRect(true);
-                            changed = true;
-                        }
-                        if ((curr.fontSize || 12) > 9) {
-                            curr.set('fontSize', curr.fontSize - 1);
-                            if (curr.type === 'textbox') curr.initDimensions();
-                            curr.setCoords();
-                            changed = true;
-                        }
-                    }
-                }
-            }
-        }
-        if (!changed) break;
-    }
-
-    fCanvas.renderAll();
-}
-
-function aplicarFondoCanvas(fCanvas, bgUrl, callback) {
-    if (bgUrl && bgUrl !== "") {
-        fabric.Image.fromURL(bgUrl, function(img) {
-            if (!img || !img.width) { callback(); return; }
-            img.set({ scaleX: fCanvas.width / img.width, scaleY: fCanvas.height / img.height, originX: 'left', originY: 'top' });
-            fCanvas.setBackgroundImage(img, function() { fCanvas.renderAll(); callback(); });
-        });
-    } else {
-        fCanvas.backgroundImage = null;
-        fCanvas.setBackgroundColor('#ffffff', function() { fCanvas.renderAll(); callback(); });
-    }
 }
 
 // ==========================================
@@ -1407,13 +1336,13 @@ async function emitirConsolidadoPDF(dataArray, nombreGrupo) {
             var jsonFront = jsonData.front || jsonData;
             var jsonBack = jsonData.back || null;
 
-            let imgDataAnverso = await renderCanvasAsync(fabricCanvasD, jsonFront, bgFrontUrl);
+            let imgDataAnverso = await renderCanvasAsync(fabricCanvasD, jsonFront, bgFrontUrl, jsonData);
             
             if (i > 0) doc.addPage();
             doc.addImage(imgDataAnverso, 'JPEG', 0, 0, 297, 210);
 
             if (jsonBack && Object.keys(jsonBack).length > 0) {
-                let imgDataReverso = await renderCanvasAsync(fabricCanvasP, jsonBack, bgBackUrl);
+                let imgDataReverso = await renderCanvasAsync(fabricCanvasP, jsonBack, bgBackUrl, null);
                 doc.addPage();
                 doc.addImage(imgDataReverso, 'JPEG', 0, 0, 297, 210);
             }
@@ -1436,31 +1365,24 @@ async function emitirConsolidadoPDF(dataArray, nombreGrupo) {
 }
 
 
-function renderCanvasAsync(fCanvas, json, bgUrl) {
+function renderCanvasAsync(fCanvas, json, bgUrl, jsonMetaForQR) {
     return new Promise((resolve) => {
-        fCanvas.clear();
-        fCanvas.loadFromJSON(json, function() {
-            ajustarTextosResponsivosCanvas(fCanvas, json);
-            if (bgUrl && bgUrl !== "") {
-                fabric.Image.fromURL(bgUrl, function(img) {
-                    if (img && img.width) {
-                        img.set({ scaleX: fCanvas.width / img.width, scaleY: fCanvas.height / img.height, originX: 'left', originY: 'top' });
-                        fCanvas.setBackgroundImage(img, function() {
-                            fCanvas.renderAll();
-                            resolve(fCanvas.toDataURL({ format: 'jpeg', quality: 0.9, multiplier: 1.5 })); 
-                        });
-                    } else {
+        esperarFuentesPlantilla(function() {
+            fCanvas.clear();
+            fCanvas.loadFromJSON(json, function() {
+                ajustarTextosResponsivosCanvas(fCanvas, json);
+                aplicarFondoCanvas(fCanvas, bgUrl, function() {
+                    var finish = function() {
                         fCanvas.renderAll();
-                        resolve(fCanvas.toDataURL({ format: 'jpeg', quality: 0.9, multiplier: 1.5 }));
+                        resolve(fCanvas.toDataURL({ format: 'jpeg', quality: 0.92, multiplier: 1.8 }));
+                    };
+                    if (jsonMetaForQR) {
+                        estamparQRValidezCanvas(fCanvas, jsonMetaForQR, finish);
+                    } else {
+                        finish();
                     }
                 });
-            } else {
-                fCanvas.backgroundImage = null;
-                fCanvas.setBackgroundColor('#ffffff', function() {
-                    fCanvas.renderAll();
-                    resolve(fCanvas.toDataURL({ format: 'jpeg', quality: 0.9, multiplier: 1.5 }));
-                });
-            }
+            });
         });
     });
 }
@@ -1674,6 +1596,19 @@ function abrirModalFirmas() {
         let tipoSug = String(temaDataActual.tip_doc).toUpperCase().includes('CERTIFICAD') ? 'CERTIFICADO' : 'CONSTANCIA';
         $('#firma_tipo_doc').val(tipoSug);
     }
+
+    let nAsist = Array.isArray(detDataLocal) ? detDataLocal.length : 0;
+    let nPon = Array.isArray(ponentesDataLocal) ? ponentesDataLocal.length : 0;
+    let nCom = Array.isArray(comiteDataLocal) ? comiteDataLocal.length : 0;
+    let totalLote = nAsist + nPon + nCom;
+
+    $('#badge_total_lote_admin').text(`${totalLote} participante${totalLote === 1 ? '' : 's'} en el lote`);
+    if (totalLote > 0) {
+        $('#lbl_detalle_lote_firma').html(`Se enviará el lote completo: <strong>${nAsist}</strong> asistente(s), <strong>${nPon}</strong> ponente(s) y <strong>${nCom}</strong> comité. El Jefe los verá listados y firmará <strong>una sola vez para todos</strong>.`);
+    } else {
+        $('#lbl_detalle_lote_firma').html('<span class="text-danger font-weight-bold">Aún no hay integrantes registrados en esta capacitación. Agregue participantes antes de solicitar la firma.</span>');
+    }
+
     cargarJefesParaFirma();
     cargarSolicitudesYTimeline();
     $('#modalFirmas').modal('show');
@@ -1704,6 +1639,15 @@ function cargarJefesParaFirma() {
 }
 
 function enviarSolicitudesFirma() {
+    let totalLote = (Array.isArray(detDataLocal) ? detDataLocal.length : 0)
+        + (Array.isArray(ponentesDataLocal) ? ponentesDataLocal.length : 0)
+        + (Array.isArray(comiteDataLocal) ? comiteDataLocal.length : 0);
+
+    if (totalLote === 0) {
+        Swal.fire('Sin participantes', 'Debe registrar al menos un participante en la capacitación antes de enviar el lote a firma digital.', 'warning');
+        return;
+    }
+
     let destinos = [];
     $('.chk-jefe-firma:checked').each(function() {
         let j = jefesDisponiblesCache[parseInt($(this).val())];
@@ -1722,7 +1666,7 @@ function enviarSolicitudesFirma() {
         return;
     }
 
-    Swal.fire({ title: 'Enviando solicitudes...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
+    Swal.fire({ title: 'Enviando lote a firma...', text: `Preparando solicitud con los ${totalLote} participantes del programa...`, allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
     $.post("../../controller/firmasolicitud.php?op=solicitar_firmas", {
         tem_id: tem_id_global,
         tipo_doc: $('#firma_tipo_doc').val(),
@@ -1734,7 +1678,7 @@ function enviarSolicitudesFirma() {
             Swal.fire('Error', res.error, 'error');
             return;
         }
-        Swal.fire('¡Enviado!', `Se enviaron ${res.creadas} solicitud(es) de firma digital correctamente.`, 'success');
+        Swal.fire('¡Lote Enviado!', `Se envió el lote completo de ${res.total_participantes || totalLote} participante(s) a ${res.creadas} Jefe(s) para firma única.`, 'success');
         $('#obs_solicitud_firma').val('');
         $('#chk_all_jefes').prop('checked', false);
         $('.chk-jefe-firma').prop('checked', false);
@@ -1759,9 +1703,14 @@ function cargarSolicitudesYTimeline() {
                 if (s.estado === 'FIRMADO') badge = '<span class="badge badge-success">FIRMADO</span>';
                 else if (s.estado === 'OBSERVADO') badge = '<span class="badge badge-danger">OBSERVADO</span>';
 
-                let firmaHtml = s.firma_imagen
-                    ? `<img src="${s.firma_imagen}" class="firma-thumb" alt="Firma">`
-                    : '<span class="text-muted small">Sin firma</span>';
+                let firmaHtml = '<span class="text-muted small">Sin firma</span>';
+                if (s.pdf_firmado_path) {
+                    firmaHtml = `<a href="../../controller/firmaperu.php?op=descargar_firmado&sol_id=${parseInt(s.sol_id, 10)}" target="_blank" class="btn btn-outline-primary btn-sm" title="Ver PDF firmado con Firma Perú (DNIe)"><i class="fa fa-shield mr-1"></i> PDF DNIe</a>`;
+                } else if (s.firma_metodo === 'PILOTO_DIGITAL' && s.estado === 'FIRMADO') {
+                    firmaHtml = `<span class="badge badge-primary px-2 py-1"><i class="fa fa-certificate mr-1"></i> Sello Piloto MINSA/HSJL</span>`;
+                } else if (s.firma_imagen) {
+                    firmaHtml = `<img src="${s.firma_imagen}" class="firma-thumb" alt="Firma">`;
+                }
 
                 html += `
                     <tr>
@@ -2136,29 +2085,31 @@ function generarPDFBase64ParaEnvio(temd_id) {
             let bgFrontUrl = plantillaDataActual.bg_anverso || jsonData.bgFrontUrl || "";
             let bgBackUrl = plantillaDataActual.bg_reverso || jsonData.bgBackUrl || "";
 
-            fabricCanvasD.clear();
-            fabricCanvasD.loadFromJSON(jsonFront, function() {
-                ajustarTextosResponsivosCanvas(fabricCanvasD, jsonFront);
-                aplicarFondoCanvas(fabricCanvasD, bgFrontUrl, function() {
-                    estamparQRValidezCanvas(fabricCanvasD, jsonData, function() {
-                        let imgFront = fabricCanvasD.toDataURL({ format: 'jpeg', quality: 0.95, multiplier: 2.0 });
-                        let doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-                        doc.addImage(imgFront, 'JPEG', 0, 0, 297, 210);
+            esperarFuentesPlantilla(function() {
+                fabricCanvasD.clear();
+                fabricCanvasD.loadFromJSON(jsonFront, function() {
+                    ajustarTextosResponsivosCanvas(fabricCanvasD, jsonFront);
+                    aplicarFondoCanvas(fabricCanvasD, bgFrontUrl, function() {
+                        estamparQRValidezCanvas(fabricCanvasD, jsonData, function() {
+                            let imgFront = fabricCanvasD.toDataURL({ format: 'jpeg', quality: 0.95, multiplier: 2.0 });
+                            let doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+                            doc.addImage(imgFront, 'JPEG', 0, 0, 297, 210);
 
-                        if (jsonBack && Object.keys(jsonBack).length > 0) {
-                            fabricCanvasP.clear();
-                            fabricCanvasP.loadFromJSON(jsonBack, function() {
-                                ajustarTextosResponsivosCanvas(fabricCanvasP, jsonBack);
-                                aplicarFondoCanvas(fabricCanvasP, bgBackUrl, function() {
-                                    let imgBack = fabricCanvasP.toDataURL({ format: 'jpeg', quality: 0.95, multiplier: 2.0 });
-                                    doc.addPage();
-                                    doc.addImage(imgBack, 'JPEG', 0, 0, 297, 210);
-                                    resolve(doc.output('datauristring'));
+                            if (jsonBack && Object.keys(jsonBack).length > 0) {
+                                fabricCanvasP.clear();
+                                fabricCanvasP.loadFromJSON(jsonBack, function() {
+                                    ajustarTextosResponsivosCanvas(fabricCanvasP, jsonBack);
+                                    aplicarFondoCanvas(fabricCanvasP, bgBackUrl, function() {
+                                        let imgBack = fabricCanvasP.toDataURL({ format: 'jpeg', quality: 0.95, multiplier: 2.0 });
+                                        doc.addPage();
+                                        doc.addImage(imgBack, 'JPEG', 0, 0, 297, 210);
+                                        resolve(doc.output('datauristring'));
+                                    });
                                 });
-                            });
-                        } else {
-                            resolve(doc.output('datauristring'));
-                        }
+                            } else {
+                                resolve(doc.output('datauristring'));
+                            }
+                        });
                     });
                 });
             });
@@ -2268,571 +2219,3 @@ async function enviarCorreosMasivos(dataArray, nombreGrupo) {
 
     Swal.fire({ title: 'Resumen de Envío', html: resumenHtml, icon: enviados > 0 ? 'success' : 'warning' });
 }
-
-// =========================================================================
-// MODO 2: EMISIÓN INDIVIDUAL POR PERSONA (TODOS SUS CURSOS Y EMISIÓN TOTAL)
-// =========================================================================
-let indPersonaActual = null;
-let indCursosAll = [];
-let indCursosFiltered = [];
-let indSelectedIds = new Set();
-let indCurrentPage = 1;
-let indCurrentLimit = 10;
-let indPersonalCargado = false;
-let cachePlantillasMaestras = {};
-
-function escHtmlInd(str) {
-    return $('<div>').text(str == null ? '' : String(str)).html();
-}
-
-function cargarComboPersonalEmision() {
-    if (indPersonalCargado) return;
-    indPersonalCargado = true;
-    $.post("../../controller/personal.php?op=combo_personal_emision", function(data) {
-        let lista = typeof data === 'string' ? JSON.parse(data) : data;
-        let $sel = $('#ind_pers_id');
-        $sel.empty().append('<option value=""></option>');
-        (Array.isArray(lista) ? lista : []).forEach(p => {
-            let cnt = parseInt(p.total_cursos || 0, 10);
-            let etiqueta = `${p.pers_dni || 'S/D'} — ${p.pers_nom || ''} (${cnt} ${cnt === 1 ? 'curso' : 'cursos'})`;
-            $sel.append($('<option>').val(p.pers_id).text(etiqueta));
-        });
-        $sel.trigger('change.select2');
-    }).fail(function() {
-        indPersonalCargado = false;
-    });
-}
-
-function obtenerPlantillaPorTipoAsync(tipoDoc) {
-    let key = (String(tipoDoc || '').toLowerCase().includes('certific')) ? 'Certificado' : 'Constancia';
-    if (cachePlantillasMaestras[key]) {
-        return Promise.resolve(cachePlantillasMaestras[key]);
-    }
-    const consultar = (tipo) => new Promise((resolve) => {
-        $.post("../../controller/plantilla.php?op=mostrar_maestra_por_tipo", { tipo_doc: tipo }, function(data) {
-            if (data && data.trim() !== "" && data.trim() !== "null" && data.trim() !== "[]" && data.trim() !== "false") {
-                try {
-                    let parsed = JSON.parse(data);
-                    if (parsed && parsed.plant_id) {
-                        resolve(parsed);
-                        return;
-                    }
-                } catch (e) {}
-            }
-            resolve(null);
-        }).fail(() => resolve(null));
-    });
-
-    let altKey = key === 'Constancia' ? 'Certificado' : 'Constancia';
-    return consultar(key).then(res => res || consultar(altKey)).then(finalPl => {
-        if (finalPl) cachePlantillasMaestras[key] = finalPl;
-        return finalPl;
-    });
-}
-
-function renderCanvasConQRAsync(fCanvas, jsonObj, bgUrl, jsonMetaForQR, quality, multiplier) {
-    return new Promise((resolve) => {
-        fCanvas.clear();
-        fCanvas.loadFromJSON(jsonObj, function() {
-            ajustarTextosResponsivosCanvas(fCanvas, jsonObj);
-            aplicarFondoCanvas(fCanvas, bgUrl, function() {
-                const finish = () => {
-                    fCanvas.renderAll();
-                    resolve(fCanvas.toDataURL({
-                        format: 'jpeg',
-                        quality: quality || 0.95,
-                        multiplier: multiplier || 2.0
-                    }));
-                };
-                if (jsonMetaForQR) {
-                    estamparQRValidezCanvas(fCanvas, jsonMetaForQR, finish);
-                } else {
-                    finish();
-                }
-            });
-        });
-    });
-}
-
-function cargarCursosEmisionPersona(pers_id) {
-    if (!pers_id) {
-        indPersonaActual = null;
-        indCursosAll = [];
-        indCursosFiltered = [];
-        indSelectedIds.clear();
-        $('#ind_ficha_persona').hide();
-        $('#ind_badge_total_cursos').text('0 capacitaciones');
-        $('#tbody_emision_persona').html('<tr><td colspan="10" class="text-center text-muted py-5"><i class="fa fa-user-circle-o fa-2x mb-2 d-block text-primary opacity-50"></i>Seleccione un servidor arriba para listar todas sus capacitaciones y emitir sus documentos.</td></tr>');
-        actualizarPaginacionInd(0);
-        actualizarContadorSeleccionInd();
-        return;
-    }
-
-    $('#tbody_emision_persona').html('<tr><td colspan="10" class="text-center text-muted py-5"><i class="fa fa-spinner fa-spin fa-2x mb-2 d-block text-primary"></i>Cargando todas las capacitaciones del servidor...</td></tr>');
-
-    $.post("../../controller/personal.php?op=listar_emision_persona", { pers_id: pers_id }, function(data) {
-        let res = typeof data === 'string' ? JSON.parse(data) : data;
-        if (!res || !res.ok) {
-            Swal.fire('Atención', (res && res.mensaje) ? res.mensaje : 'No se pudo cargar la información del servidor.', 'warning');
-            return;
-        }
-
-        indPersonaActual = res.persona;
-        indCursosAll = Array.isArray(res.cursos) ? res.cursos : [];
-        indSelectedIds = new Set(indCursosAll.map(c => String(c.temd_id)));
-
-        // Poblar ficha resumen del servidor
-        $('#ind_lbl_nombre').text(indPersonaActual.pers_nom || '---');
-        $('#ind_lbl_dni').text(indPersonaActual.pers_dni || '---');
-        $('#ind_lbl_condicion').text(indPersonaActual.pers_condicion || 'Sin condición registrada');
-        $('#ind_lbl_unidad').text(indPersonaActual.pers_unidad_organica || 'Sin unidad asignada');
-        if (indPersonaActual.pers_correo && indPersonaActual.pers_correo.trim() !== '') {
-            $('#ind_lbl_correo').html(`<i class="fa fa-envelope-o text-primary mr-1"></i> ${escHtmlInd(indPersonaActual.pers_correo)}`);
-        } else {
-            $('#ind_lbl_correo').html('<span class="text-danger"><i class="fa fa-exclamation-triangle mr-1"></i> Sin correo registrado</span>');
-        }
-
-        let cntConst = indCursosAll.filter(c => c.tipo_documento !== 'Certificado').length;
-        let cntCert  = indCursosAll.filter(c => c.tipo_documento === 'Certificado').length;
-        $('#ind_kpi_constancias').text(`${cntConst} ${cntConst === 1 ? 'Constancia' : 'Constancias'}`);
-        $('#ind_kpi_certificados').text(`${cntCert} ${cntCert === 1 ? 'Certificado' : 'Certificados'}`);
-        $('#ind_badge_total_cursos').text(`${indCursosAll.length} ${indCursosAll.length === 1 ? 'capacitación' : 'capacitaciones'}`);
-        $('#ind_ficha_persona').show();
-
-        // Poblar filtro de años dinámicamente
-        let aniosUnicos = [...new Set(indCursosAll.map(c => String(c.tem_year || '')))].filter(Boolean).sort((a, b) => b.localeCompare(a));
-        let $selAnio = $('#ind_filtro_anio');
-        $selAnio.empty().append('<option value="TODOS">Todos los años</option>');
-        aniosUnicos.forEach(a => $selAnio.append(`<option value="${escHtmlInd(a)}">Año ${escHtmlInd(a)}</option>`));
-
-        $('#ind_filtro_tipo').val('TODOS');
-        $('#ind_custom_search').val('');
-        aplicarFiltrosIndPersona();
-    }).fail(function() {
-        $('#tbody_emision_persona').html('<tr><td colspan="10" class="text-center text-danger py-4">Error al consultar las capacitaciones del servidor.</td></tr>');
-    });
-}
-
-function aplicarFiltrosIndPersona() {
-    let anio = $('#ind_filtro_anio').val() || 'TODOS';
-    let tipo = $('#ind_filtro_tipo').val() || 'TODOS';
-    let q = ($('#ind_custom_search').val() || '').trim().toLowerCase();
-
-    indCursosFiltered = indCursosAll.filter(c => {
-        if (anio !== 'TODOS' && String(c.tem_year) !== String(anio)) return false;
-        if (tipo !== 'TODOS' && String(c.tipo_documento) !== String(tipo)) return false;
-        if (q !== '') {
-            let blob = `${c.tem_nom || ''} ${c.codigo_qr || ''} ${c.unidad_organica || ''} ${c.tip_part || ''} ${c.tem_year || ''} ${c.tipo_documento || ''}`.toLowerCase();
-            if (!blob.includes(q)) return false;
-        }
-        return true;
-    });
-
-    indCurrentPage = 1;
-    renderTablaEmisionPersona();
-}
-
-function actualizarContadorSeleccionInd() {
-    let seleccionVisible = indCursosFiltered.filter(c => indSelectedIds.has(String(c.temd_id))).length;
-    $('#ind_lbl_seleccionados').text(`${seleccionVisible} ${seleccionVisible === 1 ? 'curso seleccionado' : 'cursos seleccionados'} para emitir`);
-    let todosMarcados = indCursosFiltered.length > 0 && seleccionVisible === indCursosFiltered.length;
-    $('#chk_all_ind_cursos').prop('checked', todosMarcados);
-}
-
-function renderTablaEmisionPersona() {
-    let $tb = $('#tbody_emision_persona');
-    $tb.empty();
-
-    if (!indPersonaActual) {
-        actualizarPaginacionInd(0);
-        actualizarContadorSeleccionInd();
-        return;
-    }
-
-    if (indCursosFiltered.length === 0) {
-        $tb.html('<tr><td colspan="10" class="text-center text-muted py-5"><i class="fa fa-folder-open-o fa-2x mb-2 d-block opacity-50"></i>Este servidor no registra capacitaciones con los filtros seleccionados.</td></tr>');
-        actualizarPaginacionInd(0);
-        actualizarContadorSeleccionInd();
-        return;
-    }
-
-    let start = (indCurrentPage - 1) * indCurrentLimit;
-    let slice = indCursosFiltered.slice(start, start + indCurrentLimit);
-
-    slice.forEach(c => {
-        let idStr = String(c.temd_id);
-        let checked = indSelectedIds.has(idStr) ? 'checked' : '';
-        let badgeDoc = c.tipo_documento === 'Certificado'
-            ? '<span class="badge badge-info px-2 py-1">Certificado</span>'
-            : '<span class="badge badge-primary px-2 py-1">Constancia</span>';
-        let badgeEst = String(c.fase_estado || '').toUpperCase() === 'CONCLUIDO'
-            ? '<span class="badge badge-success px-2 py-1">CONCLUIDO</span>'
-            : `<span class="badge badge-secondary px-2 py-1">${escHtmlInd(c.fase_estado || 'ACTIVO')}</span>`;
-        let tipoSafe = c.tipo_documento === 'Certificado' ? 'Certificado' : 'Constancia';
-
-        $tb.append(`
-            <tr>
-                <td class="text-center">
-                    <input type="checkbox" class="table-checkbox chk-ind-curso" value="${idStr}" ${checked}>
-                </td>
-                <td class="text-center"><span class="badge badge-dark px-2 py-1">${escHtmlInd(c.tem_year)}</span></td>
-                <td><span class="badge badge-light border font-weight-bold text-primary">${escHtmlInd(c.codigo_qr)}</span></td>
-                <td style="white-space: normal; min-width: 240px; max-width: 340px;" class="font-weight-bold text-dark">${escHtmlInd(c.tem_nom)}</td>
-                <td>${escHtmlInd(c.unidad_organica)}</td>
-                <td><span class="badge badge-light border text-dark">${escHtmlInd(c.tip_part)}</span></td>
-                <td class="text-center">${badgeDoc}</td>
-                <td>${escHtmlInd(c.modalidad)} &middot; <strong>${escHtmlInd(c.duracion_horas)} h</strong></td>
-                <td class="text-center">${badgeEst}</td>
-                <td class="text-center">
-                    <button type="button" onclick="verDocumentoPersona(${parseInt(c.temd_id, 10)}, '${tipoSafe}')" class="btn btn-outline-primary btn-sm font-weight-bold mr-1" title="Emitir / Ver PDF">
-                        <i class="fa fa-file-pdf-o mr-1"></i> Ver
-                    </button>
-                    <button type="button" onclick="enviarCorreoCursoPersona(${parseInt(c.temd_id, 10)}, '${tipoSafe}')" class="btn btn-outline-info btn-sm font-weight-bold" title="Enviar documento al correo del servidor">
-                        <i class="fa fa-envelope"></i>
-                    </button>
-                </td>
-            </tr>
-        `);
-    });
-
-    actualizarPaginacionInd(indCursosFiltered.length);
-    actualizarContadorSeleccionInd();
-}
-
-function actualizarPaginacionInd(total) {
-    let totalPages = Math.ceil(total / indCurrentLimit) || 1;
-    $('#ind_page_indicator').text(`Página ${indCurrentPage} de ${totalPages}`);
-    let start = total === 0 ? 0 : ((indCurrentPage - 1) * indCurrentLimit) + 1;
-    let end = Math.min(indCurrentPage * indCurrentLimit, total);
-    $('#ind_pagination_info').text(`Mostrando ${start} al ${end} de ${total} registros`);
-    $('#btnIndPrev').prop('disabled', indCurrentPage <= 1);
-    $('#btnIndNext').prop('disabled', indCurrentPage >= totalPages || total === 0);
-}
-
-function obtenerCursosSeleccionadosPersona() {
-    return indCursosFiltered.filter(c => indSelectedIds.has(String(c.temd_id)));
-}
-
-async function verDocumentoPersona(temd_id, tipoDoc) {
-    Swal.fire({ title: 'Generando Documento...', text: 'Preparando diseño oficial y código QR...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
-    try {
-        let plantilla = await obtenerPlantillaPorTipoAsync(tipoDoc);
-        if (!plantilla || !plantilla.plant_id) {
-            Swal.fire('Sin Plantilla', 'No hay una plantilla maestra configurada en el Diseñador de Plantillas.', 'warning');
-            return;
-        }
-        let jsonData = await fetchJSONBackendAsync(temd_id, plantilla.plant_id);
-        let jsonFront = jsonData.front || jsonData;
-        let jsonBack  = jsonData.back || null;
-        let bgFront   = plantilla.bg_anverso || jsonData.bgFrontUrl || "";
-        let bgBack    = plantilla.bg_reverso || jsonData.bgBackUrl || "";
-
-        let imgFront = await renderCanvasConQRAsync(fabricCanvasD, jsonFront, bgFront, jsonData, 1.0, 2.5);
-        let doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-        doc.addImage(imgFront, 'JPEG', 0, 0, 297, 210);
-
-        if (jsonBack && Object.keys(jsonBack).length > 0) {
-            let imgBack = await renderCanvasConQRAsync(fabricCanvasP, jsonBack, bgBack, null, 1.0, 2.5);
-            doc.addPage();
-            doc.addImage(imgBack, 'JPEG', 0, 0, 297, 210);
-        }
-
-        Swal.close();
-        let win = window.open(doc.output('bloburl'), '_blank');
-        if (!win) {
-            doc.save(`${tipoDoc}_${temd_id}.pdf`);
-        }
-    } catch (err) {
-        console.error(err);
-        Swal.fire('Error', 'No se pudo generar el documento PDF: ' + err, 'error');
-    }
-}
-
-async function generarPDFBase64CursoPersona(temd_id, tipoDoc) {
-    let plantilla = await obtenerPlantillaPorTipoAsync(tipoDoc);
-    if (!plantilla || !plantilla.plant_id) {
-        throw new Error('No hay plantilla maestra configurada.');
-    }
-    let jsonData = await fetchJSONBackendAsync(temd_id, plantilla.plant_id);
-    let jsonFront = jsonData.front || jsonData;
-    let jsonBack  = jsonData.back || null;
-    let bgFront   = plantilla.bg_anverso || jsonData.bgFrontUrl || "";
-    let bgBack    = plantilla.bg_reverso || jsonData.bgBackUrl || "";
-
-    let imgFront = await renderCanvasConQRAsync(fabricCanvasD, jsonFront, bgFront, jsonData, 0.95, 2.0);
-    let doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-    doc.addImage(imgFront, 'JPEG', 0, 0, 297, 210);
-
-    if (jsonBack && Object.keys(jsonBack).length > 0) {
-        let imgBack = await renderCanvasConQRAsync(fabricCanvasP, jsonBack, bgBack, null, 0.95, 2.0);
-        doc.addPage();
-        doc.addImage(imgBack, 'JPEG', 0, 0, 297, 210);
-    }
-    return doc.output('datauristring');
-}
-
-async function enviarCorreoCursoPersona(temd_id, tipoDoc) {
-    Swal.fire({ title: 'Generando y enviando documento...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
-    try {
-        let pdfDataUri = await generarPDFBase64CursoPersona(temd_id, tipoDoc);
-        let respRaw = await $.post("../../controller/plantilla.php?op=enviar_documento_correo", {
-            temd_id: temd_id,
-            tipo_doc: tipoDoc,
-            pdf_base64: pdfDataUri
-        });
-        let res = typeof respRaw === 'string' ? JSON.parse(respRaw) : respRaw;
-        if (res.ok) {
-            Swal.fire('¡Enviado!', `Documento enviado correctamente a ${res.correo}.`, 'success');
-        } else if (res.sin_correo) {
-            Swal.fire('Sin correo registrado', res.mensaje || 'Este trabajador no cuenta con correo electrónico registrado.', 'warning');
-        } else if (res.smtp_no_configurado) {
-            Swal.fire({
-                title: 'Correo SMTP no configurado',
-                html: 'Active y configure su cuenta remitente en <b>Cuentas de Usuario → Configurar Correo (SMTP)</b>.',
-                icon: 'info',
-                showCancelButton: true,
-                confirmButtonText: 'Ir a Configurar SMTP',
-                cancelButtonText: 'Cerrar'
-            }).then(r => { if (r.isConfirmed) window.location.href = '../AdminMntUsuario/?open_smtp=1'; });
-        } else {
-            Swal.fire('No enviado', res.mensaje || 'No se pudo enviar el correo.', 'warning');
-        }
-    } catch (e) {
-        Swal.fire('Error', String(e), 'error');
-    }
-}
-
-async function emitirTodoPersonaPDF() {
-    if (!indPersonaActual) {
-        Swal.fire('Seleccione un servidor', 'Primero seleccione una persona en el buscador superior.', 'info');
-        return;
-    }
-    let lista = obtenerCursosSeleccionadosPersona();
-    if (lista.length === 0) {
-        Swal.fire('Sin selección', 'Marque al menos una capacitación de la tabla para emitir.', 'warning');
-        return;
-    }
-
-    let conf = await Swal.fire({
-        title: `¿Emitir ${lista.length} documento(s) en un solo PDF?`,
-        html: `Se consolidarán todas las constancias y certificados seleccionados de <strong>${escHtmlInd(indPersonaActual.pers_nom)}</strong> con su código QR oficial.`,
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: '#dc3545',
-        confirmButtonText: '<i class="fa fa-file-pdf-o mr-1"></i> Sí, Emitir Todo',
-        cancelButtonText: 'Cancelar'
-    });
-    if (!conf.isConfirmed) return;
-
-    Swal.fire({
-        title: 'Emitiendo Documentos del Servidor',
-        html: `
-            <div class="mb-2 text-muted small">Compilando constancias y certificados con QR oficial...</div>
-            <div class="progress" style="height: 20px; border-radius: 10px;">
-                <div id="ind-pdf-bar" class="progress-bar progress-bar-striped progress-bar-animated bg-danger" style="width: 0%;">0%</div>
-            </div>
-            <div id="ind-pdf-txt" class="mt-2 font-weight-bold text-danger">0 de ${lista.length}</div>
-        `,
-        allowOutsideClick: false,
-        showConfirmButton: false
-    });
-
-    try {
-        let doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-        let primeraPagina = true;
-
-        for (let i = 0; i < lista.length; i++) {
-            let c = lista[i];
-            let plantilla = await obtenerPlantillaPorTipoAsync(c.tipo_documento);
-            if (!plantilla || !plantilla.plant_id) {
-                throw new Error('No hay plantilla maestra configurada para ' + c.tipo_documento);
-            }
-            let jsonData = await fetchJSONBackendAsync(c.temd_id, plantilla.plant_id);
-            let jsonFront = jsonData.front || jsonData;
-            let jsonBack  = jsonData.back || null;
-            let bgFront   = plantilla.bg_anverso || jsonData.bgFrontUrl || "";
-            let bgBack    = plantilla.bg_reverso || jsonData.bgBackUrl || "";
-
-            let imgFront = await renderCanvasConQRAsync(fabricCanvasD, jsonFront, bgFront, jsonData, 0.92, 1.8);
-            if (!primeraPagina) doc.addPage();
-            primeraPagina = false;
-            doc.addImage(imgFront, 'JPEG', 0, 0, 297, 210);
-
-            if (jsonBack && Object.keys(jsonBack).length > 0) {
-                let imgBack = await renderCanvasConQRAsync(fabricCanvasP, jsonBack, bgBack, null, 0.92, 1.8);
-                doc.addPage();
-                doc.addImage(imgBack, 'JPEG', 0, 0, 297, 210);
-            }
-
-            let pct = Math.round(((i + 1) / lista.length) * 100);
-            $('#ind-pdf-bar').css('width', pct + '%').text(pct + '%');
-            $('#ind-pdf-txt').text(`${i + 1} de ${lista.length}`);
-            await new Promise(r => setTimeout(r, 40));
-        }
-
-        let nomLimpio = String(indPersonaActual.pers_nom || 'Servidor').replace(/[^a-zA-Z0-9]+/g, '_').substring(0, 30);
-        let dniLimpio = String(indPersonaActual.pers_dni || '').replace(/[^0-9A-Za-z]/g, '');
-        doc.save(`Documentos_${nomLimpio}_${dniLimpio}.pdf`);
-        Swal.fire('¡Emisión Completada!', `Se generó y descargó el PDF consolidado con ${lista.length} documento(s) de ${indPersonaActual.pers_nom}.`, 'success');
-    } catch (err) {
-        console.error(err);
-        Swal.fire('Error', 'Ocurrió un problema al generar los documentos: ' + err, 'error');
-    }
-}
-
-async function enviarTodoPersonaCorreo() {
-    if (!indPersonaActual) {
-        Swal.fire('Seleccione un servidor', 'Primero seleccione una persona en el buscador superior.', 'info');
-        return;
-    }
-    if (!indPersonaActual.pers_correo || indPersonaActual.pers_correo.trim() === '') {
-        Swal.fire('Sin correo registrado', `${indPersonaActual.pers_nom} no cuenta con correo electrónico registrado en el Padrón de Personal.`, 'warning');
-        return;
-    }
-    let lista = obtenerCursosSeleccionadosPersona();
-    if (lista.length === 0) {
-        Swal.fire('Sin selección', 'Marque al menos una capacitación de la tabla para enviar por correo.', 'warning');
-        return;
-    }
-
-    let conf = await Swal.fire({
-        title: `¿Enviar ${lista.length} documento(s) por correo?`,
-        html: `Se enviarán a <strong>${escHtmlInd(indPersonaActual.pers_correo)}</strong> con el formato formal del Hospital San Juan de Lurigancho.`,
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: '#005c97',
-        confirmButtonText: '<i class="fa fa-envelope mr-1"></i> Sí, Enviar Todo',
-        cancelButtonText: 'Cancelar'
-    });
-    if (!conf.isConfirmed) return;
-
-    Swal.fire({
-        title: 'Enviando Documentos por Correo...',
-        html: `<div id="ind_mail_prog_txt">Procesando 0 de ${lista.length}...</div>`,
-        allowOutsideClick: false,
-        showConfirmButton: false,
-        didOpen: () => { Swal.showLoading(); }
-    });
-
-    let enviados = 0;
-    let errores = [];
-    for (let i = 0; i < lista.length; i++) {
-        let c = lista[i];
-        $('#ind_mail_prog_txt').text(`Enviando ${i + 1} de ${lista.length}: ${c.tem_nom}`);
-        try {
-            let pdfDataUri = await generarPDFBase64CursoPersona(c.temd_id, c.tipo_documento);
-            let respRaw = await $.post("../../controller/plantilla.php?op=enviar_documento_correo", {
-                temd_id: c.temd_id,
-                tipo_doc: c.tipo_documento,
-                pdf_base64: pdfDataUri
-            });
-            let res = typeof respRaw === 'string' ? JSON.parse(respRaw) : respRaw;
-            if (res.ok) {
-                enviados++;
-            } else if (res.smtp_no_configurado) {
-                Swal.fire({
-                    title: 'Correo SMTP no configurado',
-                    html: 'Active y configure su cuenta remitente en <b>Cuentas de Usuario → Configurar Correo (SMTP)</b>.',
-                    icon: 'info',
-                    showCancelButton: true,
-                    confirmButtonText: 'Ir a Configurar SMTP',
-                    cancelButtonText: 'Cerrar'
-                }).then(r => { if (r.isConfirmed) window.location.href = '../AdminMntUsuario/?open_smtp=1'; });
-                return;
-            } else {
-                errores.push(`${c.tem_nom}: ${res.mensaje || 'Error'}`);
-            }
-        } catch (err) {
-            errores.push(`${c.tem_nom}: ${String(err)}`);
-        }
-    }
-
-    let htmlRes = `<p class="mb-1"><strong>Documentos enviados:</strong> ${enviados} de ${lista.length}</p>`;
-    htmlRes += `<p class="small text-muted mb-0">Destinatario: <strong>${escHtmlInd(indPersonaActual.pers_correo)}</strong></p>`;
-    if (errores.length > 0) {
-        htmlRes += `<div class="alert alert-danger small text-left mt-2 mb-0" style="max-height:110px;overflow:auto;">${errores.map(escHtmlInd).join('<br>')}</div>`;
-    }
-    Swal.fire({ title: 'Resumen de Envío Individual', html: htmlRes, icon: enviados > 0 ? 'success' : 'warning' });
-}
-
-function exportarCursosPersonaCSV() {
-    if (!indPersonaActual || indCursosFiltered.length === 0) {
-        Swal.fire('Sin datos', 'Seleccione un servidor con capacitaciones para exportar.', 'info');
-        return;
-    }
-    let csv = "data:text/csv;charset=utf-8,\uFEFF";
-    csv += ["DNI", "Servidor", "Año", "Código QR", "Capacitación", "Unidad Organizadora", "Participación", "Documento", "Modalidad", "Horas", "Estado"].join(";") + "\r\n";
-    indCursosFiltered.forEach(c => {
-        csv += [
-            indPersonaActual.pers_dni, indPersonaActual.pers_nom,
-            c.tem_year, c.codigo_qr, c.tem_nom, c.unidad_organica,
-            c.tip_part, c.tipo_documento, c.modalidad, c.duracion_horas, c.fase_estado
-        ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(";") + "\r\n";
-    });
-    let dniLimpio = String(indPersonaActual.pers_dni || 'servidor').replace(/[^0-9A-Za-z]/g, '');
-    triggerDownloadLink(encodeURI(csv), `Capacitaciones_${dniLimpio}.csv`);
-}
-
-$(document).ready(function() {
-    if ($('#ind_pers_id').length) {
-        $('#ind_pers_id').select2({
-            width: '100%',
-            placeholder: 'Seleccione o escriba DNI / Nombre del servidor...',
-            allowClear: true
-        });
-
-        $('#tab-modo-persona').on('shown.bs.tab', function() {
-            cargarComboPersonalEmision();
-        });
-
-        $('#ind_pers_id').on('change', function() {
-            cargarCursosEmisionPersona($(this).val());
-        });
-
-        $('#ind_filtro_anio, #ind_filtro_tipo').on('change', function() {
-            aplicarFiltrosIndPersona();
-        });
-
-        $('#ind_custom_search').on('keyup', function() {
-            aplicarFiltrosIndPersona();
-        });
-
-        $('#ind_custom_limit').on('change', function() {
-            indCurrentLimit = parseInt($(this).val(), 10) || 10;
-            indCurrentPage = 1;
-            renderTablaEmisionPersona();
-        });
-
-        $('#btnIndPrev').on('click', function() {
-            if (indCurrentPage > 1) {
-                indCurrentPage--;
-                renderTablaEmisionPersona();
-            }
-        });
-
-        $('#btnIndNext').on('click', function() {
-            let totalPages = Math.ceil(indCursosFiltered.length / indCurrentLimit) || 1;
-            if (indCurrentPage < totalPages) {
-                indCurrentPage++;
-                renderTablaEmisionPersona();
-            }
-        });
-
-        $('#chk_all_ind_cursos').on('change', function() {
-            let marcar = $(this).is(':checked');
-            indCursosFiltered.forEach(c => {
-                if (marcar) indSelectedIds.add(String(c.temd_id));
-                else indSelectedIds.delete(String(c.temd_id));
-            });
-            $('.chk-ind-curso').prop('checked', marcar);
-            actualizarContadorSeleccionInd();
-        });
-
-        $(document).on('change', '.chk-ind-curso', function() {
-            let id = String($(this).val());
-            if ($(this).is(':checked')) indSelectedIds.add(id);
-            else indSelectedIds.delete(id);
-            actualizarContadorSeleccionInd();
-        });
-    }
-});

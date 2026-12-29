@@ -202,7 +202,7 @@
                                 <div id="contenedor_reproductor" class="bg-dark rounded text-center p-2 mb-3"></div>
                                 <div class="d-flex flex-wrap justify-content-between align-items-center">
                                     <small class="text-muted"><i class="fa fa-lock mr-1"></i> Visualice el video completo (sin adelantar) para habilitar la evaluación final.</small>
-                                    <button type="button" id="btn_ir_evaluacion" class="btn btn-success font-weight-bold px-4 mt-2 mt-sm-0" disabled onclick="mostrarEvaluacionFinal()">
+                                    <button type="button" id="btn_ir_evaluacion" class="btn btn-primary font-weight-bold px-4 mt-2 mt-sm-0" disabled onclick="mostrarEvaluacionFinal()">
                                         Continuar a Evaluación Final <i class="fa fa-arrow-right ml-1"></i>
                                     </button>
                                 </div>
@@ -213,7 +213,7 @@
                                 <h5 class="font-weight-bold text-success mb-2"><i class="fa fa-check-square-o mr-2"></i> Paso 3: Evaluación Final de Aprobación</h5>
                                 <div class="alert alert-warning small">Nota mínima requerida para obtener su constancia: <strong id="lbl_nota_min_eval">14</strong> puntos.</div>
                                 <div id="contenedor_preg_final"></div>
-                                <button type="button" class="btn btn-success btn-lg font-weight-bold mt-3 px-4" onclick="enviarEvaluacionFinal()">
+                                <button type="button" class="btn btn-primary btn-lg font-weight-bold mt-3 px-4" onclick="enviarEvaluacionFinal()">
                                     <i class="fa fa-check mr-1"></i> Calificar y Finalizar
                                 </button>
                             </div>
@@ -229,7 +229,7 @@
                                     <div><small class="text-muted d-block font-weight-bold">CÓDIGO</small><strong class="h5 text-primary mb-0" id="lbl_cod_const_ok">---</strong></div>
                                 </div>
                                 <div>
-                                    <button type="button" class="btn btn-danger btn-lg font-weight-bold rounded-pill px-5 shadow" onclick="descargarConstanciaCursoVirtual()">
+                                    <button type="button" class="btn btn-primary btn-lg font-weight-bold rounded-pill px-5 shadow" onclick="descargarConstanciaCursoVirtual()">
                                         <i class="fa fa-file-pdf-o mr-2"></i> Descargar Constancia PDF
                                     </button>
                                 </div>

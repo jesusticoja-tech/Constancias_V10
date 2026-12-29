@@ -4,7 +4,6 @@
 
 let chartUsuMes = null;
 let chartUsuMod = null;
-let calendarObj = null;
 let misCursosData = [];
 let fabricCanvasD = null;
 let fabricCanvasP = null;
@@ -13,8 +12,9 @@ $(document).ready(function() {
     if (typeof fabric !== 'undefined') {
         fabric.Text.prototype.textBaseline = 'alphabetic';
         fabric.Textbox.prototype.textBaseline = 'alphabetic';
-        if ($('#canvasD').length) fabricCanvasD = new fabric.Canvas('canvasD', { backgroundColor: '#ffffff' });
-        if ($('#canvasP').length) fabricCanvasP = new fabric.Canvas('canvasP', { backgroundColor: '#ffffff' });
+        fabric.Object.prototype.objectCaching = false;
+        if ($('#canvasD').length) fabricCanvasD = new fabric.Canvas('canvasD', { width: 1123, height: 794, backgroundColor: '#ffffff' });
+        if ($('#canvasP').length) fabricCanvasP = new fabric.Canvas('canvasP', { width: 1123, height: 794, backgroundColor: '#ffffff' });
     }
 
     cargarPortalUsuario();
@@ -53,9 +53,6 @@ function cargarPortalUsuario() {
             misCursosData = Array.isArray(res.mis_cursos) ? res.mis_cursos : [];
             renderMisCursos();
             renderProgramadas(res.programadas || []);
-
-            // 4. Calendario
-            renderCalendario(res.calendario || []);
         } catch (e) {
             console.error("Error procesando portal:", e);
         }
@@ -121,12 +118,13 @@ function renderMisCursos() {
     let html = '';
     filtrados.forEach(c => {
         let concluido = String(c.fase_estado || '').toUpperCase() === 'CONCLUIDO';
+        let publicado = parseInt(c.publicado_consulta || 0, 10) === 1;
         let badgeEst = concluido
             ? '<span class="badge badge-success">Concluido</span>'
             : '<span class="badge badge-warning">En Proceso</span>';
-        let btnDoc = concluido
+        let btnDoc = (concluido && publicado)
             ? `<button class="btn btn-outline-danger btn-sm font-weight-bold" onclick="descargarDocumento(${parseInt(c.temd_id)}, '${escapeHtml(c.tipo_doc)}')"><i class="fa fa-file-pdf-o mr-1"></i> ${escapeHtml(c.tipo_doc)}</button>`
-            : '<span class="text-muted small">Pendiente</span>';
+            : (concluido ? '<span class="badge badge-light border text-muted">En emisión</span>' : '<span class="text-muted small">Pendiente</span>');
 
         html += `
             <tr>
@@ -168,42 +166,6 @@ function renderProgramadas(lista) {
     $tbody.html(html);
 }
 
-function renderCalendario(eventos) {
-    let calendarEl = document.getElementById('calendar_programacion');
-    if (!calendarEl || typeof FullCalendar === 'undefined') return;
-
-    if (calendarObj) {
-        calendarObj.destroy();
-    }
-
-    let esMovil = window.innerWidth < 768;
-    calendarObj = new FullCalendar.Calendar(calendarEl, {
-        initialView: esMovil ? 'listMonth' : 'dayGridMonth',
-        locale: 'es',
-        height: 'auto',
-        contentHeight: 'auto',
-        headerToolbar: {
-            left: 'prev,next today',
-            center: 'title',
-            right: esMovil ? 'listMonth,dayGridMonth' : 'dayGridMonth,listMonth'
-        },
-        events: eventos,
-        eventClick: function(info) {
-            let p = info.event.extendedProps || {};
-            $('#ev_titulo').text(info.event.title);
-            $('#ev_estado').text(p.estado || '-');
-            $('#ev_unidad').text(p.unidad || '-');
-            $('#ev_modalidad').text(p.modalidad || '-');
-            $('#ev_fechas').text((p.fecha_inicio || '-') + (p.fecha_fin && p.fecha_fin !== p.fecha_inicio ? ' al ' + p.fecha_fin : ''));
-            $('#ev_horario').text(p.horario || 'Por definir');
-            $('#ev_horas').text((p.horas || 0) + ' horas');
-            $('#ev_lugar').text(p.lugar || 'Por definir');
-            $('#modalEventoCalendario').modal('show');
-        }
-    });
-    calendarObj.render();
-}
-
 // =========================================================================
 // GENERACIÓN DE PDF DEL USUARIO (USA EL MISMO MOTOR RESPONSIVO)
 // =========================================================================
@@ -215,32 +177,46 @@ function descargarDocumento(temd_id, tipoDoc) {
 
     Swal.fire({ title: 'Generando PDF...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
 
-    $.post("../../controller/plantilla.php?op=mostrar_maestra_por_tipo", { tipo_doc: tipoDoc }, function(resPlant) {
-        let plantilla = null;
-        try {
-            let parsed = typeof resPlant === 'string' ? JSON.parse(resPlant) : resPlant;
-            if (parsed && parsed.plant_id) plantilla = parsed;
-        } catch (e) {}
+    const generarDinamico = () => {
+        $.post("../../controller/plantilla.php?op=mostrar_maestra_por_tipo", { tipo_doc: tipoDoc }, function(resPlant) {
+            let plantilla = null;
+            try {
+                let parsed = typeof resPlant === 'string' ? JSON.parse(resPlant) : resPlant;
+                if (parsed && parsed.plant_id) plantilla = parsed;
+            } catch (e) {}
 
-        if (!plantilla) {
-            Swal.fire('Sin Plantilla', 'No hay una plantilla maestra configurada para ' + tipoDoc, 'warning');
+            if (!plantilla) {
+                Swal.fire('Sin Plantilla', 'No hay una plantilla maestra configurada para ' + tipoDoc, 'warning');
+                return;
+            }
+
+            $.post("../../controller/plantilla.php?op=generar_json_impresion", {
+                temd_id: temd_id,
+                plant_id: plantilla.plant_id
+            }, function(data) {
+                Swal.close();
+                try {
+                    let jsonGenerado = typeof data === 'object' ? data : JSON.parse(data);
+                    if (jsonGenerado.error) { Swal.fire('Error', jsonGenerado.error, 'warning'); return; }
+                    generarPDFUsuario(jsonGenerado, plantilla, temd_id);
+                } catch (e) {
+                    Swal.fire('Error', 'No se pudo procesar el documento.', 'error');
+                }
+            });
+        });
+    };
+
+    // Entregar el PDF firmado criptográficamente (Firma Perú / PAdES) si ya existe
+    $.post("../../controller/firmaperu.php?op=verificar_firmado_temd", { temd_id: temd_id }, function(fpRes) {
+        let fp = typeof fpRes === 'string' ? JSON.parse(fpRes) : fpRes;
+        if (fp && fp.ok && fp.tiene_firmado && fp.url) {
+            $.post("../../controller/consulta.php?op=registrar_descarga", { temd_id: temd_id, origen: "PORTAL_USUARIO" });
+            Swal.close();
+            window.open(fp.url, '_blank');
             return;
         }
-
-        $.post("../../controller/plantilla.php?op=generar_json_impresion", {
-            temd_id: temd_id,
-            plant_id: plantilla.plant_id
-        }, function(data) {
-            Swal.close();
-            try {
-                let jsonGenerado = typeof data === 'object' ? data : JSON.parse(data);
-                if (jsonGenerado.error) { Swal.fire('Error', jsonGenerado.error, 'warning'); return; }
-                generarPDFUsuario(jsonGenerado, plantilla, temd_id);
-            } catch (e) {
-                Swal.fire('Error', 'No se pudo procesar el documento.', 'error');
-            }
-        });
-    });
+        generarDinamico();
+    }).fail(generarDinamico);
 }
 
 function generarPDFUsuario(jsonGenerado, plantillaData, temd_id) {
@@ -253,141 +229,35 @@ function generarPDFUsuario(jsonGenerado, plantillaData, temd_id) {
     let bgFrontUrl = plantillaData.bg_anverso || jsonGenerado.bgFrontUrl || "";
     let bgBackUrl = plantillaData.bg_reverso || jsonGenerado.bgBackUrl || "";
 
-    fabricCanvasD.clear();
-    fabricCanvasD.loadFromJSON(jsonFront, function() {
-        ajustarTextosResponsivosCanvas(fabricCanvasD, jsonFront);
-        aplicarFondoCanvas(fabricCanvasD, bgFrontUrl, function() {
-            estamparQRValidezCanvas(fabricCanvasD, jsonGenerado, function() {
-                let imgFront = fabricCanvasD.toDataURL({ format: 'jpeg', quality: 1.0, multiplier: 2.5 });
-                if (jsonBack && Object.keys(jsonBack).length > 0) {
-                    fabricCanvasP.clear();
-                    fabricCanvasP.loadFromJSON(jsonBack, function() {
-                        ajustarTextosResponsivosCanvas(fabricCanvasP, jsonBack);
-                        aplicarFondoCanvas(fabricCanvasP, bgBackUrl, function() {
-                            let imgBack = fabricCanvasP.toDataURL({ format: 'jpeg', quality: 1.0, multiplier: 2.5 });
-                            let doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-                            doc.addImage(imgFront, 'JPEG', 0, 0, 297, 210);
-                            doc.addPage();
-                            doc.addImage(imgBack, 'JPEG', 0, 0, 297, 210);
-                            window.open(doc.output('bloburl'), '_blank');
+    esperarFuentesPlantilla(function() {
+        fabricCanvasD.clear();
+        fabricCanvasD.loadFromJSON(jsonFront, function() {
+            ajustarTextosResponsivosCanvas(fabricCanvasD, jsonFront);
+            aplicarFondoCanvas(fabricCanvasD, bgFrontUrl, function() {
+                estamparQRValidezCanvas(fabricCanvasD, jsonGenerado, function() {
+                    let imgFront = fabricCanvasD.toDataURL({ format: 'jpeg', quality: 1.0, multiplier: 2.5 });
+                    if (jsonBack && Object.keys(jsonBack).length > 0) {
+                        fabricCanvasP.clear();
+                        fabricCanvasP.loadFromJSON(jsonBack, function() {
+                            ajustarTextosResponsivosCanvas(fabricCanvasP, jsonBack);
+                            aplicarFondoCanvas(fabricCanvasP, bgBackUrl, function() {
+                                let imgBack = fabricCanvasP.toDataURL({ format: 'jpeg', quality: 1.0, multiplier: 2.5 });
+                                let doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+                                doc.addImage(imgFront, 'JPEG', 0, 0, 297, 210);
+                                doc.addPage();
+                                doc.addImage(imgBack, 'JPEG', 0, 0, 297, 210);
+                                window.open(doc.output('bloburl'), '_blank');
+                            });
                         });
-                    });
-                } else {
-                    let doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-                    doc.addImage(imgFront, 'JPEG', 0, 0, 297, 210);
-                    window.open(doc.output('bloburl'), '_blank');
-                }
+                    } else {
+                        let doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+                        doc.addImage(imgFront, 'JPEG', 0, 0, 297, 210);
+                        window.open(doc.output('bloburl'), '_blank');
+                    }
+                });
             });
         });
     });
-}
-
-function estamparQRValidezCanvas(fCanvas, jsonMeta, callback) {
-    if (!fCanvas || !jsonMeta || (!jsonMeta.qr_verif_url && !jsonMeta.qr_data_url)) {
-        if (callback) callback();
-        return;
-    }
-    let imgSrc = jsonMeta.qr_data_url || '';
-    if (typeof QRious !== 'undefined' && jsonMeta.qr_verif_url) {
-        let qr = new QRious({ value: jsonMeta.qr_verif_url, size: 240, level: 'M', background: '#ffffff', foreground: '#0f172a' });
-        imgSrc = qr.toDataURL('image/png');
-    }
-    if (!imgSrc) { if (callback) callback(); return; }
-
-    fabric.Image.fromURL(imgSrc, function(qrImg) {
-        if (!qrImg || !qrImg.width) {
-            if (callback) callback();
-            return;
-        }
-        let qrSize = 84;
-        let posX = fCanvas.width - qrSize - 32;
-        let posY = 122;
-        qrImg.set({
-            left: posX,
-            top: posY,
-            scaleX: qrSize / qrImg.width,
-            scaleY: qrSize / qrImg.height,
-            originX: 'left',
-            originY: 'top'
-        });
-        let codTxt = jsonMeta.codigo_registro ? ('Validez QR\n' + jsonMeta.codigo_registro) : 'Validez QR';
-        let lblQR = new fabric.Textbox(codTxt, {
-            left: posX + (qrSize / 2),
-            top: posY + qrSize + 4,
-            width: 115,
-            fontSize: 9,
-            fontFamily: 'Montserrat',
-            fontWeight: 'bold',
-            fill: '#334155',
-            textAlign: 'center',
-            originX: 'center'
-        });
-        fCanvas.add(qrImg, lblQR);
-        fCanvas.renderAll();
-        if (callback) callback();
-    });
-}
-
-function ajustarTextosResponsivosCanvas(fCanvas, jsonObj) {
-    if (!fCanvas) return;
-    if (jsonObj && jsonObj.width && jsonObj.height) {
-        fCanvas.setDimensions({ width: jsonObj.width, height: jsonObj.height });
-    }
-    let maxSafeW = fCanvas.width - 70;
-    fCanvas.getObjects().forEach(obj => {
-        if (!obj || (obj.type !== 'textbox' && obj.type !== 'text' && obj.type !== 'i-text')) return;
-
-        let sx = obj.scaleX || 1;
-        let sy = obj.scaleY || 1;
-        if (sx !== 1 || sy !== 1) {
-            if (obj.type === 'textbox') {
-                obj.set({ width: Math.max(80, Math.round((obj.width || 300) * sx)), fontSize: Math.max(9, Math.round((obj.fontSize || 14) * sy)), scaleX: 1, scaleY: 1 });
-            } else {
-                obj.set({ fontSize: Math.max(9, Math.round((obj.fontSize || 14) * Math.min(sx, sy))), scaleX: 1, scaleY: 1 });
-            }
-        }
-        if (obj.textAlign === 'justify') obj.set('textAlign', 'center');
-        if (obj.type === 'textbox') {
-            if (obj.width > maxSafeW) {
-                obj.set('width', maxSafeW);
-                if (obj.originX === 'center') obj.set('left', fCanvas.width / 2);
-            }
-            obj.initDimensions();
-        }
-
-        let fontSize = obj.fontSize || 14;
-        let minFont = Math.max(9, Math.floor(fontSize * 0.5));
-        let txtStr = obj.text || '';
-        let isShortOrSingle = txtStr.indexOf('\n') === -1 && txtStr.length <= 95;
-        if (obj.type === 'text' || obj.type === 'i-text') {
-            while (obj.getScaledWidth() > maxSafeW && fontSize > minFont) {
-                fontSize -= 1;
-                obj.set('fontSize', fontSize);
-            }
-        } else if (obj.type === 'textbox') {
-            let maxLinesAllowed = isShortOrSingle ? 2 : 5;
-            while (((obj._textLines && obj._textLines.length > maxLinesAllowed) || obj.getScaledWidth() > maxSafeW + 20) && fontSize > minFont) {
-                fontSize -= 1;
-                obj.set('fontSize', fontSize);
-                obj.initDimensions();
-            }
-        }
-        obj.setCoords();
-    });
-    fCanvas.renderAll();
-}
-
-function aplicarFondoCanvas(fCanvas, bgUrl, callback) {
-    if (bgUrl && bgUrl !== "") {
-        fabric.Image.fromURL(bgUrl, function(img) {
-            if (!img || !img.width) { callback(); return; }
-            img.set({ scaleX: fCanvas.width / img.width, scaleY: fCanvas.height / img.height, originX: 'left', originY: 'top' });
-            fCanvas.setBackgroundImage(img, function() { fCanvas.renderAll(); callback(); });
-        });
-    } else {
-        fCanvas.backgroundImage = null;
-        fCanvas.setBackgroundColor('#ffffff', function() { fCanvas.renderAll(); callback(); });
-    }
 }
 
 function escapeHtml(text) {

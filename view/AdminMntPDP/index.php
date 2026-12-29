@@ -395,121 +395,53 @@
                 <!-- TABS 3: DASHBOARD EJECUTIVO -->
                 <div class="tab-pane fade" id="dashboard" role="tabpanel" aria-labelledby="dashboard-tab">
                     
-                    <!-- 1. FILA DE KPIs PRINCIPALES (ENFOCADOS EN RESULTADOS REALES Y PDP) -->
-                    <section class="row mb-3">
-                        <div class="col-12 col-md-6 col-xl-3 mb-3">
-                            <div class="widget-card widget-success h-100 shadow-sm border-0" style="border-radius: 12px;">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="widget-title text-muted text-uppercase small font-weight-bold">Asistencias Totales</div>
-                                        <div class="widget-value text-success font-weight-bold my-1" style="font-size: 2rem;" id="dash_kpi_capacitados">0</div>
-                                        <small class="text-muted">Participantes registrados</small>
-                                    </div>
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:44px;height:44px;background:rgba(16,185,129,0.12);color:#10b981;">
-                                        <i class="fa fa-users fa-lg"></i>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-12 col-md-6 col-xl-3 mb-3">
-                            <div class="widget-card widget-primary h-100 shadow-sm border-0" style="border-radius: 12px;">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="widget-title text-muted text-uppercase small font-weight-bold">Capacitaciones Totales</div>
-                                        <div class="widget-value text-primary font-weight-bold my-1" style="font-size: 2rem;" id="dash_kpi_total_cap">0</div>
-                                        <small class="text-muted">Acciones según filtros</small>
-                                    </div>
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:44px;height:44px;background:rgba(37,99,235,0.12);color:#2563eb;">
-                                        <i class="fa fa-book fa-lg"></i>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-12 col-md-6 col-xl-3 mb-3">
-                            <div class="widget-card widget-warning h-100 shadow-sm border-0" style="border-radius: 12px;">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="widget-title text-muted text-uppercase small font-weight-bold">Pendientes por Ejecutar</div>
-                                        <div class="widget-value text-warning font-weight-bold my-1" style="font-size: 2rem;" id="dash_kpi_pendientes">0</div>
-                                        <small class="text-muted">Planificadas / en curso</small>
-                                    </div>
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:44px;height:44px;background:rgba(245,158,11,0.14);color:#d97706;">
-                                        <i class="fa fa-clock-o fa-lg"></i>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-12 col-md-6 col-xl-3 mb-3">
-                            <div class="widget-card widget-info h-100 shadow-sm border-0" style="border-radius: 12px;">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="widget-title text-muted text-uppercase small font-weight-bold">Capacitaciones Finalizadas</div>
-                                        <div class="widget-value text-info font-weight-bold my-1" style="font-size: 2rem;" id="dash_kpi_finalizadas">0</div>
-                                        <small class="text-info font-weight-bold" id="dash_kpi_tasa_cump">0% de avance</small>
-                                    </div>
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:44px;height:44px;background:rgba(6,182,212,0.12);color:#0891b2;">
-                                        <i class="fa fa-check-square-o fa-lg"></i>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    <!-- 1B. SEGUNDA FILA DE KPIs ESTRATÉGICOS -->
+                    <!-- 1. FILA ÚNICA DE KPIs RESUMIDOS (4 TARJETAS CLAVE) -->
                     <section class="row mb-4">
                         <div class="col-12 col-md-6 col-xl-3 mb-3 mb-xl-0">
-                            <div class="widget-card h-100 shadow-sm border-0" style="border-left: 4px solid #8b5cf6 !important; border-radius: 12px;">
+                            <div class="widget-card h-100">
                                 <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="widget-title text-muted text-uppercase small font-weight-bold">Beneficiarios Planificados</div>
-                                        <div class="widget-value font-weight-bold my-1" style="font-size: 1.85rem; color:#7c3aed;" id="dash_kpi_beneficiarios">0</div>
-                                        <small class="text-muted">Meta total de cupos</small>
+                                    <div style="min-width:0;">
+                                        <div class="widget-title">Asistencias Totales</div>
+                                        <div class="widget-value my-1" style="font-size: 1.75rem;" id="dash_kpi_capacitados">0</div>
+                                        <small class="text-muted">Meta planif.: <strong class="text-dark" id="dash_kpi_beneficiarios">0</strong></small>
                                     </div>
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:44px;height:44px;background:rgba(124,58,237,0.12);color:#7c3aed;">
-                                        <i class="fa fa-graduation-cap fa-lg"></i>
-                                    </span>
+                                    <span class="hsjl-icon-badge"><i class="fa fa-users"></i></span>
                                 </div>
                             </div>
                         </div>
                         <div class="col-12 col-md-6 col-xl-3 mb-3 mb-xl-0">
-                            <div class="widget-card h-100 shadow-sm border-0" style="border-left: 4px solid #0d9488 !important; border-radius: 12px;">
+                            <div class="widget-card h-100">
                                 <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="widget-title text-muted text-uppercase small font-weight-bold">Presupuesto PDP</div>
-                                        <div class="widget-value font-weight-bold my-1" style="font-size: 1.65rem; color:#0d9488;" id="dash_kpi_presupuesto">S/ 0.00</div>
-                                        <small class="text-muted">Directos + Indirectos</small>
+                                    <div style="min-width:0;">
+                                        <div class="widget-title">Capacitaciones PDP</div>
+                                        <div class="widget-value my-1" style="font-size: 1.75rem;" id="dash_kpi_total_cap">0</div>
+                                        <small class="text-muted"><strong class="text-dark" id="dash_kpi_unidades_pdp">0</strong> unidades &middot; Virt/Pres: <strong class="text-dark" id="dash_kpi_modalidad">0 / 0</strong></small>
                                     </div>
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:44px;height:44px;background:rgba(13,148,136,0.12);color:#0d9488;">
-                                        <i class="fa fa-money fa-lg"></i>
-                                    </span>
+                                    <span class="hsjl-icon-badge"><i class="fa fa-book"></i></span>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-12 col-md-6 col-xl-3 mb-3 mb-xl-0">
-                            <div class="widget-card h-100 shadow-sm border-0" style="border-left: 4px solid #0284c7 !important; border-radius: 12px;">
+                        <div class="col-12 col-md-6 col-xl-3 mb-3 mb-md-0">
+                            <div class="widget-card h-100">
                                 <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="widget-title text-muted text-uppercase small font-weight-bold">Virtual vs Presencial</div>
-                                        <div class="widget-value font-weight-bold my-1" style="font-size: 1.7rem; color:#0284c7;" id="dash_kpi_modalidad">0 / 0</div>
-                                        <small class="text-muted">Distribución por modalidad</small>
+                                    <div style="min-width:0;">
+                                        <div class="widget-title">Avance de Ejecución</div>
+                                        <div class="widget-value my-1" style="font-size: 1.75rem;"><span id="dash_kpi_finalizadas">0</span> <small class="text-muted font-weight-normal" style="font-size:0.75rem;">Finalizadas</small></div>
+                                        <small class="text-muted"><strong class="text-primary" id="dash_kpi_tasa_cump">0% de avance</strong> &middot; <strong class="text-dark" id="dash_kpi_pendientes">0</strong> pend.</small>
                                     </div>
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:44px;height:44px;background:rgba(2,132,199,0.12);color:#0284c7;">
-                                        <i class="fa fa-laptop fa-lg"></i>
-                                    </span>
+                                    <span class="hsjl-icon-badge"><i class="fa fa-check-square-o"></i></span>
                                 </div>
                             </div>
                         </div>
                         <div class="col-12 col-md-6 col-xl-3">
-                            <div class="widget-card h-100 shadow-sm border-0" style="border-left: 4px solid #db2777 !important; border-radius: 12px;">
+                            <div class="widget-card h-100">
                                 <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="widget-title text-muted text-uppercase small font-weight-bold">Unidades Solicitantes</div>
-                                        <div class="widget-value font-weight-bold my-1" style="font-size: 1.85rem; color:#db2777;" id="dash_kpi_unidades_pdp">0</div>
-                                        <small class="text-muted">Áreas con PDP asignado</small>
+                                    <div style="min-width:0;">
+                                        <div class="widget-title">Presupuesto PDP</div>
+                                        <div class="widget-value my-1" style="font-size: 1.65rem;" id="dash_kpi_presupuesto">S/ 0.00</div>
+                                        <small class="text-muted">Directos + Indirectos</small>
                                     </div>
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:44px;height:44px;background:rgba(219,39,119,0.12);color:#db2777;">
-                                        <i class="fa fa-building-o fa-lg"></i>
-                                    </span>
+                                    <span class="hsjl-icon-badge"><i class="fa fa-money"></i></span>
                                 </div>
                             </div>
                         </div>

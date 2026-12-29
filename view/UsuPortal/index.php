@@ -8,10 +8,8 @@
     <?php require_once("../html/MainHead.php"); ?>
     <title>Mi Portal de Capacitaciones | Hospital SJL</title>
 
-    <!-- ApexCharts, FullCalendar, Fabric.js, jsPDF -->
+    <!-- ApexCharts, Fabric.js, jsPDF -->
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/locales/es.global.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Great+Vibes&family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,600;1,700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Roboto:ital,wght@0,400;0,700;1,400&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -66,9 +64,6 @@
         .bg-grad-success { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
         .bg-grad-info { background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); }
         .bg-grad-warning { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
-
-        #calendar_programacion { min-height: 500px; }
-        .fc-event { cursor: pointer; font-weight: 600; font-size: 0.8rem; padding: 2px 4px; border-radius: 4px; }
     </style>
 </head>
 <body class="d-flex flex-column min-vh-100">
@@ -238,62 +233,12 @@
                 </div>
             </div>
 
-            <!-- CALENDARIO DE TEMAS PROGRAMADOS -->
-            <div id="seccion-calendario" class="dash-card" style="border-top: 4px solid #10b981;">
-                <div class="dash-card-header bg-white">
-                    <h6 class="dash-card-title text-success"><i class="fa fa-calendar mr-2"></i> Calendario de Capacitaciones Programadas</h6>
-                    <div class="small">
-                        <span class="badge badge-primary mr-1">Planificado</span>
-                        <span class="badge badge-success">Concluido</span>
-                    </div>
-                </div>
-                <div class="dash-card-body">
-                    <div id="calendar_programacion"></div>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- MODAL DETALLE DE EVENTO DEL CALENDARIO -->
-    <div id="modalEventoCalendario" class="modal fade" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content border-0 shadow-lg modal-custom-radius">
-                <div class="modal-header bg-white border-bottom-0">
-                    <h5 class="modal-title tx-uppercase tx-bold text-primary mb-0">
-                        <i class="fa fa-calendar-o mr-2"></i> Detalle de Capacitación
-                    </h5>
-                    <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <div class="form-section-title">
-                        <i class="fa fa-info-circle mr-2"></i> 1. Información de la Capacitación
-                    </div>
-                    <h6 id="ev_titulo" class="font-weight-bold text-dark mb-3"></h6>
-                    <div class="modal-detail-box">
-                        <div class="modal-detail-item"><span class="modal-detail-label">Estado</span><span class="modal-detail-value" id="ev_estado"></span></div>
-                        <div class="modal-detail-item"><span class="modal-detail-label">Unidad</span><span class="modal-detail-value" id="ev_unidad"></span></div>
-                        <div class="modal-detail-item"><span class="modal-detail-label">Modalidad</span><span class="modal-detail-value" id="ev_modalidad"></span></div>
-                        <div class="modal-detail-item"><span class="modal-detail-label">Fechas</span><span class="modal-detail-value" id="ev_fechas"></span></div>
-                        <div class="modal-detail-item"><span class="modal-detail-label">Horario</span><span class="modal-detail-value" id="ev_horario"></span></div>
-                        <div class="modal-detail-item"><span class="modal-detail-label">Duración</span><span class="modal-detail-value" id="ev_horas"></span></div>
-                        <div class="modal-detail-item"><span class="modal-detail-label">Lugar</span><span class="modal-detail-value" id="ev_lugar"></span></div>
-                    </div>
-                </div>
-                <div class="modal-footer bg-light border-top-0">
-                    <button type="button" class="btn btn-outline-danger font-weight-bold shadow-sm" data-dismiss="modal">
-                        <i class="fa fa-times mr-2"></i> Cerrar
-                    </button>
-                </div>
-            </div>
         </div>
     </div>
 
     <div style="display: none; visibility: hidden; position: absolute; left: -9999px;">
-        <canvas id="canvasD" width="1100" height="800"></canvas>
-        <canvas id="canvasP" width="1100" height="800"></canvas>
+        <canvas id="canvasD" width="1123" height="794"></canvas>
+        <canvas id="canvasP" width="1123" height="794"></canvas>
     </div>
 
     <footer class="bg-white border-top py-3 text-center mt-auto">
@@ -302,6 +247,7 @@
 
     <?php require_once("../html/MainJs.php"); ?>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.min.js"></script>
+    <script type="text/javascript" src="../../public/js/pdf-canvas-helper.js?v=<?php echo filemtime('../../public/js/pdf-canvas-helper.js'); ?>"></script>
     <script type="text/javascript" src="usuportal.js?v=<?php echo filemtime('usuportal.js'); ?>"></script>
 </body>
 </html>

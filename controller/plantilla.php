@@ -160,34 +160,121 @@
             // B. Formato de la Modalidad
             $modalidadFormateada = mb_convert_case($modalidadRaw, MB_CASE_TITLE, "UTF-8");
 
-            // C. Formato Inteligente de Fechas
-            $fechasArr = array_filter(array_map('trim', explode(',', $fechas_brutas)));
+            // C. Formato Inteligente de Fechas (nunca imprime "Todas las sesiones")
             $meses = ["01"=>"enero", "02"=>"febrero", "03"=>"marzo", "04"=>"abril", "05"=>"mayo", "06"=>"junio", "07"=>"julio", "08"=>"agosto", "09"=>"setiembre", "10"=>"octubre", "11"=>"noviembre", "12"=>"diciembre"];
-            
-            $fechasTextos = [];
-            $anioF = date('Y');
-            
-            foreach($fechasArr as $f) {
-                $partes = explode('/', $f);
-                if(count($partes) == 3) {
-                    $dia_limpio = ltrim($partes[0], '0'); 
-                    $mes_idx = str_pad($partes[1], 2, '0', STR_PAD_LEFT);
-                    $nombre_mes = isset($meses[$mes_idx]) ? $meses[$mes_idx] : "enero";
-                    $fechasTextos[] = $dia_limpio . " de " . $nombre_mes;
-                    $anioF = $partes[2];
+
+            if (!function_exists('extraerFechasNormalizadasHSJL')) {
+                function extraerFechasNormalizadasHSJL($texto) {
+                    $raw = trim((string)$texto);
+                    if ($raw === '' || preg_match('/^(todas\s+las\s+sesiones|no\s+definido|sin\s+fecha|---)$/iu', $raw)) {
+                        return [];
+                    }
+                    $encontradas = [];
+                    // Capturar DD/MM/YYYY o DD-MM-YYYY
+                    if (preg_match_all('/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})\b/', $raw, $m, PREG_SET_ORDER)) {
+                        foreach ($m as $hit) {
+                            $d = (int)$hit[1];
+                            $mo = (int)$hit[2];
+                            $y = (int)$hit[3];
+                            if (checkdate($mo, $d, $y)) {
+                                $iso = sprintf('%04d-%02d-%02d', $y, $mo, $d);
+                                $encontradas[$iso] = [
+                                    'y' => sprintf('%04d', $y),
+                                    'm' => sprintf('%02d', $mo),
+                                    'd' => sprintf('%02d', $d)
+                                ];
+                            }
+                        }
+                    }
+                    // Capturar YYYY-MM-DD o YYYY/MM/DD
+                    if (preg_match_all('/\b(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\b/', $raw, $m2, PREG_SET_ORDER)) {
+                        foreach ($m2 as $hit) {
+                            $y = (int)$hit[1];
+                            $mo = (int)$hit[2];
+                            $d = (int)$hit[3];
+                            if (checkdate($mo, $d, $y)) {
+                                $iso = sprintf('%04d-%02d-%02d', $y, $mo, $d);
+                                $encontradas[$iso] = [
+                                    'y' => sprintf('%04d', $y),
+                                    'm' => sprintf('%02d', $mo),
+                                    'd' => sprintf('%02d', $d)
+                                ];
+                            }
+                        }
+                    }
+                    ksort($encontradas);
+                    return array_values($encontradas);
                 }
             }
 
-            $pron_dias = count($fechasTextos) > 1 ? "los días" : "el día";
-            
-            if (count($fechasTextos) > 1) {
-                $ultimo = array_pop($fechasTextos);
-                $f_ejecucion = implode(', ', $fechasTextos) . " y " . $ultimo . " de " . $anioF;
-            } else if (count($fechasTextos) == 1) {
-                $f_ejecucion = $fechasTextos[0] . " de " . $anioF;
+            // Prioridad: 1) sesiones específicas asistidas (pon_ds), 2) sesiones del programa (tem_ds), 3) fecha_inicio / fecha_fin
+            $fechasParsed = extraerFechasNormalizadasHSJL($fechas_brutas);
+            if (empty($fechasParsed)) {
+                $fechasParsed = extraerFechasNormalizadasHSJL($datos['fechas_curso'] ?? '');
+            }
+            if (empty($fechasParsed)) {
+                $fallbackRango = [];
+                if (!empty($datos['fecha_inicio']) && $datos['fecha_inicio'] !== '0000-00-00') {
+                    $fallbackRango[] = $datos['fecha_inicio'];
+                }
+                if (!empty($datos['fecha_fin']) && $datos['fecha_fin'] !== '0000-00-00') {
+                    $fallbackRango[] = $datos['fecha_fin'];
+                }
+                if (!empty($fallbackRango)) {
+                    $fechasParsed = extraerFechasNormalizadasHSJL(implode(', ', $fallbackRango));
+                }
+            }
+
+            $totalFechas = count($fechasParsed);
+            if ($totalFechas > 0) {
+                $pron_dias = ($totalFechas > 1) ? "los días" : "el día";
+
+                // Agrupar por año -> mes manteniendo orden cronológico
+                $porAnio = [];
+                foreach ($fechasParsed as $fp) {
+                    $porAnio[$fp['y']][$fp['m']][] = $fp['d'];
+                }
+
+                $bloquesAnio = [];
+                foreach ($porAnio as $anioKey => $mesesMap) {
+                    $numMesesEnAnio = count($mesesMap);
+                    $bloquesMes = [];
+                    foreach ($mesesMap as $mesIdx => $diasList) {
+                        $nombreMes = $meses[$mesIdx] ?? "enero";
+                        if ($numMesesEnAnio === 1) {
+                            // Mismo mes y mismo año: "06 de febrero", "06 y 08 de febrero", "06, 08 y 10 de febrero"
+                            if (count($diasList) === 1) {
+                                $diasTxt = $diasList[0];
+                            } else {
+                                $ultimoDia = array_pop($diasList);
+                                $diasTxt = implode(', ', $diasList) . " y " . $ultimoDia;
+                            }
+                        } else {
+                            // Varios meses en el mismo año: "29, 30 de enero" y "02 de febrero"
+                            $diasTxt = implode(', ', $diasList);
+                        }
+                        $bloquesMes[] = $diasTxt . " de " . $nombreMes;
+                    }
+
+                    if (count($bloquesMes) === 1) {
+                        $mesesTxt = $bloquesMes[0];
+                    } else {
+                        $ultimoMes = array_pop($bloquesMes);
+                        $mesesTxt = implode(', ', $bloquesMes) . " y " . $ultimoMes;
+                    }
+                    $bloquesAnio[] = $mesesTxt . " de " . $anioKey;
+                }
+
+                if (count($bloquesAnio) === 1) {
+                    $f_ejecucion = $bloquesAnio[0];
+                } else {
+                    $ultimoAnio = array_pop($bloquesAnio);
+                    $f_ejecucion = implode(', ', $bloquesAnio) . " y " . $ultimoAnio;
+                }
             } else {
-                $f_ejecucion = $fechas_brutas;
-                $pron_dias = ""; 
+                $anioRespaldo = !empty($datos['tem_year']) ? (string)$datos['tem_year'] : date('Y');
+                $pron_dias = "en el año";
+                $f_ejecucion = $anioRespaldo;
             }
 
             // D. Formato de la Fecha de Emisión (Hoy)
@@ -310,6 +397,20 @@
                 $decodedResp['qr_data_url'] = $qrDataUrl;
                 $decodedResp['qr_verif_url'] = $verifUrl;
                 $decodedResp['codigo_registro'] = $codigoRegistroLinea;
+
+                // Adjuntar firmas digitales (Piloto Digital / Firma Perú) registradas para este programa
+                $firmasDigitales = [];
+                if (!empty($datos['tem_id'])) {
+                    try {
+                        require_once("../models/FirmaPeru.php");
+                        $fpModelDoc = new FirmaPeru();
+                        $firmasDigitales = $fpModelDoc->obtener_firmas_digitales_tema((int)$datos['tem_id']);
+                    } catch (Throwable $e) {
+                        $firmasDigitales = [];
+                    }
+                }
+                $decodedResp['firmas_digitales'] = $firmasDigitales;
+
                 $jsonFinalOut = json_encode($decodedResp);
             } else {
                 $jsonFinalOut = $jsonPlantilla;

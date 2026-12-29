@@ -55,11 +55,11 @@
 }
 
 .modal .modal-header .modal-title {
-    font-size: 1.08rem !important;
+    font-size: 1.05rem !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
-    letter-spacing: 0.5px !important;
-    color: #0866c6 !important;
+    letter-spacing: 0.45px !important;
+    color: #005c97 !important;
     margin-bottom: 0 !important;
     line-height: 1.3;
     display: inline-flex;
@@ -68,8 +68,8 @@
 }
 
 .modal .modal-header .modal-title i {
-    color: #0866c6 !important;
-    font-size: 1.08rem;
+    color: #005c97 !important;
+    font-size: 1.05rem;
 }
 
 .modal .modal-header .close {
@@ -118,8 +118,8 @@
 }
 
 .modal .form-section-title i {
-    font-size: 1rem !important;
-    color: #10b981 !important;
+    font-size: 0.95rem !important;
+    color: #005c97 !important;
     margin-right: 0.5rem;
 }
 
@@ -248,27 +248,27 @@
 
 .modal .modal-footer .btn-outline-danger {
     background-color: #ffffff;
-    color: #dc3545;
-    border: 1px solid #dc3545;
+    color: #dc2626;
+    border: 1px solid #fecaca;
 }
 
 .modal .modal-footer .btn-outline-danger:hover,
 .modal .modal-footer .btn-outline-danger:focus {
-    background-color: #dc3545;
+    background-color: #dc2626;
     color: #ffffff;
-    border-color: #dc3545;
+    border-color: #dc2626;
 }
 
 .modal .modal-footer .btn-primary {
-    background-color: #0866c6;
-    border-color: #0866c6;
+    background-color: #005c97;
+    border-color: #005c97;
     color: #ffffff;
 }
 
 .modal .modal-footer .btn-primary:hover,
 .modal .modal-footer .btn-primary:focus {
-    background-color: #0050a3;
-    border-color: #0050a3;
+    background-color: #004878;
+    border-color: #004878;
     color: #ffffff;
 }
 
@@ -329,8 +329,8 @@
     pointer-events: none;
 }
 .custom-control.custom-switch .custom-control-input:checked ~ .custom-control-label::before {
-    background-color: #10b981;
-    border-color: #059669;
+    background-color: #005c97;
+    border-color: #004878;
 }
 .custom-control.custom-switch .custom-control-input:checked ~ .custom-control-label::after {
     transform: translate(1.05rem, -50%);
@@ -627,3 +627,574 @@
         text-align: left;
     }
 }
+
+/* ==========================================================================
+   SISTEMA DE DISEÑO INSTITUCIONAL UNIFICADO — HOSPITAL SJL (PALETA 3 NIVELES)
+   1) Neutros (60%): #f4f7f9, #ffffff, #fafbfc, #e2e8f0, #0f172a, #334155, #64748b
+   2) Primario Institucional (30%): #005c97 (hover #004878, suave #eff6ff / #bfdbfe)
+   3) Semántico sutil (10%): peligro #dc2626 solo para acciones destructivas y
+      estados suaves (verde/ámbar/rojo tenues) solo en insignias de estado.
+   ========================================================================== */
+:root {
+    --hsjl-bg: #f4f7f9;
+    --hsjl-surface: #ffffff;
+    --hsjl-surface-soft: #fafbfc;
+    --hsjl-surface-muted: #f8fafc;
+    --hsjl-border: #e2e8f0;
+    --hsjl-border-strong: #cbd5e1;
+    --hsjl-text: #0f172a;
+    --hsjl-text-body: #334155;
+    --hsjl-text-muted: #64748b;
+    --hsjl-primary: #005c97;
+    --hsjl-primary-hover: #004878;
+    --hsjl-primary-soft: #eff6ff;
+    --hsjl-primary-border: #bfdbfe;
+    --hsjl-danger: #dc2626;
+    --hsjl-danger-soft: #fef2f2;
+    --hsjl-danger-border: #fecaca;
+}
+
+/* Tipografía y superficies base */
+body:not(.login-page):not(.qr-hero-page) {
+    background-color: var(--hsjl-bg);
+    color: var(--hsjl-text-body);
+}
+
+.br-mainpanel h1,
+.br-mainpanel h2,
+.br-mainpanel h3,
+.br-mainpanel h4,
+.br-mainpanel h5 {
+    color: var(--hsjl-text);
+}
+
+.br-header {
+    border-bottom: 1px solid var(--hsjl-border) !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03) !important;
+}
+
+/* Insignias de paso y año reutilizables */
+.step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background-color: #e8f2fa;
+    color: var(--hsjl-primary);
+    font-size: 0.8rem;
+    font-weight: 800;
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
+.badge-year-pill {
+    background-color: #f1f5f9;
+    color: var(--hsjl-text-body);
+    border: 1px solid var(--hsjl-border);
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 6px 12px;
+    border-radius: 6px;
+}
+
+/* Botones UI institucionales reutilizables */
+.btn-ui-primary {
+    background-color: var(--hsjl-primary) !important;
+    border: 1px solid var(--hsjl-primary) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    font-size: 0.84rem;
+    border-radius: 8px !important;
+    transition: all 0.18s ease;
+}
+.btn-ui-primary:hover:not(:disabled) {
+    background-color: var(--hsjl-primary-hover) !important;
+    border-color: var(--hsjl-primary-hover) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 10px rgba(0, 92, 151, 0.18);
+}
+
+.btn-ui-soft {
+    background-color: var(--hsjl-primary-soft) !important;
+    border: 1px solid var(--hsjl-primary-border) !important;
+    color: var(--hsjl-primary) !important;
+    font-weight: 600 !important;
+    font-size: 0.84rem;
+    border-radius: 8px !important;
+    transition: all 0.18s ease;
+}
+.btn-ui-soft:hover:not(:disabled) {
+    background-color: var(--hsjl-primary) !important;
+    border-color: var(--hsjl-primary) !important;
+    color: #ffffff !important;
+}
+.btn-ui-soft:disabled {
+    background-color: #f8fafc !important;
+    border-color: var(--hsjl-border) !important;
+    color: #94a3b8 !important;
+    cursor: not-allowed;
+}
+
+.btn-ui-secondary {
+    background-color: #ffffff !important;
+    border: 1px solid var(--hsjl-border-strong) !important;
+    color: var(--hsjl-text-body) !important;
+    font-weight: 600 !important;
+    font-size: 0.84rem;
+    border-radius: 8px !important;
+    transition: all 0.18s ease;
+}
+.btn-ui-secondary:hover:not(:disabled) {
+    background-color: #f8fafc !important;
+    border-color: #94a3b8 !important;
+    color: var(--hsjl-text) !important;
+}
+.btn-ui-secondary i { color: var(--hsjl-primary); }
+
+.btn-ui-danger-ghost {
+    background-color: #ffffff !important;
+    border: 1px solid var(--hsjl-danger-border) !important;
+    color: var(--hsjl-danger) !important;
+    font-weight: 600 !important;
+    font-size: 0.8rem;
+    border-radius: 8px !important;
+    transition: all 0.18s ease;
+}
+.btn-ui-danger-ghost:hover {
+    background-color: var(--hsjl-danger) !important;
+    border-color: var(--hsjl-danger) !important;
+    color: #ffffff !important;
+}
+
+/* Armonización global de botones Bootstrap en todo el proyecto */
+.br-mainpanel .btn,
+.modal .btn,
+.hsjl-public .btn {
+    border-radius: 8px !important;
+    font-weight: 600;
+    transition: all 0.18s ease;
+}
+
+.br-mainpanel .btn-primary,
+.modal .btn-primary,
+.hsjl-public .btn-primary,
+.btn-modal-action,
+.btn-modal-success {
+    background: var(--hsjl-primary) !important;
+    background-color: var(--hsjl-primary) !important;
+    border-color: var(--hsjl-primary) !important;
+    color: #ffffff !important;
+    box-shadow: none;
+}
+.br-mainpanel .btn-primary:hover:not(:disabled),
+.modal .btn-primary:hover:not(:disabled),
+.hsjl-public .btn-primary:hover:not(:disabled),
+.btn-modal-action:hover:not(:disabled),
+.btn-modal-success:hover:not(:disabled) {
+    background: var(--hsjl-primary-hover) !important;
+    background-color: var(--hsjl-primary-hover) !important;
+    border-color: var(--hsjl-primary-hover) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 10px rgba(0, 92, 151, 0.18);
+}
+
+/* Eliminar ruido visual de botones cian/naranja (btn-info, btn-warning) -> azul suave institucional */
+.br-mainpanel .btn-info,
+.br-mainpanel .btn-warning,
+.modal .btn-info,
+.modal .btn-warning,
+.hsjl-public .btn-info,
+.hsjl-public .btn-warning {
+    background-color: var(--hsjl-primary-soft) !important;
+    border: 1px solid var(--hsjl-primary-border) !important;
+    color: var(--hsjl-primary) !important;
+    box-shadow: none !important;
+}
+.br-mainpanel .btn-info:hover:not(:disabled),
+.br-mainpanel .btn-warning:hover:not(:disabled),
+.modal .btn-info:hover:not(:disabled),
+.modal .btn-warning:hover:not(:disabled),
+.hsjl-public .btn-info:hover:not(:disabled),
+.hsjl-public .btn-warning:hover:not(:disabled) {
+    background-color: var(--hsjl-primary) !important;
+    border-color: var(--hsjl-primary) !important;
+    color: #ffffff !important;
+}
+
+/* Botones de exportación / secundarios verdes (btn-success) -> botón neutro limpio con ícono institucional */
+.br-mainpanel .btn-success,
+.modal .btn-success,
+.hsjl-public .btn-success {
+    background-color: #ffffff !important;
+    border: 1px solid var(--hsjl-border-strong) !important;
+    color: var(--hsjl-text-body) !important;
+    box-shadow: none !important;
+}
+.br-mainpanel .btn-success i,
+.modal .btn-success i,
+.hsjl-public .btn-success i {
+    color: var(--hsjl-primary) !important;
+}
+.br-mainpanel .btn-success:hover:not(:disabled),
+.modal .btn-success:hover:not(:disabled),
+.hsjl-public .btn-success:hover:not(:disabled) {
+    background-color: #f8fafc !important;
+    border-color: #94a3b8 !important;
+    color: var(--hsjl-text) !important;
+}
+
+/* Botones outline armonizados */
+.br-mainpanel .btn-outline-primary,
+.br-mainpanel .btn-outline-info,
+.br-mainpanel .btn-outline-warning,
+.modal .btn-outline-primary,
+.modal .btn-outline-info,
+.modal .btn-outline-warning,
+.hsjl-public .btn-outline-primary,
+.hsjl-public .btn-outline-info {
+    background-color: var(--hsjl-primary-soft) !important;
+    border-color: var(--hsjl-primary-border) !important;
+    color: var(--hsjl-primary) !important;
+}
+.br-mainpanel .btn-outline-primary:hover:not(:disabled),
+.br-mainpanel .btn-outline-info:hover:not(:disabled),
+.br-mainpanel .btn-outline-warning:hover:not(:disabled),
+.modal .btn-outline-primary:hover:not(:disabled),
+.modal .btn-outline-info:hover:not(:disabled),
+.modal .btn-outline-warning:hover:not(:disabled),
+.hsjl-public .btn-outline-primary:hover:not(:disabled),
+.hsjl-public .btn-outline-info:hover:not(:disabled) {
+    background-color: var(--hsjl-primary) !important;
+    border-color: var(--hsjl-primary) !important;
+    color: #ffffff !important;
+}
+
+.br-mainpanel .btn-outline-secondary,
+.br-mainpanel .btn-outline-success,
+.br-mainpanel .btn-outline-dark,
+.modal .btn-outline-secondary,
+.modal .btn-outline-success,
+.hsjl-public .btn-outline-secondary {
+    background-color: #ffffff !important;
+    border-color: var(--hsjl-border-strong) !important;
+    color: var(--hsjl-text-body) !important;
+}
+.br-mainpanel .btn-outline-secondary:hover:not(:disabled),
+.br-mainpanel .btn-outline-success:hover:not(:disabled),
+.br-mainpanel .btn-outline-dark:hover:not(:disabled),
+.modal .btn-outline-secondary:hover:not(:disabled),
+.modal .btn-outline-success:hover:not(:disabled),
+.hsjl-public .btn-outline-secondary:hover:not(:disabled) {
+    background-color: #f8fafc !important;
+    border-color: #94a3b8 !important;
+    color: var(--hsjl-text) !important;
+}
+
+/* Destructivos sobrios (rojo únicamente para eliminar/peligro) */
+.br-mainpanel .btn-danger,
+.modal .btn-danger,
+.hsjl-public .btn-danger {
+    background-color: #ffffff !important;
+    border: 1px solid var(--hsjl-danger-border) !important;
+    color: var(--hsjl-danger) !important;
+    box-shadow: none !important;
+}
+.br-mainpanel .btn-danger:hover:not(:disabled),
+.modal .btn-danger:hover:not(:disabled),
+.hsjl-public .btn-danger:hover:not(:disabled) {
+    background-color: var(--hsjl-danger) !important;
+    border-color: var(--hsjl-danger) !important;
+    color: #ffffff !important;
+}
+.br-mainpanel .btn-outline-danger,
+.modal .btn-outline-danger,
+.hsjl-public .btn-outline-danger {
+    background-color: #ffffff !important;
+    border-color: var(--hsjl-danger-border) !important;
+    color: var(--hsjl-danger) !important;
+}
+.br-mainpanel .btn-outline-danger:hover:not(:disabled),
+.modal .btn-outline-danger:hover:not(:disabled),
+.hsjl-public .btn-outline-danger:hover:not(:disabled) {
+    background-color: var(--hsjl-danger) !important;
+    border-color: var(--hsjl-danger) !important;
+    color: #ffffff !important;
+}
+
+/* Tarjetas, paneles de filtro y KPIs sin bordes arcoíris */
+.br-mainpanel .dash-card,
+.br-mainpanel .hsjl-card,
+.br-mainpanel .kpi-card,
+.br-mainpanel .widget-card,
+.br-mainpanel .widget-new,
+.br-mainpanel .filter-panel {
+    background: #ffffff;
+    border: 1px solid var(--hsjl-border) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+.br-mainpanel .dash-card[style*="border-top"],
+.br-mainpanel .filter-panel {
+    border-top: 3px solid var(--hsjl-primary) !important;
+}
+.br-mainpanel .dash-card-header {
+    padding: 0.95rem 1.4rem;
+    border-bottom: 1px solid #f1f5f9;
+    background-color: #ffffff !important;
+}
+.br-mainpanel .dash-card-title {
+    color: var(--hsjl-text) !important;
+    font-size: 0.88rem;
+    letter-spacing: 0.4px;
+}
+.br-mainpanel .dash-card-title i {
+    color: var(--hsjl-primary) !important;
+}
+.br-mainpanel .card-body.bg-light {
+    background-color: var(--hsjl-surface-soft) !important;
+}
+
+/* Eliminar franjas arcoíris laterales en widgets y KPIs */
+.br-mainpanel .widget-card::before {
+    display: none !important;
+}
+.br-mainpanel .kpi-card[style*="border-left"],
+.br-mainpanel .widget-new,
+.br-mainpanel .widget-primary,
+.br-mainpanel .widget-success,
+.br-mainpanel .widget-warning,
+.br-mainpanel .widget-danger,
+.br-mainpanel .widget-info,
+.br-mainpanel .widget-dark {
+    border-left: 1px solid var(--hsjl-border) !important;
+}
+
+/* Chips de íconos KPI uniformes en azul suave institucional */
+.br-mainpanel .kpi-icon,
+.br-mainpanel .bg-gradient-primary,
+.br-mainpanel .bg-gradient-success,
+.br-mainpanel .bg-gradient-warning,
+.br-mainpanel .bg-gradient-info,
+.br-mainpanel .bg-grad-primary,
+.br-mainpanel .bg-grad-success,
+.br-mainpanel .bg-grad-warning,
+.br-mainpanel .bg-grad-info,
+.br-mainpanel .bg-grad-danger,
+.br-mainpanel .kpi-card .rounded-circle,
+.br-mainpanel .widget-card .rounded-circle,
+.br-mainpanel .hsjl-icon-badge {
+    background: var(--hsjl-primary-soft) !important;
+    background-image: none !important;
+    color: var(--hsjl-primary) !important;
+    border: 1px solid #dbeafe !important;
+    box-shadow: none !important;
+}
+
+/* Valores numéricos KPI limpios y legibles */
+.br-mainpanel .kpi-value,
+.br-mainpanel .kpi-val,
+.br-mainpanel .widget-value,
+.br-mainpanel .hsjl-kpi-val,
+.br-mainpanel .widget-new .value {
+    color: var(--hsjl-text) !important;
+}
+.br-mainpanel .widget-new.widget-highlight .value {
+    color: var(--hsjl-primary) !important;
+}
+.br-mainpanel .widget-new .bg-icon,
+.br-mainpanel .widget-card .widget-icon {
+    color: var(--hsjl-text-muted) !important;
+    opacity: 0.05 !important;
+}
+
+/* Selectores e inputs uniformes */
+.br-mainpanel .form-control-custom,
+.br-mainpanel .filter-highlight,
+.br-mainpanel select.form-control,
+.br-mainpanel input.form-control {
+    border-color: var(--hsjl-border-strong) !important;
+    border-width: 1px !important;
+    border-radius: 8px;
+    background-color: #ffffff !important;
+    color: #1e293b !important;
+    box-shadow: none !important;
+}
+.br-mainpanel .form-control:focus,
+.br-mainpanel .form-control-custom:focus,
+.br-mainpanel .filter-highlight:focus {
+    border-color: var(--hsjl-primary) !important;
+    box-shadow: 0 0 0 3px rgba(0, 92, 151, 0.1) !important;
+}
+.br-mainpanel .search-input-group {
+    border-radius: 8px !important;
+    border-color: var(--hsjl-border-strong) !important;
+}
+.br-mainpanel .search-input-group .form-control {
+    border: none !important;
+    box-shadow: none !important;
+}
+.br-mainpanel .select2-container--default .select2-selection--single {
+    border: 1px solid var(--hsjl-border-strong) !important;
+    border-radius: 8px !important;
+    background-color: #ffffff !important;
+}
+.br-mainpanel .select2-container--default.select2-container--focus .select2-selection--single,
+.br-mainpanel .select2-container--default.select2-container--open .select2-selection--single {
+    border-color: var(--hsjl-primary) !important;
+    box-shadow: 0 0 0 3px rgba(0, 92, 151, 0.1) !important;
+}
+
+/* Insignias (badges) suaves y modernas en todo el proyecto */
+.br-mainpanel .badge:not(.step-badge),
+.modal .badge,
+.hsjl-public .badge {
+    font-weight: 600;
+    border-radius: 6px;
+    padding: 0.32em 0.65em;
+    letter-spacing: 0.15px;
+}
+.br-mainpanel .badge-primary,
+.br-mainpanel .badge-info,
+.modal .badge-primary,
+.modal .badge-info,
+.hsjl-public .badge-primary,
+.hsjl-public .badge-info {
+    background-color: var(--hsjl-primary-soft) !important;
+    color: var(--hsjl-primary) !important;
+    border: 1px solid var(--hsjl-primary-border) !important;
+}
+.br-mainpanel .badge-secondary,
+.br-mainpanel .badge-dark,
+.br-mainpanel .badge-light,
+.modal .badge-secondary,
+.modal .badge-dark,
+.modal .badge-light,
+.hsjl-public .badge-secondary,
+.hsjl-public .badge-dark,
+.hsjl-public .badge-light {
+    background-color: #f1f5f9 !important;
+    color: var(--hsjl-text-body) !important;
+    border: 1px solid var(--hsjl-border) !important;
+}
+.br-mainpanel .badge-success,
+.modal .badge-success,
+.hsjl-public .badge-success {
+    background-color: #f0fdf4 !important;
+    color: #166534 !important;
+    border: 1px solid #bbf7d0 !important;
+}
+.br-mainpanel .badge-warning,
+.modal .badge-warning,
+.hsjl-public .badge-warning {
+    background-color: #fffbeb !important;
+    color: #92400e !important;
+    border: 1px solid #fde68a !important;
+}
+.br-mainpanel .badge-danger,
+.modal .badge-danger,
+.hsjl-public .badge-danger {
+    background-color: var(--hsjl-danger-soft) !important;
+    color: #b91c1c !important;
+    border: 1px solid var(--hsjl-danger-border) !important;
+}
+
+/* Pestañas (Tabs) sobrias e institucionales */
+.br-mainpanel .nav-tabs,
+.modal .custom-tabs-modal {
+    border-bottom: 1px solid var(--hsjl-border) !important;
+}
+.br-mainpanel .nav-tabs .nav-link,
+.modal .custom-tabs-modal .nav-link {
+    color: var(--hsjl-text-muted) !important;
+    border: none !important;
+    border-bottom: 2.5px solid transparent !important;
+    font-weight: 600;
+    background: transparent !important;
+}
+.br-mainpanel .nav-tabs .nav-link i,
+.modal .custom-tabs-modal .nav-link i {
+    color: #94a3b8 !important;
+}
+.br-mainpanel .nav-tabs .nav-link:hover,
+.br-mainpanel .nav-tabs .nav-link.active,
+.modal .custom-tabs-modal .nav-link:hover,
+.modal .custom-tabs-modal .nav-link.active {
+    color: var(--hsjl-primary) !important;
+    border-bottom-color: var(--hsjl-primary) !important;
+}
+.br-mainpanel .nav-tabs .nav-link.active i,
+.br-mainpanel .nav-tabs .nav-link:hover i,
+.modal .custom-tabs-modal .nav-link.active i {
+    color: var(--hsjl-primary) !important;
+}
+
+/* Tablas sobrias */
+.br-mainpanel .table-custom thead th,
+.hsjl-public .table-custom thead th {
+    background-color: #f8fafc !important;
+    color: #475569 !important;
+    border-bottom: 1px solid var(--hsjl-border) !important;
+}
+.br-mainpanel .table-custom tbody tr:hover td,
+.hsjl-public .table-custom tbody tr:hover td {
+    background-color: #f8fafc !important;
+}
+
+/* Encabezados Hero unificados (Consulta, Verificación, Ficha, Portales) */
+.hero-section,
+.verif-hero,
+.ficha-hero-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #005c97 100%) !important;
+}
+
+/* Textos de color primario unificados a azul institucional HSJL */
+.text-primary {
+    color: var(--hsjl-primary) !important;
+}
+.br-mainpanel .filter-label,
+.br-mainpanel label.text-info,
+.br-mainpanel label.text-success {
+    color: #475569 !important;
+}
+.br-mainpanel h3 i,
+.br-mainpanel h4 i,
+.br-mainpanel h5 i {
+    color: var(--hsjl-primary) !important;
+}
+
+/* Paginación consistente */
+.pagination-actions button {
+    border-radius: 7px !important;
+    color: var(--hsjl-text-body) !important;
+    border-color: var(--hsjl-border-strong) !important;
+}
+.pagination-actions button:hover:not(:disabled) {
+    background-color: var(--hsjl-primary) !important;
+    border-color: var(--hsjl-primary) !important;
+    color: #ffffff !important;
+}
+
+/* Alertas sobrias */
+.br-mainpanel .alert-info {
+    background-color: var(--hsjl-primary-soft);
+    border: 1px solid var(--hsjl-primary-border);
+    color: #0c4a6e;
+}
+.br-mainpanel .alert-warning {
+    background-color: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+}
+.br-mainpanel .alert-success {
+    background-color: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+.br-mainpanel .alert-danger {
+    background-color: var(--hsjl-danger-soft);
+    border: 1px solid var(--hsjl-danger-border);
+    color: #991b1b;
+}
+

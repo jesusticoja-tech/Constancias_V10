@@ -87,7 +87,7 @@
                         <i class="fa fa-code mr-1"></i> <span class="d-none d-sm-inline">Exportar</span> Diseño JSON
                     </button>
                     <a href="../AdminMntTema/" class="btn btn-sm btn-outline-secondary font-weight-bold"><i class="fa fa-arrow-left mr-1"></i> Volver</a>
-                    <button class="btn btn-sm btn-success font-weight-bold px-3 shadow-sm" id="btnGuardarPlantilla"><i class="fa fa-save mr-1"></i> Guardar <span class="d-none d-sm-inline">Plantilla Doble</span></button>
+                    <button class="btn btn-sm btn-primary font-weight-bold px-3 shadow-sm" id="btnGuardarPlantilla"><i class="fa fa-save mr-1"></i> Guardar <span class="d-none d-sm-inline">Plantilla Doble</span></button>
                 </div>
             </div>
 
@@ -346,7 +346,7 @@
 
                     <div class="canvas-scroll-container">
                         <div class="canvas-wrapper-outer">
-                            <canvas id="canvas_editor" width="1000" height="707"></canvas>
+                            <canvas id="canvas_editor" width="1123" height="794"></canvas>
                         </div>
                     </div>
 

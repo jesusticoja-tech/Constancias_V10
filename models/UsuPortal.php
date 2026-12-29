@@ -29,6 +29,13 @@ class UsuPortal extends Conectar {
             $constanciasDisponibles = 0;
 
             if ($personal) {
+                try {
+                    $stColPub = $con->query("SHOW COLUMNS FROM tm_tema LIKE 'publicado_consulta'");
+                    if ($stColPub->rowCount() === 0) {
+                        $con->exec("ALTER TABLE tm_tema ADD COLUMN publicado_consulta TINYINT(1) NOT NULL DEFAULT 0");
+                    }
+                } catch (Throwable $e) {}
+
                 $persId = (int)$personal['pers_id'];
                 $sqlMis = "SELECT
                                 tp.temd_id,
@@ -41,6 +48,7 @@ class UsuPortal extends Conectar {
                                 t.fecha_inicio,
                                 t.fecha_fin,
                                 t.fase_estado,
+                                IFNULL(t.publicado_consulta, 0) AS publicado_consulta,
                                 CAST(IFNULL(t.duracion_horas, 0) AS DECIMAL(10,2)) AS duracion_horas,
                                 tp.pon_ds,
                                 CASE
@@ -64,7 +72,9 @@ class UsuPortal extends Conectar {
                     $hrs = (float)($row['duracion_horas'] ?? 0);
                     if (strtoupper($row['fase_estado'] ?? '') === 'CONCLUIDO') {
                         $totalHoras += $hrs;
-                        $constanciasDisponibles++;
+                        if ((int)($row['publicado_consulta'] ?? 0) === 1) {
+                            $constanciasDisponibles++;
+                        }
                     }
 
                     $mod = $row['modalidad'] ?: 'Presencial';

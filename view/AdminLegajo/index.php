@@ -48,7 +48,7 @@
                     <button type="button" class="btn btn-outline-success btn-sm font-weight-bold rounded-pill px-3" onclick="exportarLegajoCSV()">
                         <i class="fa fa-file-excel-o mr-1"></i> Exportar CSV
                     </button>
-                    <button type="button" class="btn btn-outline-danger btn-sm font-weight-bold rounded-pill px-3" onclick="window.print()">
+                    <button type="button" class="btn btn-ui-secondary btn-sm font-weight-bold px-3" onclick="window.print()">
                         <i class="fa fa-print mr-1"></i> Imprimir Récord PDF
                     </button>
                 </div>

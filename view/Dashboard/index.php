@@ -168,7 +168,7 @@
                     <button id="btnExportarPersonal" class="btn btn-success btn-sm font-weight-bold rounded-pill shadow-sm px-3">
                         <i class="fa fa-file-excel-o mr-1"></i> Exportar Brechas de Personal
                     </button>
-                    <button class="btn btn-outline-danger btn-sm font-weight-bold rounded-pill shadow-sm px-3" onclick="window.print()">
+                    <button class="btn btn-ui-secondary btn-sm font-weight-bold rounded-pill shadow-sm px-3" onclick="window.print()">
                         <i class="fa fa-file-pdf-o mr-1"></i> Exportar PDF
                     </button>
                     <button class="btn btn-primary btn-sm font-weight-bold rounded-pill shadow-sm px-3" onclick="recargarDashboard()">

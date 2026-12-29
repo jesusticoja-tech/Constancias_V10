@@ -106,15 +106,36 @@
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 
-        /* CONSULTA PÚBLICA: CAPACITACIONES / CONSTANCIAS DE UN SERVIDOR */
+        /* CONSULTA PÚBLICA: CAPACITACIONES / CONSTANCIAS DE UN SERVIDOR (SOLO PUBLICADAS) */
         public function get_temas_x_personal($pers_id) {
             $conectar = parent::conexion();
             parent::set_names();
+
+            // Asegurar columna publicado_consulta (default 0: no visible hasta que Admin publique)
+            try {
+                $stCol = $conectar->query("SHOW COLUMNS FROM tm_tema LIKE 'publicado_consulta'");
+                if ($stCol->rowCount() === 0) {
+                    $conectar->exec("ALTER TABLE tm_tema ADD COLUMN publicado_consulta TINYINT(1) NOT NULL DEFAULT 0");
+                }
+            } catch (Throwable $e) {}
+
             $sql = "SELECT 
                         tp.temd_id,
                         tp.tem_id,
                         tp.tip_part,
-                        tp.pon_ds,
+                        CASE
+                            WHEN tp.pon_ds IS NOT NULL
+                                 AND TRIM(tp.pon_ds) != ''
+                                 AND UPPER(TRIM(tp.pon_ds)) NOT IN ('TODAS LAS SESIONES', 'NO DEFINIDO')
+                            THEN tp.pon_ds
+                            WHEN t.tem_ds IS NOT NULL AND TRIM(t.tem_ds) != ''
+                            THEN t.tem_ds
+                            WHEN t.fecha_inicio IS NOT NULL AND t.fecha_fin IS NOT NULL AND t.fecha_inicio != t.fecha_fin
+                            THEN CONCAT(DATE_FORMAT(t.fecha_inicio, '%d/%m/%Y'), ', ', DATE_FORMAT(t.fecha_fin, '%d/%m/%Y'))
+                            WHEN t.fecha_inicio IS NOT NULL
+                            THEN DATE_FORMAT(t.fecha_inicio, '%d/%m/%Y')
+                            ELSE tp.pon_ds
+                        END AS pon_ds,
                         t.tem_nom,
                         IFNULL(t.tipo_capacitacion, 'Constancia') AS tip_doc,
                         IFNULL(t.tipo_accion, 'Capacitación') AS tipo_accion,
@@ -122,7 +143,7 @@
                         t.fase_estado
                     FROM td_tema_personal tp
                     INNER JOIN tm_tema t ON tp.tem_id = t.tem_id
-                    WHERE tp.pers_id = ? AND tp.est = 1 AND t.est = 1
+                    WHERE tp.pers_id = ? AND tp.est = 1 AND t.est = 1 AND IFNULL(t.publicado_consulta, 0) = 1
                     ORDER BY tem_year DESC, t.tem_nom ASC";
             $stmt = $conectar->prepare($sql);
             $stmt->bindValue(1, $pers_id, PDO::PARAM_INT);
@@ -173,7 +194,19 @@
                         tp.tem_id,
                         tp.pers_id,
                         tp.tip_part,
-                        tp.pon_ds,
+                        CASE
+                            WHEN tp.pon_ds IS NOT NULL
+                                 AND TRIM(tp.pon_ds) != ''
+                                 AND UPPER(TRIM(tp.pon_ds)) NOT IN ('TODAS LAS SESIONES', 'NO DEFINIDO')
+                            THEN tp.pon_ds
+                            WHEN t.tem_ds IS NOT NULL AND TRIM(t.tem_ds) != ''
+                            THEN t.tem_ds
+                            WHEN t.fecha_inicio IS NOT NULL AND t.fecha_fin IS NOT NULL AND t.fecha_inicio != t.fecha_fin
+                            THEN CONCAT(DATE_FORMAT(t.fecha_inicio, '%d/%m/%Y'), ', ', DATE_FORMAT(t.fecha_fin, '%d/%m/%Y'))
+                            WHEN t.fecha_inicio IS NOT NULL
+                            THEN DATE_FORMAT(t.fecha_inicio, '%d/%m/%Y')
+                            ELSE tp.pon_ds
+                        END AS pon_ds,
                         t.tem_nom,
                         IFNULL(t.tipo_capacitacion, 'Certificado') AS tip_doc,
                         CONCAT('San Juan de Lurigancho, ', DATE_FORMAT(IFNULL(t.fecha_fin, NOW()), '%d de %M de %Y')) AS tem_ems,
@@ -217,67 +250,6 @@
                 INNER JOIN tm_personal p ON tp.pers_id = p.pers_id
                 WHERE tp.est = 1";
         $stmt = $conectar->prepare($sql);
-        $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-
-    /* =======================================================
-       EMISIÓN INDIVIDUAL POR PERSONA: LISTADO DE SERVIDORES
-       ======================================================= */
-    public function get_personal_con_cursos() {
-        $conectar = parent::conexion();
-        parent::set_names();
-        $sql = "SELECT
-                    p.pers_id,
-                    p.pers_dni,
-                    p.pers_nom,
-                    IFNULL(p.pers_unidad_organica, '') AS pers_unidad_organica,
-                    IFNULL(p.pers_condicion, '') AS pers_condicion,
-                    IFNULL(p.pers_correo, '') AS pers_correo,
-                    COUNT(DISTINCT CASE WHEN tp.est = 1 AND t.est = 1 THEN tp.temd_id END) AS total_cursos
-                FROM tm_personal p
-                LEFT JOIN td_tema_personal tp ON tp.pers_id = p.pers_id AND tp.est = 1
-                LEFT JOIN tm_tema t ON t.tem_id = tp.tem_id AND t.est = 1
-                WHERE p.est = 1
-                GROUP BY p.pers_id, p.pers_dni, p.pers_nom, p.pers_unidad_organica, p.pers_condicion, p.pers_correo
-                ORDER BY (COUNT(DISTINCT CASE WHEN tp.est = 1 AND t.est = 1 THEN tp.temd_id END) > 0) DESC, p.pers_nom ASC";
-        $stmt = $conectar->prepare($sql);
-        $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-
-    /* =======================================================
-       EMISIÓN INDIVIDUAL POR PERSONA: TODOS SUS CURSOS
-       ======================================================= */
-    public function get_cursos_emision_x_personal($pers_id) {
-        $conectar = parent::conexion();
-        parent::set_names();
-        $sql = "SELECT
-                    tp.temd_id,
-                    tp.tem_id,
-                    IFNULL(tp.tip_part, 'Asistente') AS tip_part,
-                    IFNULL(NULLIF(TRIM(tp.pon_ds), ''), 'Todas las sesiones') AS pon_ds,
-                    IFNULL(t.tem_nom, pdp.nombre_formacion) AS tem_nom,
-                    IFNULL(t.tem_year, YEAR(t.fech_crea)) AS tem_year,
-                    IFNULL(NULLIF(TRIM(t.unidad_organica), ''), IFNULL(pdp.organo_unidad, 'Unidad de Recursos Humanos')) AS unidad_organica,
-                    IFNULL(NULLIF(TRIM(t.modalidad), ''), IFNULL(pdp.modalidad, 'Presencial')) AS modalidad,
-                    IFNULL(t.duracion_horas, 0) AS duracion_horas,
-                    IFNULL(t.fase_estado, 'CONCLUIDO') AS fase_estado,
-                    CASE
-                        WHEN UPPER(CONCAT_WS(' ', IFNULL(t.tipo_capacitacion, ''), IFNULL(t.tipo_accion, ''), IFNULL(pdp.tipo_accion_formacion, ''))) LIKE '%CERTIFICAD%'
-                          OR UPPER(CONCAT_WS(' ', IFNULL(t.tipo_capacitacion, ''), IFNULL(t.tipo_accion, ''), IFNULL(pdp.tipo_accion_formacion, ''))) LIKE '%DIPLOMADO%'
-                          OR UPPER(IFNULL(t.tipo_capacitacion, '')) LIKE '%PROFESIONAL%'
-                          OR CAST(IFNULL(t.duracion_horas, 0) AS DECIMAL(10,2)) >= 24
-                        THEN 'Certificado'
-                        ELSE 'Constancia'
-                    END AS tipo_documento
-                FROM td_tema_personal tp
-                INNER JOIN tm_tema t ON tp.tem_id = t.tem_id
-                LEFT JOIN tm_pdp pdp ON t.pdp_id = pdp.pdp_id
-                WHERE tp.pers_id = ? AND tp.est = 1 AND t.est = 1
-                ORDER BY tem_year DESC, t.tem_nom ASC, tp.temd_id DESC";
-        $stmt = $conectar->prepare($sql);
-        $stmt->bindValue(1, (int)$pers_id, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }

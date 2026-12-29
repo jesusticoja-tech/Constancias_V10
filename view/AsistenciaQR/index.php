@@ -14,12 +14,13 @@ $tem_id = (int)($_GET["t"] ?? 0);
     <link href="../../public/lib/font-awesome/css/font-awesome.css" rel="stylesheet">
     <link href="../../public/css/bracket.css" rel="stylesheet">
     <link href="../../public/css/responsive-global.css?v=<?php echo filemtime(__DIR__ . '/../../public/css/responsive-global.css'); ?>" rel="stylesheet">
+    <link href="../../public/css/hsjl-ui.css?v=<?php echo filemtime(__DIR__ . '/../../public/css/hsjl-ui.css'); ?>" rel="stylesheet">
     <style>
         body { background: linear-gradient(135deg, #0f172a 0%, #005c97 100%); min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: calc(16px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); }
         .qr-card { background: #fff; border-radius: 14px; max-width: 460px; width: 100%; padding: clamp(18px, 5vw, 28px); box-shadow: 0 20px 45px rgba(0,0,0,0.28); }
     </style>
 </head>
-<body>
+<body class="qr-hero-page hsjl-public">
     <div class="qr-card">
         <div class="text-center mb-3">
             <img src="../../public/img/logo.png" alt="HSJL" style="max-height: 55px;" class="mb-2">

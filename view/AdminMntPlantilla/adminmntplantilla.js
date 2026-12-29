@@ -294,7 +294,7 @@ $(document).ready(function() {
     $('#btn_align_left').click(function() { setAlign('left'); hasUnsavedChanges = true; });
     $('#btn_align_center').click(function() { setAlign('center'); hasUnsavedChanges = true; });
     $('#btn_align_right').click(function() { setAlign('right'); hasUnsavedChanges = true; });
-    $('#btn_align_justify').click(function() { setAlign('justify'); hasUnsavedChanges = true; });
+    $('#btn_align_justify').click(function() { setAlign('justify-left'); hasUnsavedChanges = true; });
 
     $('#btnGuardarPlantilla').click(function() { guardarPlantilla(); });
 
@@ -364,15 +364,31 @@ $(document).ready(function() {
                         $('#btnFaceFront').addClass('active');
 
                         canvas.clear();
-                        if (jsonFront && Object.keys(jsonFront).length > 0) {
-                            canvas.loadFromJSON(jsonFront, function() {
-                                aplicarFondoActual(); 
-                                canvas.requestRenderAll();
+                        const finalizarCargaEditor = function() {
+                            if (typeof fabric !== 'undefined' && fabric.util && typeof fabric.util.clearFabricFontCache === 'function') {
+                                fabric.util.clearFabricFontCache();
+                            }
+                            if (jsonFront && Object.keys(jsonFront).length > 0) {
+                                canvas.loadFromJSON(jsonFront, function() {
+                                    canvas.getObjects().forEach(function(o) {
+                                        if (o && o.type === 'textbox') {
+                                            if (o.textAlign === 'justify') o.set('textAlign', 'justify-left');
+                                            o.dirty = true; o.initDimensions(); o.setCoords();
+                                        }
+                                    });
+                                    aplicarFondoActual();
+                                    canvas.requestRenderAll();
+                                    setTimeout(function(){ hasUnsavedChanges = false; }, 300);
+                                });
+                            } else {
+                                aplicarFondoActual();
                                 setTimeout(function(){ hasUnsavedChanges = false; }, 300);
-                            });
+                            }
+                        };
+                        if (document.fonts && document.fonts.ready) {
+                            document.fonts.ready.then(finalizarCargaEditor, finalizarCargaEditor);
                         } else {
-                            aplicarFondoActual();
-                            setTimeout(function(){ hasUnsavedChanges = false; }, 300);
+                            finalizarCargaEditor();
                         }
 
                         Swal.fire({
@@ -509,8 +525,24 @@ function guardarPlantilla(redirectUrl = null) {
         return false;
     }
 
-    if (currentSide === 'front') jsonFront = canvas.toJSON(['isVariable', 'variableField', 'isSignature', 'isExtraImage', 'idType']);
-    if (currentSide === 'back') jsonBack = canvas.toJSON(['isVariable', 'variableField', 'isSignature', 'isExtraImage', 'idType']);
+    if (currentSide === 'front') {
+        jsonFront = canvas.toJSON(['isVariable', 'variableField', 'isSignature', 'isExtraImage', 'idType']);
+        jsonFront.width = canvas.width;
+        jsonFront.height = canvas.height;
+    }
+    if (currentSide === 'back') {
+        jsonBack = canvas.toJSON(['isVariable', 'variableField', 'isSignature', 'isExtraImage', 'idType']);
+        jsonBack.width = canvas.width;
+        jsonBack.height = canvas.height;
+    }
+    if (jsonFront && typeof jsonFront === 'object') {
+        jsonFront.width = jsonFront.width || canvas.width;
+        jsonFront.height = jsonFront.height || canvas.height;
+    }
+    if (jsonBack && typeof jsonBack === 'object') {
+        jsonBack.width = jsonBack.width || canvas.width;
+        jsonBack.height = jsonBack.height || canvas.height;
+    }
 
     var packageData = {
         front: jsonFront,
@@ -571,8 +603,12 @@ function switchCanvasSide(targetSide) {
 
     if (currentSide === 'front') {
         jsonFront = canvas.toJSON(['isVariable', 'variableField', 'isSignature', 'isExtraImage', 'idType']);
+        jsonFront.width = canvas.width;
+        jsonFront.height = canvas.height;
     } else {
         jsonBack = canvas.toJSON(['isVariable', 'variableField', 'isSignature', 'isExtraImage', 'idType']);
+        jsonBack.width = canvas.width;
+        jsonBack.height = canvas.height;
     }
 
     currentSide = targetSide;
